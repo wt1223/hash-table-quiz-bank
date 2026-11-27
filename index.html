@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 宣告支援淺色與深色模式，並於渲染前同步套用已儲存的偏好以防止 FOUC -->
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>雜湊表（Hash Table）可查詢題庫</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      /* 原始色彩 Token（淺色／深色配對） */
+      --bg-light: #f4f6fb;
+      --bg-dark: #0f172a;
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+      --surface-subtle-light: #f8fafc;
+      --surface-subtle-dark: #0f172a;
+      --text-light: #1e293b;
+      --text-dark: #f1f5f9;
+      --text-muted-light: #475569;
+      --text-muted-dark: #94a3b8;
+      --border-light: #e2e8f0;
+      --border-dark: #334155;
+      --primary-light: #2563eb;
+      --primary-dark: #60a5fa;
+      --primary-hover-light: #1d4ed8;
+      --primary-hover-dark: #3b82f6;
+      --primary-soft-light: #eff6ff;
+      --primary-soft-dark: rgba(59, 130, 246, 0.16);
+      --primary-border-light: #bfdbfe;
+      --primary-border-dark: rgba(96, 165, 250, 0.38);
+      --success-light: #15803d;
+      --success-dark: #4ade80;
+      --success-bg-light: #f0fdf4;
+      --success-bg-dark: rgba(34, 197, 94, 0.13);
+      --success-border-light: #bbf7d0;
+      --success-border-dark: rgba(74, 222, 128, 0.32);
+      --warning-light: #b45309;
+      --warning-dark: #fbbf24;
+      --warning-bg-light: #fffbeb;
+      --warning-bg-dark: rgba(245, 158, 11, 0.13);
+      --warning-border-light: #fde68a;
+      --warning-border-dark: rgba(251, 191, 36, 0.32);
+      --danger-light: #dc2626;
+      --danger-dark: #f87171;
+      --danger-bg-light: #fef2f2;
+      --danger-bg-dark: rgba(239, 68, 68, 0.14);
+      --danger-border-light: #fecaca;
+      --danger-border-dark: rgba(248, 113, 113, 0.35);
+      --purple-light: #6d28d9;
+      --purple-dark: #c4b5fd;
+      --purple-bg-light: #f5f3ff;
+      --purple-bg-dark: rgba(139, 92, 246, 0.16);
+      --purple-border-light: #ddd6fe;
+      --purple-border-dark: rgba(196, 181, 253, 0.32);
+      --highlight-bg-light: #fef08a;
+      --highlight-bg-dark: #854d0e;
+      --highlight-text-light: #422006;
+      --highlight-text-dark: #fef9c3;
+
+      /* 淺色預設基準 */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --text: var(--text-light);
+      --text-muted: var(--text-muted-light);
+      --border: var(--border-light);
+      --primary: var(--primary-light);
+      --primary-hover: var(--primary-hover-light);
+      --primary-soft: var(--primary-soft-light);
+      --primary-border: var(--primary-border-light);
+      --success: var(--success-light);
+      --success-bg: var(--success-bg-light);
+      --success-border: var(--success-border-light);
+      --warning: var(--warning-light);
+      --warning-bg: var(--warning-bg-light);
+      --warning-border: var(--warning-border-light);
+      --danger: var(--danger-light);
+      --danger-bg: var(--danger-bg-light);
+      --danger-border: var(--danger-border-light);
+      --purple: var(--purple-light);
+      --purple-bg: var(--purple-bg-light);
+      --purple-border: var(--purple-border-light);
+      --highlight-bg: var(--highlight-bg-light);
+      --highlight-text: var(--highlight-text-light);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+      --radius: 14px;
+
+      /* 舊瀏覽器深色回退 */
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --text: var(--text-dark);
+        --text-muted: var(--text-muted-dark);
+        --border: var(--border-dark);
+        --primary: var(--primary-dark);
+        --primary-hover: var(--primary-hover-dark);
+        --primary-soft: var(--primary-soft-dark);
+        --primary-border: var(--primary-border-dark);
+        --success: var(--success-dark);
+        --success-bg: var(--success-bg-dark);
+        --success-border: var(--success-border-dark);
+        --warning: var(--warning-dark);
+        --warning-bg: var(--warning-bg-dark);
+        --warning-border: var(--warning-border-dark);
+        --danger: var(--danger-dark);
+        --danger-bg: var(--danger-bg-dark);
+        --danger-border: var(--danger-border-dark);
+        --purple: var(--purple-dark);
+        --purple-bg: var(--purple-bg-dark);
+        --purple-border: var(--purple-border-dark);
+        --highlight-bg: var(--highlight-bg-dark);
+        --highlight-text: var(--highlight-text-dark);
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.45);
+      }
+
+      /* 現代瀏覽器使用 light-dark() 自動連動 color-scheme */
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --primary: light-dark(var(--primary-light), var(--primary-dark));
+        --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+        --primary-soft: light-dark(var(--primary-soft-light), var(--primary-soft-dark));
+        --primary-border: light-dark(var(--primary-border-light), var(--primary-border-dark));
+        --success: light-dark(var(--success-light), var(--success-dark));
+        --success-bg: light-dark(var(--success-bg-light), var(--success-bg-dark));
+        --success-border: light-dark(var(--success-border-light), var(--success-border-dark));
+        --warning: light-dark(var(--warning-light), var(--warning-dark));
+        --warning-bg: light-dark(var(--warning-bg-light), var(--warning-bg-dark));
+        --warning-border: light-dark(var(--warning-border-light), var(--warning-border-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+        --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
+        --purple: light-dark(var(--purple-light), var(--purple-dark));
+        --purple-bg: light-dark(var(--purple-bg-light), var(--purple-bg-dark));
+        --purple-border: light-dark(var(--purple-border-light), var(--purple-border-dark));
+        --highlight-bg: light-dark(var(--highlight-bg-light), var(--highlight-bg-dark));
+        --highlight-text: light-dark(var(--highlight-text-light), var(--highlight-text-dark));
+      }
+
+      accent-color: var(--primary);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    ::highlight(search-results) {
+      background-color: var(--highlight-bg);
+      color: var(--highlight-text);
+      text-decoration: underline;
+    }
+
+    mark {
+      background-color: var(--highlight-bg);
+      color: var(--highlight-text);
+      text-decoration: underline;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .search-panel {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    #searchInput {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 186px 10px 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 1rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #searchInput::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+    }
+
+    #searchInput:focus {
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+      outline: none;
+    }
+
+    .search-inline-actions {
+      position: absolute;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clear-btn,
+    .ocr-trigger-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ocr-trigger-btn {
+      color: var(--primary);
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    .ocr-trigger-btn:hover,
+    .ocr-trigger-btn[aria-expanded="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .clear-btn[hidden] {
+      display: none;
+    }
+
+    .clear-btn:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pill[aria-pressed="true"] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .result-count {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .result-count strong {
+      color: var(--primary);
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease;
+    }
+
+    /* 僅對首屏以下卡片套用 content-visibility: auto */
+    .card:nth-child(n + 5) {
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 220px;
+    }
+
+    .card:hover {
+      border-color: var(--primary-border);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-tools {
+      display: flex;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-id {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .badge-type {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .badge-probe {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border-color: var(--purple-border);
+    }
+
+    .badge-keys {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .badge-pending {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .question-text {
+      font-size: 1.03rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      white-space: pre-line;
+    }
+
+    .array-meta {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+
+    .array-meta .blanks {
+      margin-top: 6px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .options-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+    }
+
+    .option-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .option-item.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .option-tag {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .answer-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+    }
+
+    .answer-box.is-pending {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+
+    .answer-box.is-pending .answer-label {
+      color: var(--warning);
+    }
+
+    .answer-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .answer-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--success);
+      letter-spacing: 0.03em;
+    }
+
+    .answer-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .answer-chip {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--success-border);
+      background: var(--surface);
+      color: var(--success);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .reveal-btn {
+      display: none;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .quiz-mode .card:not(.revealed) .option-item.is-correct {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .quiz-mode .card:not(.revealed) .answer-box {
+      display: none;
+    }
+
+    .quiz-mode .card:not(.revealed) .reveal-btn {
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    /* 內建新增／匯入管理視窗（原生 dialog + closedby="any"） */
+    dialog {
+      width: min(680px, calc(100vw - 28px));
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Microsoft JhengHei", monospace;
+      font-size: 0.85rem;
+    }
+
+    .hint-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--text);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .hint-box ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .dialog-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 截圖 OCR 查詢面板樣式 */
+    .search-panel.dragover {
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    .ocr-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ocr-panel[hidden] {
+      display: none;
+    }
+
+    .ocr-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ocr-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .ocr-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .ocr-status.is-ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .ocr-status.is-warn {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .ocr-status.is-info {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .ocr-config-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .ocr-config-row label {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ocr-select,
+    .ocr-url-input {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+
+    .ocr-select {
+      flex: 1 1 240px;
+      max-width: 100%;
+    }
+
+    .ocr-advanced {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .ocr-advanced summary {
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .ocr-advanced-body {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .ocr-url-input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .ocr-dropzone {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 14px 12px;
+      border: 1.5px dashed var(--primary-border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: inherit;
+      font: inherit;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ocr-dropzone:hover,
+    .ocr-dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .ocr-dropzone-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .ocr-dropzone-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .ocr-result-wrap {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .ocr-result-wrap[hidden] {
+      display: none;
+    }
+
+    .ocr-thumb {
+      width: 112px;
+      height: 84px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .ocr-result-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ocr-text-preview {
+      width: 100%;
+      min-height: 68px;
+      max-height: 140px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .ocr-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ocr-keywords-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .ocr-kw-chip {
+      min-height: 28px;
+      min-width: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ocr-kw-chip:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .ocr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ocr-feedback {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .ocr-feedback.is-error {
+      color: var(--danger);
+    }
+
+    .badge-match {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .ocr-active-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .ocr-active-banner[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      #searchInput {
+        padding-right: 148px;
+      }
+      .ocr-result-wrap {
+        grid-template-columns: 1fr;
+      }
+      .ocr-thumb {
+        width: 100%;
+        height: 110px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 14px;
+      }
+      .options-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>雜湊表（Hash Table）可查詢題庫</h1>
+        <p id="headerSubtitle">共 21 題｜支援多關鍵字空格搜尋（按 <kbd class="kbd">/</kbd> 快速搜尋、<kbd class="kbd">Esc</kbd> 清除）</p>
+      </div>
+      <div class="header-actions">
+        <button id="openManageBtn" class="btn btn-primary" type="button">＋ 新增／匯入題目</button>
+        <button id="toggleQuizBtn" class="btn" type="button" aria-pressed="false">隱藏答案（測驗模式）</button>
+        <button id="toggleThemeBtn" class="btn" type="button" aria-label="切換顯示主題">主題：跟隨系統</button>
+      </div>
+    </header>
+
+    <search id="searchPanel" class="search-panel" aria-label="題庫搜尋與篩選">
+      <div class="search-input-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <label for="searchInput" class="sr-only">搜尋題目、選項或答案</label>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="輸入關鍵字搜尋，或直接 Ctrl+V 貼上題目截圖辨識查題..."
+          autocomplete="off"
+        />
+        <div class="search-inline-actions">
+          <button
+            id="toggleOcrBtn"
+            class="ocr-trigger-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="ocrPanel"
+          ><span aria-hidden="true">📷</span> 截圖查題</button>
+          <button id="clearBtn" class="clear-btn" type="button" hidden>清除</button>
+        </div>
+        <input id="ocrFileInput" type="file" accept="image/*" hidden />
+      </div>
+
+      <div id="ocrActiveBanner" class="ocr-active-banner" hidden>
+        <span id="ocrActiveBannerText">目前顯示截圖 OCR 智慧比對結果</span>
+        <button id="clearOcrMatchBtn" class="btn btn-sm" type="button">清除截圖篩選</button>
+      </div>
+
+      <div id="ocrPanel" class="ocr-panel" hidden>
+        <div class="ocr-header">
+          <div class="ocr-title-row">
+            <span>截圖 OCR 查題</span>
+            <span id="ocrServerStatus" class="ocr-status">檢查伺服器中...</span>
+          </div>
+          <div class="header-actions">
+            <button id="recheckOcrBtn" class="btn btn-sm" type="button">重新連線</button>
+            <button id="closeOcrPanelBtn" class="btn btn-sm" type="button" aria-label="收合截圖查題區">收合</button>
+          </div>
+        </div>
+
+        <div class="ocr-config-row">
+          <label for="ocrModeSelect">辨識引擎：</label>
+          <select id="ocrModeSelect" class="ocr-select">
+            <option value="auto">自動（優先 RapidOCR 伺服器，未連線自動改用瀏覽器 OCR）</option>
+            <option value="server">僅使用 RapidOCR 伺服器（雲端／本機 PP-OCRv5）</option>
+            <option value="browser">僅使用瀏覽器內建 OCR（Tesseract.js・免伺服器）</option>
+          </select>
+        </div>
+
+        <button id="ocrDropzone" class="ocr-dropzone" type="button">
+          <span class="ocr-dropzone-title">點擊選擇題目截圖、拖曳圖片到此，或直接按 <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">V</kbd> 貼上</span>
+          <span class="ocr-dropzone-sub">支援 RapidOCR（雲端／本機高精度）與瀏覽器內建 OCR（免啟動伺服器也可查題）</span>
+        </button>
+
+        <div id="ocrResultWrap" class="ocr-result-wrap" hidden>
+          <img id="ocrThumb" class="ocr-thumb" alt="截圖預覽" width="112" height="84" />
+          <div class="ocr-result-body">
+            <label for="ocrTextPreview" class="sr-only">OCR 辨識文字結果</label>
+            <textarea
+              id="ocrTextPreview"
+              class="ocr-text-preview"
+              placeholder="辨識完成的題目文字會顯示在這裡，您也可以手動修改後重新比對..."
+            ></textarea>
+            <div id="ocrKeywords" class="ocr-keywords" hidden></div>
+            <div class="ocr-actions">
+              <span id="ocrFeedback" class="ocr-feedback" role="status" aria-live="polite"></span>
+              <div class="header-actions">
+                <button id="ocrRematchBtn" class="btn btn-sm btn-primary" type="button">依文字重新比對</button>
+                <button id="ocrClearResultBtn" class="btn btn-sm" type="button">清除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="ocr-advanced">
+          <summary>進階設定：自訂 RapidOCR 伺服器網址（選填）</summary>
+          <div class="ocr-advanced-body">
+            <label for="ocrServerUrlInput" class="sr-only">RapidOCR 伺服器網址</label>
+            <input
+              id="ocrServerUrlInput"
+              class="ocr-url-input"
+              type="url"
+              placeholder="留空自動偵測（同源伺服器或 http://127.0.0.1:8765）"
+            />
+            <button id="saveOcrSettingsBtn" class="btn btn-sm" type="button">套用並測試</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="filter-row">
+        <div class="pills" id="filterPills" role="group" aria-label="題型篩選">
+          <button class="pill" data-filter="all" type="button" aria-pressed="true">全部</button>
+          <button class="pill" data-filter="單選題" type="button" aria-pressed="false">單選題</button>
+          <button class="pill" data-filter="多選題" type="button" aria-pressed="false">多選題</button>
+          <button class="pill" data-filter="填充題" type="button" aria-pressed="false">填充題</button>
+          <button class="pill" data-filter="陣列探測" type="button" aria-pressed="false">陣列探測題</button>
+          <button class="pill" data-filter="待補答案" type="button" aria-pressed="false">待補答案</button>
+        </div>
+        <div class="result-count" id="resultCount" role="status" aria-live="polite">
+          顯示 <strong>21</strong> / 21 題
+        </div>
+      </div>
+    </search>
+
+    <main id="questionList" class="question-list" aria-label="題目列表"></main>
+  </div>
+
+  <!-- 內建新增／雙格式智慧匯入視窗 -->
+  <dialog id="manageDialog" closedby="any" aria-labelledby="manageDialogTitle">
+    <div class="dialog-header">
+      <h2 id="manageDialogTitle">新增／匯入題目</h2>
+      <button id="closeManageBtn" class="btn btn-sm" type="button" aria-label="關閉視窗">✕</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="新增方式">
+      <button class="pill" type="button" role="tab" data-tab="batch" aria-pressed="true">批次貼上（自動辨識與合併）</button>
+      <button class="pill" type="button" role="tab" data-tab="single" aria-pressed="false">單題新增／編輯</button>
+      <button class="pill" type="button" role="tab" data-tab="backup" aria-pressed="false">查重與備份</button>
+    </div>
+
+    <!-- 分頁 1：批次貼上（支援「題目+選項」與「題目+正確答案」雙格式自動合併） -->
+    <section id="tabBatch" class="tab-panel">
+      <div class="hint-box">
+        <strong>自動支援兩種貼上格式，且會依題幹自動「智慧合併」：</strong>
+        <ul>
+          <li><strong>格式 A（原始題目＋完整選項）</strong>：含 <code>A. / B. / C. / D.</code> 選項，若題庫已有答案會自動補齊選項。</li>
+          <li><strong>格式 B（題目＋正確答案）</strong>：含 <code>題目：… 正確答案：…</code>，若題庫已有選項會自動補齊並高亮正確答案。</li>
+        </ul>
+      </div>
+
+      <div class="field-group">
+        <label for="batchMode" class="field-label">解析模式</label>
+        <select id="batchMode" class="field-select">
+          <option value="auto">自動偵測（推薦：同時支援題目＋選項、題目＋正確答案）</option>
+          <option value="options">強制視為「格式 A：題目＋完整選項」</option>
+          <option value="answers">強制視為「格式 B：題目＋正確答案」</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="batchText" class="field-label">直接貼上文字</label>
+        <textarea
+          id="batchText"
+          class="field-textarea"
+          placeholder="可直接貼上：&#10;1. 題目內容？&#10;A. 選項一&#10;B. 選項二&#10;&#10;或是貼上：&#10;題目： 題目內容？&#10;正確答案：&#10;選項一"
+        ></textarea>
+      </div>
+
+      <div class="dialog-footer">
+        <button id="clearBatchBtn" class="btn" type="button">清空</button>
+        <button id="runBatchImportBtn" class="btn btn-primary" type="button">解析並智慧合併進題庫</button>
+      </div>
+    </section>
+
+    <!-- 分頁 2：單題新增／編輯 -->
+    <section id="tabSingle" class="tab-panel" hidden>
+      <form id="singleForm">
+        <div class="field-group">
+          <label for="singleType" class="field-label">題型</label>
+          <select id="singleType" class="field-select">
+            <option value="單選題">單選題</option>
+            <option value="多選題">多選題</option>
+            <option value="填充題">填充題</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="singleQuestion" class="field-label">題目內容（必填）</label>
+          <textarea id="singleQuestion" class="field-textarea" style="min-height: 90px;" required></textarea>
+        </div>
+        <div class="field-group">
+          <label for="singleOptions" class="field-label">完整選項（每行一個，可免填 A./B. 前綴；填充題可留空）</label>
+          <textarea id="singleOptions" class="field-textarea" style="min-height: 95px;" placeholder="選項一&#10;選項二&#10;選項三&#10;選項四"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="singleAnswers" class="field-label">正確答案（每行一個；若尚未有答案可先留空）</label>
+          <textarea id="singleAnswers" class="field-textarea" style="min-height: 75px;" placeholder="與選項文字相符時會自動綠色高亮"></textarea>
+        </div>
+        <div class="dialog-footer">
+          <button id="resetSingleBtn" class="btn" type="button">重設表單</button>
+          <button id="saveSingleBtn" class="btn btn-primary" type="submit">儲存題目</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 分頁 3：備份與還原 -->
+    <section id="tabBackup" class="tab-panel" hidden>
+      <div class="hint-box">
+        新增與修改的題目都會自動儲存在此瀏覽器的 <code>localStorage</code>。若要換電腦使用或做長期備份，可下載 JSON 檔保存。
+      </div>
+      <div class="dialog-footer" style="justify-content: flex-start;">
+        <button id="dedupeBankBtn" class="btn btn-primary" type="button">🔍 掃描並清理重複題目</button>
+        <button id="exportJsonBtn" class="btn" type="button">⬇ 匯出目前題庫 (.json)</button>
+        <button id="importJsonBtn" class="btn" type="button">⬆ 匯入並合併 (.json)</button>
+        <input id="importJsonFile" type="file" accept=".json,application/json" hidden />
+        <button id="restoreDefaultBtn" class="btn btn-danger" type="button">還原預設 21 題</button>
+      </div>
+    </section>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
+
+    // 預設 21 題題庫資料
+    const DEFAULT_QUESTIONS = [
+      {
+        id: 1,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "雙重雜湊（Double hashing）的探測函數形式為？",
+        options: [
+          "(h1(k) + i*h²(k)) mod m",
+          "(h1(k) + i²) mod m",
+          "h1(k*i)",
+          "(h1(k) + i) mod m"
+        ],
+        answers: ["(h1(k) + i*h²(k)) mod m"]
+      },
+      {
+        id: 2,
+        type: "填充題",
+        isArrayProbe: false,
+        question: "雜湊函數輸入的鍵值空間稱為 [1] (請用小寫英文回答)",
+        options: [],
+        answers: ["universe"]
+      },
+      {
+        id: 3,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "雜湊函數 h(k) = floor(m(kA mod 1)) 屬於哪種方法？",
+        options: [
+          "全域雜湊法 (Universal hashing)",
+          "直接定址法 (Direct addressing)",
+          "乘法雜湊法 (Multiplication method)",
+          "除法雜湊法 (Division method)"
+        ],
+        answers: ["乘法雜湊法 (Multiplication method)"]
+      },
+      {
+        id: 4,
+        type: "多選題",
+        isArrayProbe: false,
+        question: "雜湊技術中，常用的碰撞處理策略比較？",
+        options: [
+          "開放定址法適合空間受限應用",
+          "開放定址法支援刪除操作較簡單",
+          "鏈結法需要額外指標空間",
+          "鏈結法適合處理高負載因子"
+        ],
+        answers: [
+          "鏈結法適合處理高負載因子",
+          "開放定址法適合空間受限應用",
+          "鏈結法需要額外指標空間"
+        ]
+      },
+      {
+        id: 5,
+        type: "多選題",
+        isArrayProbe: true,
+        probeTag: "線性探測",
+        keysTag: "10, 22, 31, 4, 15, 28, 17, 88, 59",
+        question:
+          "考慮將鍵值 10、22、31、4、15、28、17、88、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用線性探測（linear probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "",
+        options: [],
+        answers: ["A[8] = 59", "A[6] = 28"]
+      },
+      {
+        id: 6,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "下列何者是解決雜湊衝突（Collision）的方法？",
+        options: [
+          "快速排序 (Quicksort)",
+          "動態規劃 (Dynamic programming)",
+          "鏈結法 (Chaining)",
+          "二元搜尋 (Binary search)"
+        ],
+        answers: ["鏈結法 (Chaining)"]
+      },
+      {
+        id: 7,
+        type: "多選題",
+        isArrayProbe: false,
+        question: "雜湊函數 h(k) = k mod m 中的 m ？",
+        options: [
+          "是雜湊表的大小",
+          "可以選擇質數",
+          "必須大於鍵值範圍",
+          "影響分布效果"
+        ],
+        answers: ["可以選擇質數", "影響分布效果", "是雜湊表的大小"]
+      },
+      {
+        id: 8,
+        type: "填充題",
+        isArrayProbe: true,
+        probeTag: "二次探測 (c1=1, c2=3)",
+        keysTag: "10, 31, 22, 15, 17, 88, 14, 28, 59",
+        question:
+          "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c1 = 1 與 c2 = 3 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "A[4] = [__1__]　｜　A[9] = [__2__]",
+        options: [],
+        answers: ["A[4] = 15", "A[9] = 31", "15/31"]
+      },
+      {
+        id: 9,
+        type: "多選題",
+        isArrayProbe: true,
+        probeTag: "雙重雜湊 (h2 = 1 + k mod 10)",
+        keysTag: "10, 22, 31, 4, 15, 28, 17, 88, 59",
+        question:
+          "考慮將鍵值 10、22、31、4、15、28、17、88、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 1 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "",
+        options: ["A[7]=88", "A[9]=10", "A[2]=59", "A[4]=4"],
+        answers: ["A[2]=59", "A[4]=4", "A[7]=88"]
+      },
+      {
+        id: 10,
+        type: "填充題",
+        isArrayProbe: true,
+        probeTag: "二次探測 (c1=1, c2=3)",
+        keysTag: "10, 31, 22, 15, 17, 88, 14, 28, 59",
+        question:
+          "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c1 = 1 與 c2 = 3 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "A[1] = [__1__]　｜　A[8] = [__2__]",
+        options: [],
+        answers: ["A[1] = 59", "A[8] = 28", "59/28"]
+      },
+      {
+        id: 11,
+        type: "填充題",
+        isArrayProbe: true,
+        probeTag: "雙重雜湊 (h2 = 1 + k mod 10)",
+        keysTag: "10, 31, 22, 15, 17, 88, 14, 28, 59",
+        question:
+          "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 1 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "A[4] = [__1__]　｜　A[9] = [__2__]",
+        options: [],
+        answers: ["A[4] = 15", "A[9] = 31", "15/31"]
+      },
+      {
+        id: 12,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "下列何者最常被選作乘法雜湊法中的常數 A？",
+        options: ["(sqrt(5)-1)/2", "0 zero", "2 two", "1 one"],
+        answers: ["(sqrt(5)-1)/2"]
+      },
+      {
+        id: 13,
+        type: "填充題",
+        isArrayProbe: true,
+        probeTag: "雙重雜湊 (h2 = 3 + k mod 10)",
+        keysTag: "10, 31, 22, 15, 17, 88, 14, 28, 59",
+        question:
+          "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 3 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "A[4] = [__1__]　｜　A[9] = [__2__]",
+        options: [],
+        answers: ["A[4] = 15", "A[9] = 31", "15/31"]
+      },
+      {
+        id: 14,
+        type: "多選題",
+        isArrayProbe: false,
+        question: "下列哪些應用場景適合使用雜湊表？",
+        options: [
+          "快取系統 (Caching)",
+          "符號表 (Symbol tables)",
+          "編譯器的變數儲存",
+          "二維陣列排序"
+        ],
+        answers: [
+          "符號表 (Symbol tables)",
+          "快取系統 (Caching)",
+          "編譯器的變數儲存"
+        ]
+      },
+      {
+        id: 15,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "雜湊表（Hash Table）的主要目的是為了實現什麼操作的平均 O(1) 效能？",
+        options: [
+          "字典運算 (Dictionary operations)",
+          "圖形搜尋 (Graph searching)",
+          "排序 (Sorting)",
+          "樹狀遍歷 (Tree traversal)"
+        ],
+        answers: ["字典運算 (Dictionary operations)"]
+      },
+      {
+        id: 16,
+        type: "多選題",
+        isArrayProbe: false,
+        question: "下列關於線性探測的敘述，正確的有？",
+        options: [
+          "在 α 接近 1 時效能急劇下降",
+          "是一種開放定址法",
+          "容易發生群聚效應 (Primary clustering)",
+          "探測序列與關鍵字有關"
+        ],
+        answers: [
+          "容易發生群聚效應 (Primary clustering)",
+          "是一種開放定址法",
+          "在 α 接近 1 時效能急劇下降"
+        ]
+      },
+      {
+        id: 17,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "雜湊表的負載因子（Load factor, α）定義為？",
+        options: ["m/n", "n/m", "n+m", "n*m"],
+        answers: ["n/m"]
+      },
+      {
+        id: 18,
+        type: "填充題",
+        isArrayProbe: true,
+        probeTag: "線性探測",
+        keysTag: "10, 31, 22, 15, 17, 88, 14, 28, 59",
+        question:
+          "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n線性探測（Linear Probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "A[5] = [__1__]　｜　A[9] = [__2__]",
+        options: [],
+        answers: ["A[5] = 59", "A[9] = 31", "59/31"]
+      },
+      {
+        id: 19,
+        type: "填充題",
+        isArrayProbe: true,
+        probeTag: "雙重雜湊 (h2 = 1 + k mod 10)",
+        keysTag: "10, 31, 22, 15, 17, 88, 14, 28, 59",
+        question:
+          "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 1 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "A[1] = [__1__]　｜　A[6] = [__2__]",
+        options: [],
+        answers: ["A[1] = 59", "A[6] = 17", "59/17"]
+      },
+      {
+        id: 20,
+        type: "多選題",
+        isArrayProbe: false,
+        question: "為什麼 m 選擇質數對除法雜湊法很重要？",
+        options: [
+          "沒有任何幫助",
+          "避免數值上的對稱性",
+          "提高運算效率",
+          "減少衝突"
+        ],
+        answers: ["減少衝突", "避免數值上的對稱性"]
+      },
+      {
+        id: 21,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "完全雜湊（Perfect hashing）的特點是？",
+        options: [
+          "僅支援插入",
+          "僅適用於小資料集",
+          "最差情況搜尋時間為 O(1)",
+          "需要大量記憶體"
+        ],
+        answers: ["最差情況搜尋時間為 O(1)"]
+      }
+    ];
+
+    const headerSubtitle = document.getElementById("headerSubtitle");
+    const searchPanel = document.getElementById("searchPanel");
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const toggleOcrBtn = document.getElementById("toggleOcrBtn");
+    const ocrFileInput = document.getElementById("ocrFileInput");
+    const ocrPanel = document.getElementById("ocrPanel");
+    const ocrServerStatus = document.getElementById("ocrServerStatus");
+    const ocrModeSelect = document.getElementById("ocrModeSelect");
+    const ocrServerUrlInput = document.getElementById("ocrServerUrlInput");
+    const saveOcrSettingsBtn = document.getElementById("saveOcrSettingsBtn");
+    const recheckOcrBtn = document.getElementById("recheckOcrBtn");
+    const closeOcrPanelBtn = document.getElementById("closeOcrPanelBtn");
+    const ocrDropzone = document.getElementById("ocrDropzone");
+    const ocrResultWrap = document.getElementById("ocrResultWrap");
+    const ocrThumb = document.getElementById("ocrThumb");
+    const ocrTextPreview = document.getElementById("ocrTextPreview");
+    const ocrKeywords = document.getElementById("ocrKeywords");
+    const ocrFeedback = document.getElementById("ocrFeedback");
+    const ocrRematchBtn = document.getElementById("ocrRematchBtn");
+    const ocrClearResultBtn = document.getElementById("ocrClearResultBtn");
+    const ocrActiveBanner = document.getElementById("ocrActiveBanner");
+    const ocrActiveBannerText = document.getElementById("ocrActiveBannerText");
+    const clearOcrMatchBtn = document.getElementById("clearOcrMatchBtn");
+    const filterPills = document.getElementById("filterPills");
+    const questionList = document.getElementById("questionList");
+    const resultCount = document.getElementById("resultCount");
+    const toggleQuizBtn = document.getElementById("toggleQuizBtn");
+    const toggleThemeBtn = document.getElementById("toggleThemeBtn");
+    const openManageBtn = document.getElementById("openManageBtn");
+    const manageDialog = document.getElementById("manageDialog");
+    const manageDialogTitle = document.getElementById("manageDialogTitle");
+    const closeManageBtn = document.getElementById("closeManageBtn");
+    const batchMode = document.getElementById("batchMode");
+    const batchText = document.getElementById("batchText");
+    const clearBatchBtn = document.getElementById("clearBatchBtn");
+    const runBatchImportBtn = document.getElementById("runBatchImportBtn");
+    const singleForm = document.getElementById("singleForm");
+    const singleType = document.getElementById("singleType");
+    const singleQuestion = document.getElementById("singleQuestion");
+    const singleOptions = document.getElementById("singleOptions");
+    const singleAnswers = document.getElementById("singleAnswers");
+    const resetSingleBtn = document.getElementById("resetSingleBtn");
+    const dedupeBankBtn = document.getElementById("dedupeBankBtn");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const importJsonBtn = document.getElementById("importJsonBtn");
+    const importJsonFile = document.getElementById("importJsonFile");
+    const restoreDefaultBtn = document.getElementById("restoreDefaultBtn");
+    const toastEl = document.getElementById("toast");
+
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    const systemDarkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const OCR_SETTINGS_KEY = "hash_table_ocr_settings_v1";
+    const DEFAULT_LOCAL_OCR_BASE = "http://127.0.0.1:8765";
+    const TESSERACT_CDN_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+
+    let questions = [];
+    let currentFilter = "all";
+    let isQuizMode = false;
+    let editingId = null;
+    let ocrScoreMap = null; // Map<questionId, matchScorePercent> | null
+    let ocrHighlightTerms = [];
+    let isOcrBusy = false;
+    let ocrSettings = { mode: "auto", serverUrl: "" };
+    let activeOcrServerBase = null;
+    let tesseractLoadPromise = null;
+    let tesseractWorkerPromise = null;
+
+    // 讀取與儲存題庫至 localStorage
+    function loadQuestions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            questions = parsed;
+            return;
+          }
+        }
+      } catch {}
+      questions = structuredClone(DEFAULT_QUESTIONS);
+    }
+
+    function saveQuestions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+      } catch {}
+    }
+
+    function reindexQuestions() {
+      questions.forEach((q, i) => {
+        q.id = i + 1;
+      });
+    }
+
+    // Toast 提示
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    // 依 dark-mode-toggle 規範管理主題
+    const THEME_CYCLE = [null, "light", "dark"];
+
+    function getStoredScheme() {
+      try {
+        const v = localStorage.getItem("color-scheme");
+        return v === "light" || v === "dark" ? v : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function updateThemeUI(stored) {
+      colorSchemeMeta.content = stored ?? "light dark";
+      if (stored === "light") {
+        toggleThemeBtn.textContent = "主題：淺色";
+      } else if (stored === "dark") {
+        toggleThemeBtn.textContent = "主題：深色";
+      } else {
+        const currentSys = systemDarkMedia.matches ? "深色" : "淺色";
+        toggleThemeBtn.textContent = `主題：跟隨系統（目前${currentSys}）`;
+      }
+    }
+
+    function setScheme(next) {
+      try {
+        if (next === null) localStorage.removeItem("color-scheme");
+        else localStorage.setItem("color-scheme", next);
+      } catch {}
+      updateThemeUI(next);
+    }
+
+    systemDarkMedia.addEventListener("change", () => updateThemeUI(getStoredScheme()));
+    window.addEventListener("storage", (e) => {
+      if (e.key === "color-scheme") updateThemeUI(getStoredScheme());
+    });
+
+    // 依 light-dismiss-a-dialog 規範：Safari 等不支援 closedby 瀏覽器的點擊背景關閉回退
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      manageDialog.addEventListener("click", (event) => {
+        if (event.target !== manageDialog) return;
+        const rect = manageDialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) manageDialog.close();
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 萃取陣列探測填空欄位簽章（例如 A[4]=、A[9]= -> "a[4],a[9]"），避免誤將同題幹但問不同欄位的題目判為重複
+    function extractBlankSignature(item) {
+      const source = `${item.question || ""}\n${item.blanks || ""}`;
+      const matches = [...source.matchAll(/A\[\d+\]\s*=/gi)].map((m) =>
+        m[0].replace(/\s+/g, "").toLowerCase()
+      );
+      return [...new Set(matches)].sort().join(",");
+    }
+
+    // 題幹正規化金鑰：用來讓「格式 A（題目+選項）」與「格式 B（題目+答案）」精準配對合併
+    function normalizeQuestionKey(item) {
+      const q = typeof item === "string" ? item : item.question || "";
+      const base = String(q)
+        .replace(/Plaintext[\s\S]*$/i, "")
+        .replace(/\|[\s\d|]+\|/g, "")
+        .replace(/A\[\d+\]\s*=\s*(?:\[__\d+__\]|_+)?/gi, "")
+        .replace(/^(?:妖獸\s*)?\d+\s*[.、．)]\s*/, "")
+        .replace(/^###\s*\d+\.\s*(?:（[^）]*）)?\s*/, "")
+        .replace(/^(?:題目|Q)\s*[：:]\s*/i, "")
+        .replace(/（請用小寫英文回答）|\(請用小寫英文回答\)/g, "")
+        .replace(/\[__\d+__\]|\[\d+\]|_{2,}/g, "")
+        .replace(/[\s\u3000？?。.,，：:()（）`]/g, "")
+        .toLowerCase();
+      const blankSig = typeof item === "string" ? "" : extractBlankSignature(item);
+      return blankSig ? `${base}::${blankSig}` : base;
+    }
+
+    // 清理複製 Gemini 網頁時常見的雜訊（截圖檔名、程式碼區塊語言標籤）
+    function cleanNoiseLines(text) {
+      return String(text || "")
+        .replace(/\r\n/g, "\n")
+        .replace(/Plaintext(?=\|)/gi, "\n")
+        .split("\n")
+        .filter((line) => {
+          const t = line.trim();
+          if (/^image_[a-z0-9]+\.(?:png|jpe?g|webp)(?:\s*·\s*\+\s*\d+)?$/i.test(t)) return false;
+          if (/^(?:plaintext|text)$/i.test(t)) return false;
+          return true;
+        })
+        .join("\n");
+    }
+
+    // 清理單一選項或答案開頭的 A. / B) / - C. 標記（不誤切 A[4] = ...）
+    function stripOptionPrefix(line) {
+      return String(line || "")
+        .replace(/^\s*(?:[-*•]\s*)?(?:\(?[A-Ea-e]\)?\s*[.、．):：]\s*)/, "")
+        .replace(/\s*✅\s*$/, "")
+        .trim();
+    }
+
+    // 清理題幹開頭的「妖獸 N.」「1.」「（單選題）」等前綴
+    function cleanQuestionTitle(q) {
+      return String(q || "")
+        .replace(/^(?:###\s*)?(?:妖獸\s*)?\d+\s*[.、．)]\s*(?:（[^）]*）)?\s*/m, "")
+        .replace(/^(?:（(?:單選題|多選題|填充題)[^）]*）)\s*\n?/m, "")
+        .replace(/^(?:題目|Q)\s*[：:]\s*/i, "")
+        .replace(/^\*\*|\*\*$/g, "")
+        .trim();
+    }
+
+    // 從題幹分離出陣列表格與 A[x] = ___ 填空欄位
+    function extractBlanksAndCleanQuestion(qText) {
+      const lines = String(qText || "").split("\n");
+      const kept = [];
+      const blankLines = [];
+      for (const l of lines) {
+        const t = l.trim();
+        if (/^\|[\s\d|]+\|$/.test(t)) continue;
+        if (/^A\[\d+\]\s*=\s*(?:\[__\d+__\]|_{2,})/.test(t)) {
+          blankLines.push(t);
+        } else {
+          kept.push(l);
+        }
+      }
+      return {
+        question: kept.join("\n").replace(/\n{3,}/g, "\n\n").trim(),
+        blanks: blankLines.join("　｜　")
+      };
+    }
+
+    // 自動判斷題型
+    function detectType(question, options, answers, hintType = "") {
+      if (hintType) return hintType;
+      if (/\[__\d+__\]|\[\d+\]|_{3,}|A\[\d+\]\s*=/.test(question) && options.length === 0) {
+        return "填充題";
+      }
+      if (answers.length > 1) return "多選題";
+      return "單選題";
+    }
+
+    // 格式 B 解析器：「題目：... (可含 A.~D. 選項) 正確答案／答案：...」（相容黏在同一行的題目與連結 1/2 格式）
+    function parseAnswerFormat(raw) {
+      const text = cleanNoiseLines(raw).trim();
+      const normalized = text.replace(/(?:^|[\s\S])(?=(?:題目|Q)\s*[：:])/gi, (m) =>
+        m.length ? m + "\n<<<SPLIT>>>" : "<<<SPLIT>>>"
+      );
+      const blocks = normalized.split("<<<SPLIT>>>").map((b) => b.trim()).filter(Boolean);
+      const results = [];
+
+      for (const block of blocks) {
+        const ansMatch = block.match(/(?:正確答案|參考答案|標準答案|解答|答案|A)\s*[：:]/i);
+        if (!ansMatch) continue;
+
+        let qPart = block
+          .slice(0, ansMatch.index)
+          .replace(/^(?:題目|Q)\s*[：:]\s*/i, "")
+          .trim();
+
+        const aPart = block.slice(ansMatch.index + ansMatch[0].length).trim();
+        if (!qPart || !aPart) continue;
+
+        // 檢查題目區塊內是否同時夾帶選項（如連結 2 格式）
+        const lines = qPart.split("\n");
+        const qLines = [];
+        const options = [];
+        for (const line of lines) {
+          if (/^\s*(?:[-*•]\s*)?\(?[A-Ea-e]\)?\s*[.、．):：]\s*\S/.test(line)) {
+            options.push(stripOptionPrefix(line));
+          } else {
+            qLines.push(line);
+          }
+        }
+
+        const cleaned = extractBlanksAndCleanQuestion(cleanQuestionTitle(qLines.join("\n")));
+        const answers = aPart
+          .split("\n")
+          .map((s) => stripOptionPrefix(s))
+          .filter(Boolean);
+
+        results.push({
+          type: detectType(cleaned.question + " " + cleaned.blanks, options, answers),
+          isArrayProbe:
+            /A\[0\]\s*-\s*A\[10\]|探測|雙重雜湊/.test(cleaned.question) &&
+            /m\s*=\s*\d+/.test(cleaned.question),
+          question: cleaned.question,
+          blanks: cleaned.blanks,
+          options,
+          answers
+        });
+      }
+      return results;
+    }
+
+    // 格式 A 解析器：「原始題目＋完整選項 A/B/C/D」（支援獨立行（單選題）、✅ 標記正確答案與填充題）
+    function parseOptionsFormat(raw) {
+      const lines = cleanNoiseLines(raw).split("\n");
+      const results = [];
+      let currentQ = [];
+      let currentOpts = [];
+      let currentAns = [];
+      let hintType = "";
+      let state = "q"; // q | opt | ans
+
+      const flush = () => {
+        const cleaned = extractBlanksAndCleanQuestion(cleanQuestionTitle(currentQ.join("\n")));
+        if (
+          cleaned.question &&
+          (currentOpts.length > 0 ||
+            currentAns.length > 0 ||
+            cleaned.blanks ||
+            /_{3,}|\[\d+\]/.test(cleaned.question))
+        ) {
+          results.push({
+            type: detectType(cleaned.question + " " + cleaned.blanks, currentOpts, currentAns, hintType),
+            isArrayProbe:
+              /A\[0\]\s*-\s*A\[10\]|探測|雙重雜湊/.test(cleaned.question) &&
+              /m\s*=\s*\d+/.test(cleaned.question),
+            question: cleaned.question,
+            blanks: cleaned.blanks,
+            options: [...currentOpts],
+            answers: [...currentAns]
+          });
+        }
+        currentQ = [];
+        currentOpts = [];
+        currentAns = [];
+        hintType = "";
+        state = "q";
+      };
+
+      const isOptionLine = (l) => /^\s*(?:[-*•]\s*)?\(?[A-Ea-e]\)?\s*[.、．):：]\s*\S/.test(l);
+      const isTypeHeaderLine = (l) =>
+        /^\s*(?:###\s*)?(?:\d+\s*[.、．)]\s*)?（(單選題|多選題|填充題)[^）]*）\s*$/.test(l);
+      const isNewQuestionHeader = (l) =>
+        isTypeHeaderLine(l) ||
+        /^\s*(?:###\s*)?(?:妖獸\s*)?\d+\s*[.、．)]/.test(l) ||
+        /^\s*(?:題目|Q)\s*[：:]/i.test(l);
+      const isAnswerHeader = (l) =>
+        /^\s*(?:正確答案|參考答案|標準答案|解答|答案)\s*[：:]/i.test(l);
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line || /^---+$/.test(line)) {
+          if (state === "opt" || state === "ans") flush();
+          continue;
+        }
+
+        if (isTypeHeaderLine(line)) {
+          if (currentQ.length > 0 || currentOpts.length > 0) flush();
+          const tm = line.match(/（(單選題|多選題|填充題)/);
+          if (tm) hintType = tm[1];
+          continue;
+        }
+
+        if (isAnswerHeader(line)) {
+          state = "ans";
+          const rest = line
+            .replace(/^\s*(?:正確答案|參考答案|標準答案|解答|答案)\s*[：:]\s*/i, "")
+            .trim();
+          if (rest) currentAns.push(stripOptionPrefix(rest));
+          continue;
+        }
+
+        if (isOptionLine(line)) {
+          state = "opt";
+          const hasCheck = /✅/.test(line);
+          const optText = stripOptionPrefix(line);
+          currentOpts.push(optText);
+          if (hasCheck) currentAns.push(optText);
+          continue;
+        }
+
+        if (isNewQuestionHeader(line) && (currentQ.length > 0 || currentOpts.length > 0)) {
+          flush();
+        } else if ((state === "opt" || state === "ans") && !isOptionLine(line)) {
+          flush();
+        }
+
+        if (state === "ans") {
+          currentAns.push(stripOptionPrefix(line));
+        } else if (/^A\[\d+\]\s*=.*✅/.test(line)) {
+          // 支援連結 1 Turn 3 的「A[4] = 15 ✅」格式
+          const cleanAns = line.replace(/\s*✅\s*$/, "").trim();
+          const blankKey = cleanAns.replace(/=\s*.+$/, "= ________");
+          currentQ.push(blankKey);
+          currentAns.push(cleanAns);
+        } else {
+          currentQ.push(line.replace(/\s*✅\s*$/, ""));
+        }
+      }
+      flush();
+      return results;
+    }
+
+    function arraysEqual(a = [], b = []) {
+      if (a.length !== b.length) return false;
+      const norm = (arr) => arr.map((s) => String(s).replace(/\s+/g, "").toLowerCase()).sort();
+      const na = norm(a);
+      const nb = norm(b);
+      return na.every((v, i) => v === nb[i]);
+    }
+
+    // 判斷兩題是否為同一題（同時考量題幹、陣列填空欄位與選項集合）
+    function isSameQuestion(a, b) {
+      const aKey = normalizeQuestionKey(a);
+      const bKey = normalizeQuestionKey(b);
+      if (!aKey || !bKey) return false;
+
+      // 1. 若陣列填空欄位簽章不同（如 A[4]= vs A[1]=），視為不同題
+      const aBlankSig = extractBlankSignature(a);
+      const bBlankSig = extractBlankSignature(b);
+      if (aBlankSig !== bBlankSig) return false;
+
+      // 2. 比對題幹（精確相符，或長題幹互相包含）
+      const aBase = aKey.split("::")[0];
+      const bBase = bKey.split("::")[0];
+      const textMatched =
+        aKey === bKey ||
+        (aBase.length > 14 && (aBase.includes(bBase) || bBase.includes(aBase)));
+      if (!textMatched) return false;
+
+      // 3. 比對選項集合
+      const optsA = a.options || [];
+      const optsB = b.options || [];
+
+      // 兩邊都有選項時：選項集合必須相同（不計順序），選項不同則視為不同題目
+      if (optsA.length > 0 && optsB.length > 0) {
+        return arraysEqual(optsA, optsB);
+      }
+
+      // 若一邊有選項、另一邊只有答案：確認答案至少有一項屬於該選項集合，避免不同選項組的答案互相覆蓋
+      const withOpts = optsA.length > 0 ? a : optsB.length > 0 ? b : null;
+      const withoutOpts = optsA.length > 0 ? b : optsB.length > 0 ? a : null;
+      if (withOpts && withoutOpts && withoutOpts.answers?.length > 0) {
+        const optSet = new Set(
+          withOpts.options.map((o) => String(o).replace(/\s+/g, "").toLowerCase())
+        );
+        const anyAnswerInOptions = withoutOpts.answers.some((ans) =>
+          optSet.has(String(ans).replace(/\s+/g, "").toLowerCase())
+        );
+        if (!anyAnswerInOptions) return false;
+      }
+
+      return true;
+    }
+
+    // 智慧合併與查重：比對題幹、填空欄位與選項集合，自動補齊選項／答案或略過完全重複題目
+    function mergeIncomingQuestions(incoming) {
+      let added = 0;
+      let merged = 0;
+      let skipped = 0;
+
+      for (const inc of incoming) {
+        const existing = questions.find((q) => isSameQuestion(q, inc));
+
+        if (existing) {
+          let changed = false;
+          // 原本缺選項、新匯入有選項 → 自動補齊
+          if (inc.options && inc.options.length > 0 && (!existing.options || existing.options.length === 0)) {
+            existing.options = inc.options;
+            changed = true;
+          }
+          // 新匯入有正確答案且與現有答案不同 → 補齊或更新答案
+          if (inc.answers && inc.answers.length > 0 && !arraysEqual(existing.answers, inc.answers)) {
+            existing.answers = inc.answers;
+            if (existing.options?.length > 0) {
+              existing.type = inc.answers.length > 1 ? "多選題" : "單選題";
+            }
+            changed = true;
+          }
+          if (changed) merged++;
+          else skipped++;
+        } else {
+          questions.push({
+            id: questions.length + 1,
+            type: inc.type || detectType(inc.question, inc.options || [], inc.answers || []),
+            isArrayProbe: Boolean(inc.isArrayProbe),
+            question: inc.question,
+            blanks: inc.blanks || "",
+            options: inc.options || [],
+            answers: inc.answers || []
+          });
+          added++;
+        }
+      }
+
+      reindexQuestions();
+      saveQuestions();
+      render();
+      return { added, merged, skipped };
+    }
+
+    // 掃描現有題庫並合併清理重複題目
+    function deduplicateExistingBank() {
+      const unique = [];
+      let removed = 0;
+
+      for (const item of questions) {
+        const existing = unique.find((u) => isSameQuestion(u, item));
+
+        if (existing) {
+          if ((!existing.options || !existing.options.length) && item.options?.length) {
+            existing.options = item.options;
+          }
+          if ((!existing.answers || !existing.answers.length) && item.answers?.length) {
+            existing.answers = item.answers;
+          }
+          removed++;
+        } else {
+          unique.push(item);
+        }
+      }
+
+      if (removed > 0) {
+        questions = unique;
+        reindexQuestions();
+        saveQuestions();
+        render();
+      }
+      return removed;
+    }
+
+    // 使用 CSS Custom Highlight API 高亮搜尋文字，不支援時以 TreeWalker + <mark> 回退
+    function applySearchHighlights(container, terms) {
+      if (CSS.highlights) {
+        CSS.highlights.clear();
+        if (!terms.length) return;
+
+        const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+        const lowerTerms = terms.map((t) => t.toLowerCase());
+        const ranges = [];
+        let node = walker.nextNode();
+
+        while (node) {
+          const lowerText = node.textContent.toLowerCase();
+          for (const term of lowerTerms) {
+            let start = lowerText.indexOf(term);
+            while (start !== -1) {
+              const range = new Range();
+              range.setStart(node, start);
+              range.setEnd(node, start + term.length);
+              ranges.push(range);
+              start = lowerText.indexOf(term, start + term.length);
+            }
+          }
+          node = walker.nextNode();
+        }
+
+        if (ranges.length) {
+          CSS.highlights.set("search-results", new Highlight(...ranges));
+        }
+        return;
+      }
+
+      if (!terms.length) return;
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+
+      const regex = new RegExp(
+        terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+        "gi"
+      );
+
+      for (const textNode of nodes) {
+        const text = textNode.textContent;
+        regex.lastIndex = 0;
+        let match = regex.exec(text);
+        if (!match) continue;
+
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        while (match) {
+          if (match.index > last) frag.append(text.slice(last, match.index));
+          const mark = document.createElement("mark");
+          mark.textContent = match[0];
+          frag.append(mark);
+          last = match.index + match[0].length;
+          match = regex.exec(text);
+        }
+        if (last < text.length) frag.append(text.slice(last));
+        textNode.replaceWith(frag);
+      }
+    }
+
+    function buildSearchText(item) {
+      return [
+        `第${item.id}題`,
+        `#${item.id}`,
+        item.type,
+        item.probeTag || "",
+        item.keysTag || "",
+        item.question,
+        item.blanks || "",
+        ...(item.options || []),
+        ...(item.answers || [])
+      ]
+        .join(" ")
+        .toLowerCase();
+    }
+
+    function render() {
+      headerSubtitle.innerHTML = `共 ${questions.length} 題｜支援多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題（<kbd class="kbd">/</kbd> 搜尋、<kbd class="kbd">Esc</kbd> 清除）`;
+
+      const rawQuery = searchInput.value.trim();
+      clearBtn.hidden = rawQuery.length === 0 && !ocrScoreMap;
+      const terms = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
+      const lowerTerms = terms.map((t) => t.toLowerCase());
+      const useOcrMode = lowerTerms.length === 0 && ocrScoreMap instanceof Map;
+
+      ocrActiveBanner.hidden = !useOcrMode;
+
+      let filtered = questions.filter((item) => {
+        if (currentFilter === "陣列探測" && !item.isArrayProbe) return false;
+        if (currentFilter === "待補答案" && item.answers && item.answers.length > 0) return false;
+        if (
+          currentFilter !== "all" &&
+          currentFilter !== "陣列探測" &&
+          currentFilter !== "待補答案" &&
+          item.type !== currentFilter
+        ) {
+          return false;
+        }
+        if (useOcrMode) {
+          return ocrScoreMap.has(item.id);
+        }
+        if (lowerTerms.length === 0) return true;
+        return lowerTerms.every((term) => buildSearchText(item).includes(term));
+      });
+
+      if (useOcrMode) {
+        filtered.sort((a, b) => (ocrScoreMap.get(b.id) || 0) - (ocrScoreMap.get(a.id) || 0));
+      }
+
+      resultCount.innerHTML = `顯示 <strong>${filtered.length}</strong> / ${questions.length} 題`;
+
+      if (filtered.length === 0) {
+        if (CSS.highlights) CSS.highlights.clear();
+        questionList.innerHTML = `
+          <div class="empty-state">
+            <p>${
+              useOcrMode
+                ? "截圖辨識文字在現有題庫中找不到相近題目，請改用上方關鍵字標籤或手動輸入關鍵字搜尋。"
+                : "找不到符合條件的題目，請試著更換關鍵字或切換分類。"
+            }</p>
+          </div>
+        `;
+        return;
+      }
+
+      const letters = ["A", "B", "C", "D", "E"];
+
+      questionList.innerHTML = filtered
+        .map((item) => {
+          const hasAnswers = item.answers && item.answers.length > 0;
+          const matchBadge =
+            useOcrMode && ocrScoreMap.has(item.id)
+              ? `<span class="badge badge-match">OCR 匹配 ${ocrScoreMap.get(item.id)}%</span>`
+              : "";
+          const probeBadge = item.probeTag
+            ? `<span class="badge badge-probe">${escapeHtml(item.probeTag)}</span>`
+            : "";
+          const keysBadge = item.keysTag
+            ? `<span class="badge badge-keys">鍵值：${escapeHtml(item.keysTag)}</span>`
+            : "";
+          const pendingBadge = !hasAnswers
+            ? `<span class="badge badge-pending">待補答案</span>`
+            : "";
+
+          const arrayMetaHtml = item.isArrayProbe
+            ? `
+              <div class="array-meta">
+                <div>| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |</div>
+                ${item.blanks ? `<div class="blanks">填空欄位：${escapeHtml(item.blanks)}</div>` : ""}
+              </div>
+            `
+            : "";
+
+          const optionsHtml =
+            item.options && item.options.length
+              ? `
+                <ul class="options-list">
+                  ${item.options
+                    .map((opt, idx) => {
+                      const isCorrect =
+                        hasAnswers &&
+                        item.answers.some((a) => a.trim().toLowerCase() === opt.trim().toLowerCase());
+                      return `
+                        <li class="option-item ${isCorrect ? "is-correct" : ""}">
+                          <span class="option-tag">${letters[idx] || idx + 1}.</span>
+                          <span>${escapeHtml(opt)}</span>
+                        </li>
+                      `;
+                    })
+                    .join("")}
+                </ul>
+              `
+              : "";
+
+          const answerSectionHtml = hasAnswers
+            ? `
+              <button class="reveal-btn" type="button" data-action="reveal">
+                點擊或按 Enter 顯示第 ${item.id} 題正確答案
+              </button>
+              <div class="answer-box">
+                <div class="answer-content">
+                  <span class="answer-label">正確答案</span>
+                  <div class="answer-values">
+                    ${item.answers
+                      .map((ans) => `<span class="answer-chip">${escapeHtml(ans)}</span>`)
+                      .join("")}
+                  </div>
+                </div>
+                <button class="copy-btn" type="button" data-action="copy" data-id="${item.id}">
+                  複製答案
+                </button>
+              </div>
+            `
+            : `
+              <div class="answer-box is-pending">
+                <div class="answer-content">
+                  <span class="answer-label">尚未設定正確答案（可點右上角「編輯」或批次貼上「題目＋正確答案」自動補齊）</span>
+                </div>
+              </div>
+            `;
+
+          return `
+            <article class="card" data-id="${item.id}">
+              <div class="card-header">
+                <div class="badges">
+                  <span class="badge badge-id">第 ${item.id} 題</span>
+                  ${matchBadge}
+                  <span class="badge badge-type">${escapeHtml(item.type)}</span>
+                  ${probeBadge}
+                  ${keysBadge}
+                  ${pendingBadge}
+                </div>
+                <div class="card-tools">
+                  <button class="btn btn-sm" type="button" data-action="edit" data-id="${item.id}">編輯</button>
+                  <button class="btn btn-sm btn-danger" type="button" data-action="delete" data-id="${item.id}">刪除</button>
+                </div>
+              </div>
+              <p class="question-text">${escapeHtml(item.question)}</p>
+              ${arrayMetaHtml}
+              ${optionsHtml}
+              ${answerSectionHtml}
+            </article>
+          `;
+        })
+        .join("");
+
+      applySearchHighlights(questionList, useOcrMode ? ocrHighlightTerms : terms);
+    }
+
+    // 切換視窗分頁
+    function switchTab(tabName) {
+      manageDialog.querySelectorAll('[role="tab"]').forEach((t) => {
+        t.setAttribute("aria-pressed", String(t.dataset.tab === tabName));
+      });
+      document.getElementById("tabBatch").hidden = tabName !== "batch";
+      document.getElementById("tabSingle").hidden = tabName !== "single";
+      document.getElementById("tabBackup").hidden = tabName !== "backup";
+    }
+
+    manageDialog.querySelector(".tabs").addEventListener("click", (e) => {
+      const tab = e.target.closest('[role="tab"]');
+      if (tab) switchTab(tab.dataset.tab);
+    });
+
+    function openManageModal(defaultTab = "batch") {
+      editingId = null;
+      manageDialogTitle.textContent = "新增／匯入題目";
+      singleForm.reset();
+      switchTab(defaultTab);
+      manageDialog.showModal();
+    }
+
+    openManageBtn.addEventListener("click", () => openManageModal("batch"));
+    closeManageBtn.addEventListener("click", () => manageDialog.close());
+    clearBatchBtn.addEventListener("click", () => {
+      batchText.value = "";
+      batchText.focus();
+    });
+
+    // 執行批次解析與雙格式智慧合併
+    runBatchImportBtn.addEventListener("click", () => {
+      const raw = batchText.value.trim();
+      if (!raw) return showToast("請先貼上題目文字");
+
+      const mode = batchMode.value;
+      let parsed = [];
+
+      if (mode === "answers") {
+        parsed = parseAnswerFormat(raw);
+      } else if (mode === "options") {
+        parsed = parseOptionsFormat(raw);
+      } else {
+        // 自動偵測：若出現「正確答案：」且格式偏向黏在一起的答案格式，先以答案解析器，否則用選項解析器
+        const hasAnswerMarker = /(?:正確答案|參考答案|標準答案|解答|答案)\s*[：:]/i.test(raw);
+        const hasQuestionMarker = /(?:題目|Q)\s*[：:]/i.test(raw);
+        if (hasAnswerMarker && hasQuestionMarker) {
+          parsed = parseAnswerFormat(raw);
+        } else {
+          parsed = parseOptionsFormat(raw);
+          if (!parsed.length && hasAnswerMarker) {
+            parsed = parseAnswerFormat(raw);
+          }
+        }
+      }
+
+      if (!parsed.length) {
+        showToast("無法辨識格式，請確認包含選項（A. B.）或「題目：… 正確答案：…」");
+        return;
+      }
+
+      const { added, merged, skipped } = mergeIncomingQuestions(parsed);
+      batchText.value = "";
+      manageDialog.close();
+      showToast(`完成！新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複`);
+    });
+
+    // 單題新增／編輯送出
+    singleForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = singleQuestion.value.trim();
+      if (!q) return;
+
+      const opts = singleOptions.value
+        .split("\n")
+        .map(stripOptionPrefix)
+        .filter(Boolean);
+      const ans = singleAnswers.value
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (editingId !== null) {
+        const target = questions.find((item) => item.id === editingId);
+        if (target) {
+          target.type = singleType.value;
+          target.question = q;
+          target.options = opts;
+          target.answers = ans;
+          saveQuestions();
+          render();
+          showToast(`已更新第 ${editingId} 題`);
+        }
+      } else {
+        const { added, merged, skipped } = mergeIncomingQuestions([
+          { type: singleType.value, question: q, options: opts, answers: ans }
+        ]);
+        showToast(
+          skipped > 0
+            ? "題庫中已有完全相同的題目，已自動略過"
+            : merged > 0
+              ? "偵測到相同題目，已自動合併更新"
+              : `已新增 ${added} 題`
+        );
+      }
+
+      editingId = null;
+      singleForm.reset();
+      manageDialog.close();
+    });
+
+    resetSingleBtn.addEventListener("click", () => {
+      editingId = null;
+      manageDialogTitle.textContent = "新增／匯入題目";
+      singleForm.reset();
+    });
+
+    // 一鍵掃描並清理重複題目
+    dedupeBankBtn.addEventListener("click", () => {
+      const removed = deduplicateExistingBank();
+      manageDialog.close();
+      showToast(
+        removed > 0
+          ? `查重完成！已合併並清理 ${removed} 題重複題目`
+          : "查重完成！目前題庫沒有重複題目 ✓"
+      );
+    });
+
+    // 備份／匯入 JSON／還原預設
+    exportJsonBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(questions, null, 2)], {
+        type: "application/json;charset=utf-8"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hash-table-quiz-bank.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("已匯出題庫 JSON");
+    });
+
+    importJsonBtn.addEventListener("click", () => importJsonFile.click());
+    importJsonFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (!Array.isArray(data)) throw new Error();
+          const { added, merged, skipped } = mergeIncomingQuestions(data);
+          manageDialog.close();
+          showToast(`JSON 匯入完成：新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複`);
+        } catch {
+          showToast("JSON 格式錯誤，無法匯入");
+        }
+        importJsonFile.value = "";
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    restoreDefaultBtn.addEventListener("click", () => {
+      questions = structuredClone(DEFAULT_QUESTIONS);
+      saveQuestions();
+      render();
+      manageDialog.close();
+      showToast("已還原為預設 21 題");
+    });
+
+    // 題目卡片事件委派
+    questionList.addEventListener("click", (e) => {
+      const revealBtn = e.target.closest('[data-action="reveal"]');
+      if (revealBtn) {
+        revealBtn.closest(".card")?.classList.add("revealed");
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-action="copy"]');
+      if (copyBtn) {
+        const id = Number(copyBtn.dataset.id);
+        const item = questions.find((q) => q.id === id);
+        if (!item) return;
+        navigator.clipboard?.writeText(item.answers.join(" / ")).then(() => {
+          const original = copyBtn.textContent;
+          copyBtn.textContent = "已複製 ✓";
+          setTimeout(() => {
+            copyBtn.textContent = original;
+          }, 1200);
+        });
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-action="edit"]');
+      if (editBtn) {
+        const id = Number(editBtn.dataset.id);
+        const item = questions.find((q) => q.id === id);
+        if (!item) return;
+        editingId = id;
+        manageDialogTitle.textContent = `編輯第 ${id} 題`;
+        singleType.value = item.type || "單選題";
+        singleQuestion.value = item.question || "";
+        singleOptions.value = (item.options || []).join("\n");
+        singleAnswers.value = (item.answers || []).join("\n");
+        switchTab("single");
+        manageDialog.showModal();
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-action="delete"]');
+      if (delBtn) {
+        const id = Number(delBtn.dataset.id);
+        questions = questions.filter((q) => q.id !== id);
+        reindexQuestions();
+        saveQuestions();
+        render();
+        showToast(`已刪除第 ${id} 題`);
+      }
+    });
+
+    // ==================== 雲端／本地／瀏覽器多引擎 OCR 截圖查題 ====================
+    function normalizeServerBase(url) {
+      return String(url || "")
+        .trim()
+        .replace(/\/ocr\/?$/i, "")
+        .replace(/\/+$/, "");
+    }
+
+    function loadOcrSettings() {
+      try {
+        const raw = localStorage.getItem(OCR_SETTINGS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            const mode = ["auto", "server", "browser"].includes(parsed.mode) ? parsed.mode : "auto";
+            ocrSettings = { mode, serverUrl: normalizeServerBase(parsed.serverUrl) };
+          }
+        }
+      } catch {}
+      ocrModeSelect.value = ocrSettings.mode;
+      ocrServerUrlInput.value = ocrSettings.serverUrl;
+    }
+
+    function saveOcrSettings() {
+      ocrSettings = {
+        mode: ["auto", "server", "browser"].includes(ocrModeSelect.value) ? ocrModeSelect.value : "auto",
+        serverUrl: normalizeServerBase(ocrServerUrlInput.value)
+      };
+      ocrServerUrlInput.value = ocrSettings.serverUrl;
+      try {
+        localStorage.setItem(OCR_SETTINGS_KEY, JSON.stringify(ocrSettings));
+      } catch {}
+    }
+
+    function getCandidateServerBases() {
+      if (ocrSettings.serverUrl) {
+        return [ocrSettings.serverUrl];
+      }
+      const candidates = [];
+      const proto = window.location.protocol;
+      if (proto === "http:" || proto === "https:") {
+        candidates.push(window.location.origin);
+      }
+      const isLocalHost =
+        proto === "file:" ||
+        window.location.hostname === "127.0.0.1" ||
+        window.location.hostname === "localhost";
+      if (isLocalHost && !candidates.includes(DEFAULT_LOCAL_OCR_BASE)) {
+        candidates.push(DEFAULT_LOCAL_OCR_BASE);
+      }
+      return candidates;
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function setOcrFeedback(msg, isError = false) {
+      ocrFeedback.textContent = msg;
+      ocrFeedback.classList.toggle("is-error", isError);
+    }
+
+    function setOcrPanelOpen(open) {
+      ocrPanel.hidden = !open;
+      toggleOcrBtn.setAttribute("aria-expanded", String(open));
+      if (open) checkOcrServerHealth();
+    }
+
+    async function checkOcrServerHealth() {
+      if (ocrSettings.mode === "browser") {
+        activeOcrServerBase = null;
+        ocrServerStatus.textContent = "瀏覽器內建 OCR（Tesseract.js・免伺服器）";
+        ocrServerStatus.className = "ocr-status is-info";
+        return false;
+      }
+
+      ocrServerStatus.textContent = "檢查伺服器中...";
+      ocrServerStatus.className = "ocr-status";
+      activeOcrServerBase = null;
+
+      const candidates = getCandidateServerBases();
+      for (const base of candidates) {
+        try {
+          const res = await fetchWithTimeout(`${base}/health`, { method: "GET" }, 2500);
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.status === "ok") {
+            activeOcrServerBase = base;
+            ocrServerStatus.textContent = `伺服器已連線（${data.engine || "rapidocr"}）`;
+            ocrServerStatus.className = "ocr-status is-ok";
+            return true;
+          }
+        } catch {}
+      }
+
+      if (ocrSettings.mode === "auto") {
+        ocrServerStatus.textContent = "伺服器未連線・自動改用瀏覽器 OCR";
+        ocrServerStatus.className = "ocr-status is-warn";
+      } else {
+        ocrServerStatus.textContent = "伺服器未連線（請啟動伺服器或切換「自動」模式）";
+        ocrServerStatus.className = "ocr-status is-warn";
+      }
+      return false;
+    }
+
+    function normalizeForSimilarity(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[\s\u3000，。、：:；;？?！!（）()「」【】[\]'"`~_*—–\-]/g, "");
+    }
+
+    function buildBigrams(str) {
+      const set = new Set();
+      if (str.length < 2) {
+        if (str) set.add(str);
+        return set;
+      }
+      for (let i = 0; i < str.length - 1; i++) {
+        set.add(str.slice(i, i + 2));
+      }
+      return set;
+    }
+
+    function extractOcrKeywords(ocrText) {
+      const cleaned = String(ocrText || "")
+        .replace(/^\s*(?:\d+\s*[.、．)]|\(?[A-Ea-e]\)?\s*[.、．):：])\s*/gm, " ")
+        .trim();
+      const keywords = [];
+      const pushUnique = (kw) => {
+        const v = kw.trim();
+        if (!v || v.length < 2) return;
+        if (!keywords.some((k) => k.toLowerCase() === v.toLowerCase())) {
+          keywords.push(v);
+        }
+      };
+
+      // 優先萃取高鑑別度特徵：A[x]、h2(k)、c1 = x、英數專有名詞、中文詞段
+      for (const m of cleaned.matchAll(/A\[\d+\]/gi)) pushUnique(m[0]);
+      for (const m of cleaned.matchAll(/(?:c[12]\s*=\s*\d+|h[12]\(k\)|m\s*=\s*\d+|O\([^)]+\))/gi)) {
+        pushUnique(m[0].replace(/\s+/g, ""));
+      }
+      for (const m of cleaned.matchAll(/[A-Za-z][A-Za-z0-9_-]{3,}/g)) {
+        if (!/^(?:this|that|with|from|which|what|true|false)$/i.test(m[0])) {
+          pushUnique(m[0]);
+        }
+      }
+      for (const m of cleaned.matchAll(/[\u4e00-\u9fff]{2,8}/g)) {
+        const seg = m[0];
+        if (!/^(?:下列何者|請問陣列|哪些正確|考慮將鍵|單選題|多選題|填充題)$/.test(seg)) {
+          pushUnique(seg);
+        }
+      }
+      return keywords.slice(0, 8);
+    }
+
+    function scoreOcrMatch(ocrText, item) {
+      const ocrNorm = normalizeForSimilarity(ocrText);
+      if (!ocrNorm) return 0;
+
+      const targetText = buildSearchText(item);
+      const targetNorm = normalizeForSimilarity(targetText);
+      if (!targetNorm) return 0;
+
+      // 1. 完整包含直接給高分
+      if (targetNorm.includes(ocrNorm)) return 99;
+
+      // 2. 雙字元 bigram 覆蓋率（同時考量對 OCR 原文與對題目的覆蓋，避免過長截圖分數失真）
+      const ocrBi = buildBigrams(ocrNorm);
+      const targetBi = buildBigrams(targetNorm);
+      let overlap = 0;
+      for (const bi of ocrBi) {
+        if (targetBi.has(bi)) overlap++;
+      }
+      const recallOcr = ocrBi.size ? overlap / ocrBi.size : 0;
+      const recallTarget = targetBi.size ? overlap / targetBi.size : 0;
+      let score = recallOcr * 0.65 + recallTarget * 0.35;
+
+      // 3. 高鑑別度陣列欄位（如 A[4]、A[9]）與探測參數加分／區分
+      const ocrSlots = [...String(ocrText).matchAll(/A\[\d+\]/gi)].map((m) => m[0].toLowerCase());
+      if (ocrSlots.length > 0) {
+        const uniqueSlots = [...new Set(ocrSlots)];
+        const matchedSlots = uniqueSlots.filter((s) => targetText.includes(s)).length;
+        score += (matchedSlots / uniqueSlots.length) * 0.25;
+        if (matchedSlots === 0 && item.isArrayProbe) score -= 0.15;
+      }
+
+      // 4. 數字鍵值序列加分（區分不同插入順序的陣列探測題）
+      const ocrNums = [...String(ocrText).matchAll(/\b\d{2,3}\b/g)].map((m) => m[0]);
+      if (ocrNums.length >= 3) {
+        const matchedNums = ocrNums.filter((n) => targetText.includes(n)).length;
+        score += (matchedNums / ocrNums.length) * 0.15;
+      }
+
+      return Math.max(0, Math.min(99, Math.round(score * 100)));
+    }
+
+    function renderOcrKeywordChips(keywords) {
+      if (!keywords.length) {
+        ocrKeywords.hidden = true;
+        ocrKeywords.innerHTML = "";
+        return;
+      }
+      ocrKeywords.hidden = false;
+      ocrKeywords.innerHTML =
+        `<span class="ocr-keywords-label">點擊關鍵字精準搜尋：</span>` +
+        keywords
+          .map((kw) => `<button class="ocr-kw-chip" type="button" data-kw="${escapeHtml(kw)}">${escapeHtml(kw)}</button>`)
+          .join("");
+    }
+
+    function applyOcrSearch(ocrText) {
+      const text = String(ocrText || "").trim();
+      const keywords = extractOcrKeywords(text);
+      renderOcrKeywordChips(keywords);
+
+      if (!text) {
+        ocrScoreMap = null;
+        ocrHighlightTerms = [];
+        render();
+        return;
+      }
+
+      // 計算所有題目相似度，保留達到門檻的前 6 名
+      const scored = questions
+        .map((item) => ({ id: item.id, score: scoreOcrMatch(text, item) }))
+        .filter((r) => r.score >= 18)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 6);
+
+      searchInput.value = "";
+      ocrScoreMap = new Map(scored.map((r) => [r.id, r.score]));
+      ocrHighlightTerms = keywords.slice(0, 5);
+
+      if (scored.length > 0) {
+        ocrActiveBannerText.textContent = `截圖 OCR 智慧比對：找到 ${scored.length} 題相近題目（最高匹配度 ${scored[0].score}%）`;
+        setOcrFeedback(`辨識並比對完成：找到 ${scored.length} 題相近題目。`);
+      } else {
+        ocrActiveBannerText.textContent = "截圖 OCR 智慧比對：未找到相近題目";
+        setOcrFeedback("辨識完成，但題庫中沒有高度相近的題目，可修改辨識文字或點擊關鍵字重新搜尋。");
+      }
+      render();
+    }
+
+    function clearOcrSearch(hidePreview = false) {
+      ocrScoreMap = null;
+      ocrHighlightTerms = [];
+      if (hidePreview) {
+        ocrResultWrap.hidden = true;
+        ocrTextPreview.value = "";
+        ocrKeywords.hidden = true;
+        ocrKeywords.innerHTML = "";
+        setOcrFeedback("");
+      }
+      render();
+    }
+
+    function readImageFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("無法讀取圖片檔案"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function recognizeWithServer(dataUrl, baseUrl) {
+      const response = await fetchWithTimeout(
+        `${baseUrl}/ocr`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: dataUrl, scale: 2 })
+        },
+        35000
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || `OCR 伺服器錯誤（HTTP ${response.status}）`);
+      }
+      return (data.text || "").trim();
+    }
+
+    function loadTesseractScript() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractLoadPromise) return tesseractLoadPromise;
+      tesseractLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = TESSERACT_CDN_URL;
+        script.async = true;
+        script.onload = () => {
+          if (window.Tesseract) resolve(window.Tesseract);
+          else reject(new Error("瀏覽器 OCR 引擎載入失敗"));
+        };
+        script.onerror = () => {
+          tesseractLoadPromise = null;
+          reject(new Error("無法載入瀏覽器 OCR 引擎（請確認網路連線）"));
+        };
+        document.head.appendChild(script);
+      });
+      return tesseractLoadPromise;
+    }
+
+    function preprocessImageForBrowserOcr(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.max(img.width, img.height) < 1200 ? 2 : 1;
+          const pad = 24;
+          const w = img.width * scale;
+          const h = img.height * scale;
+          const canvas = document.createElement("canvas");
+          canvas.width = w + pad * 2;
+          canvas.height = h + pad * 2;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx) {
+            resolve(dataUrl);
+            return;
+          }
+
+          // 先繪製原圖以估算背景亮度，若為深色背景則自動反相成白底黑字
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, pad, pad, w, h);
+
+          const imgData = ctx.getImageData(pad, pad, w, h);
+          const pixels = imgData.data;
+          let sumLuma = 0;
+          let sampleCount = 0;
+          const step = Math.max(4, Math.floor(pixels.length / 4000) * 4);
+          for (let i = 0; i < pixels.length; i += step) {
+            sumLuma += 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+            sampleCount++;
+          }
+          const isDarkBg = sampleCount > 0 && sumLuma / sampleCount < 115;
+
+          if (isDarkBg) {
+            for (let i = 0; i < pixels.length; i += 4) {
+              pixels[i] = 255 - pixels[i];
+              pixels[i + 1] = 255 - pixels[i + 1];
+              pixels[i + 2] = 255 - pixels[i + 2];
+            }
+            ctx.putImageData(imgData, pad, pad);
+          }
+
+          resolve(canvas);
+        };
+        img.onerror = () => reject(new Error("無法載入截圖進行前處理"));
+        img.src = dataUrl;
+      });
+    }
+
+    async function recognizeWithBrowserOcr(dataUrl) {
+      setOcrFeedback("正在載入瀏覽器內建 OCR 引擎（首次使用需下載繁中語言包）...");
+      const Tesseract = await loadTesseractScript();
+
+      if (!tesseractWorkerPromise) {
+        tesseractWorkerPromise = Tesseract.createWorker("chi_tra+eng", 1, {
+          logger: (m) => {
+            if (!m || !m.status) return;
+            const pct = typeof m.progress === "number" ? ` ${Math.round(m.progress * 100)}%` : "";
+            if (m.status === "recognizing text") {
+              setOcrFeedback(`瀏覽器 OCR 辨識中${pct}...`);
+            } else if (/loading|downloading/i.test(m.status)) {
+              setOcrFeedback(`正在準備瀏覽器 OCR 繁中語言包${pct}...`);
+            }
+          }
+        }).catch((err) => {
+          tesseractWorkerPromise = null;
+          throw err;
+        });
+      }
+
+      const worker = await tesseractWorkerPromise;
+      const source = await preprocessImageForBrowserOcr(dataUrl);
+      const { data } = await worker.recognize(source);
+      const rawText = String(data?.text || "").trim();
+      // 清除 Tesseract.js 在中文字之間插入的多餘空格，保留英數與標點間隔
+      return rawText
+        .replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, "$1")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    async function handleOcrImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("請選擇或貼上圖片檔案（PNG / JPG / WEBP）");
+        return;
+      }
+      if (isOcrBusy) {
+        showToast("正在辨識上一張截圖，請稍候...");
+        return;
+      }
+
+      isOcrBusy = true;
+      setOcrPanelOpen(true);
+      ocrResultWrap.hidden = false;
+
+      try {
+        const dataUrl = await readImageFileAsDataUrl(file);
+        ocrThumb.src = dataUrl;
+
+        let text = "";
+        let usedEngineLabel = "";
+
+        if (ocrSettings.mode === "browser") {
+          text = await recognizeWithBrowserOcr(dataUrl);
+          usedEngineLabel = "瀏覽器 OCR";
+        } else {
+          if (!activeOcrServerBase) {
+            await checkOcrServerHealth();
+          }
+
+          if (activeOcrServerBase) {
+            setOcrFeedback("正在透過 RapidOCR 伺服器辨識截圖文字...");
+            try {
+              text = await recognizeWithServer(dataUrl, activeOcrServerBase);
+              usedEngineLabel = "RapidOCR 伺服器";
+            } catch (serverErr) {
+              if (ocrSettings.mode === "auto") {
+                activeOcrServerBase = null;
+                setOcrFeedback("RapidOCR 伺服器回應異常，已自動切換為瀏覽器內建 OCR...");
+                text = await recognizeWithBrowserOcr(dataUrl);
+                usedEngineLabel = "瀏覽器 OCR（自動備援）";
+              } else {
+                throw serverErr;
+              }
+            }
+          } else if (ocrSettings.mode === "auto") {
+            setOcrFeedback("RapidOCR 伺服器未連線，自動改用瀏覽器內建 OCR 辨識...");
+            text = await recognizeWithBrowserOcr(dataUrl);
+            usedEngineLabel = "瀏覽器 OCR（自動備援）";
+          } else {
+            throw new Error("無法連線到 RapidOCR 伺服器。請確認伺服器已啟動，或將辨識引擎切換為「自動」／「瀏覽器內建 OCR」。");
+          }
+        }
+
+        ocrTextPreview.value = text;
+        if (!text) {
+          setOcrFeedback(`未在截圖中辨識到文字（${usedEngineLabel}），請換一張較清晰的截圖再試。`, true);
+          clearOcrSearch(false);
+          return;
+        }
+        applyOcrSearch(text);
+        showToast(`截圖辨識完成（${usedEngineLabel}），已更新查詢結果`);
+      } catch (err) {
+        const msg = err?.message || String(err);
+        setOcrFeedback(msg, true);
+        showToast("OCR 辨識失敗，請查看提示訊息");
+        checkOcrServerHealth();
+      } finally {
+        isOcrBusy = false;
+      }
+    }
+
+    toggleOcrBtn.addEventListener("click", () => {
+      setOcrPanelOpen(ocrPanel.hidden);
+    });
+
+    closeOcrPanelBtn.addEventListener("click", () => {
+      setOcrPanelOpen(false);
+      toggleOcrBtn.focus();
+    });
+    recheckOcrBtn.addEventListener("click", checkOcrServerHealth);
+
+    ocrModeSelect.addEventListener("change", () => {
+      saveOcrSettings();
+      checkOcrServerHealth();
+    });
+
+    saveOcrSettingsBtn.addEventListener("click", async () => {
+      saveOcrSettings();
+      const ok = await checkOcrServerHealth();
+      showToast(ok ? "已連線至 RapidOCR 伺服器" : "設定已儲存（目前未連上伺服器，自動模式將使用瀏覽器 OCR）");
+    });
+
+    ocrDropzone.addEventListener("click", () => ocrFileInput.click());
+
+    ocrFileInput.addEventListener("change", () => {
+      const file = ocrFileInput.files?.[0];
+      if (file) {
+        handleOcrImageFile(file);
+        ocrFileInput.value = "";
+      }
+    });
+
+    // 支援將截圖拖曳到搜尋面板或 OCR 上傳區
+    [searchPanel, ocrDropzone].forEach((zone) => {
+      zone.addEventListener("dragover", (e) => {
+        if (e.dataTransfer?.types?.includes("Files")) {
+          e.preventDefault();
+          zone.classList.add("dragover");
+        }
+      });
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("dragover");
+      });
+      zone.addEventListener("drop", (e) => {
+        if (!e.dataTransfer?.files?.length) return;
+        const imgFile = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith("image/"));
+        if (!imgFile) return;
+        e.preventDefault();
+        searchPanel.classList.remove("dragover");
+        ocrDropzone.classList.remove("dragover");
+        handleOcrImageFile(imgFile);
+      });
+    });
+
+    // 支援在題庫頁面直接 Ctrl+V 貼上截圖查題
+    window.addEventListener("paste", (e) => {
+      if (manageDialog.open) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            handleOcrImageFile(file);
+            return;
+          }
+        }
+      }
+    });
+
+    ocrKeywords.addEventListener("click", (e) => {
+      const chip = e.target.closest(".ocr-kw-chip");
+      if (!chip) return;
+      const kw = chip.dataset.kw || "";
+      ocrScoreMap = null;
+      const current = searchInput.value.trim();
+      searchInput.value = current ? `${current} ${kw}` : kw;
+      searchInput.focus();
+      render();
+    });
+
+    ocrRematchBtn.addEventListener("click", () => {
+      applyOcrSearch(ocrTextPreview.value);
+    });
+
+    ocrClearResultBtn.addEventListener("click", () => clearOcrSearch(true));
+    clearOcrMatchBtn.addEventListener("click", () => clearOcrSearch(false));
+
+    searchInput.addEventListener("input", () => {
+      if (searchInput.value.trim()) {
+        ocrScoreMap = null;
+      }
+      render();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      ocrScoreMap = null;
+      ocrHighlightTerms = [];
+      searchInput.focus();
+      render();
+    });
+
+    filterPills.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      filterPills.querySelectorAll(".pill").forEach((p) => {
+        p.setAttribute("aria-pressed", String(p === btn));
+      });
+      render();
+    });
+
+    toggleQuizBtn.addEventListener("click", () => {
+      isQuizMode = !isQuizMode;
+      document.body.classList.toggle("quiz-mode", isQuizMode);
+      toggleQuizBtn.setAttribute("aria-pressed", String(isQuizMode));
+      toggleQuizBtn.textContent = isQuizMode ? "顯示全部答案" : "隱藏答案（測驗模式）";
+      if (!isQuizMode) {
+        document.querySelectorAll(".card.revealed").forEach((c) => c.classList.remove("revealed"));
+      }
+    });
+
+    toggleThemeBtn.addEventListener("click", () => {
+      const current = getStoredScheme();
+      const nextIdx = (THEME_CYCLE.indexOf(current) + 1) % THEME_CYCLE.length;
+      setScheme(THEME_CYCLE[nextIdx]);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (manageDialog.open) return;
+      if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        searchInput.value = "";
+        render();
+      }
+    });
+
+    loadQuestions();
+    loadOcrSettings();
+    updateThemeUI(getStoredScheme());
+    render();
+  </script>
+</body>
+</html>

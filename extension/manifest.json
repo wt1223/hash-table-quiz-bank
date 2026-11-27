@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "截圖上傳 OCR 文字辨識",
+  "version": "1.1.0",
+  "description": "上傳、拖曳或貼上網頁截圖，快速辨識繁體中文與英文文字。",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://api.ocr.space/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "截圖上傳 OCR 文字辨識",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
