@@ -2653,14 +2653,12 @@
       }
       const candidates = [];
       const proto = window.location.protocol;
-      if (proto === "http:" || proto === "https:") {
+      const host = window.location.hostname || "";
+      const isStaticPages = /(?:^|\.)(?:github\.io|pages\.dev|netlify\.app)$/i.test(host);
+      if ((proto === "http:" || proto === "https:") && !isStaticPages) {
         candidates.push(window.location.origin);
       }
-      const isLocalHost =
-        proto === "file:" ||
-        window.location.hostname === "127.0.0.1" ||
-        window.location.hostname === "localhost";
-      if (isLocalHost && !candidates.includes(DEFAULT_LOCAL_OCR_BASE)) {
+      if (!candidates.includes(DEFAULT_LOCAL_OCR_BASE)) {
         candidates.push(DEFAULT_LOCAL_OCR_BASE);
       }
       return candidates;
@@ -2706,7 +2704,8 @@
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.status === "ok") {
             activeOcrServerBase = base;
-            ocrServerStatus.textContent = `伺服器已連線（${data.engine || "rapidocr"}）`;
+            const prefix = base === DEFAULT_LOCAL_OCR_BASE ? "本機伺服器已連線" : "伺服器已連線";
+            ocrServerStatus.textContent = `${prefix}（${data.engine || "rapidocr"}）`;
             ocrServerStatus.className = "ocr-status is-ok";
             return true;
           }
