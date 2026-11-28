@@ -3058,10 +3058,25 @@
       return set;
     }
 
+    function cleanOcrTextForMatch(ocrText) {
+      return String(ocrText || "")
+        .split(/\r?\n/)
+        .map((line) =>
+          line
+            .trim()
+            // 移除題號前綴（例如「妖獸 2.」、「第 3 題」、「12.」）
+            .replace(/^(?:妖獸\s*\d+\s*[.、．):：]?|第\s*\d+\s*題\s*[:：]?|\d+\s*[.、．)])\s*/i, "")
+            // 移除單選／多選圖示與選項前綴（例如「○ A.」、「□ B.」、「O A.」、「A.」）
+            .replace(/^(?:[○◯◯oO0□☐☑✓]\s+)?\(?[A-Ea-e]\)?\s*[.、．):：]\s*/, "")
+            .trim()
+        )
+        // 過濾純表格分隔線或空陣列索引列（如「| 0 | 1 | ... | 10 |」與「| | |」）
+        .filter((line) => line && !/^[|\s\d]+$/.test(line))
+        .join("\n");
+    }
+
     function extractOcrKeywords(ocrText) {
-      const cleaned = String(ocrText || "")
-        .replace(/^\s*(?:\d+\s*[.、．)]|\(?[A-Ea-e]\)?\s*[.、．):：])\s*/gm, " ")
-        .trim();
+      const cleaned = cleanOcrTextForMatch(ocrText);
       const keywords = [];
       const pushUnique = (kw) => {
         const v = kw.trim();
@@ -3090,45 +3105,109 @@
       return keywords.slice(0, 8);
     }
 
+    function bigramRecall(sourceNorm, targetNorm) {
+      if (!sourceNorm || !targetNorm) return 0;
+      if (targetNorm.includes(sourceNorm)) return 1;
+      const srcBi = buildBigrams(sourceNorm);
+      const tgtBi = buildBigrams(targetNorm);
+      if (!srcBi.size || !tgtBi.size) return 0;
+      let overlap = 0;
+      for (const bi of srcBi) {
+        if (tgtBi.has(bi)) overlap++;
+      }
+      return overlap / srcBi.size;
+    }
+
+    function extractDistinctSlots(text) {
+      // 排除題幹固定範圍字樣「A[0] - A[10]」後，擷取實際選項或填空欄位（如 A[4]、A[9]）
+      const withoutRange = String(text || "").replace(/A\[0\]\s*[-–—~～]\s*A\[\d+\]/gi, "");
+      return [...new Set([...withoutRange.matchAll(/A\[\d+\]/gi)].map((m) => m[0].toLowerCase()))];
+    }
+
     function scoreOcrMatch(ocrText, item) {
-      const ocrNorm = normalizeForSimilarity(ocrText);
+      const cleanedOcr = cleanOcrTextForMatch(ocrText);
+      const ocrNorm = normalizeForSimilarity(cleanedOcr);
       if (!ocrNorm) return 0;
 
-      const targetText = buildSearchText(item);
-      const targetNorm = normalizeForSimilarity(targetText);
-      if (!targetNorm) return 0;
+      const qNorm = normalizeForSimilarity(item.question || "");
+      const blanksNorm = normalizeForSimilarity(item.blanks || "");
+      if (!qNorm) return 0;
 
-      // 1. 完整包含直接給高分
-      if (targetNorm.includes(ocrNorm)) return 99;
+      // 1. 題幹比對（排除系統內部「第N題 / #N / 題型」標籤）
+      const qInOcr = bigramRecall(qNorm, ocrNorm);
+      const ocrInQ = bigramRecall(ocrNorm, qNorm);
+      const options = Array.isArray(item.options) ? item.options.filter(Boolean) : [];
 
-      // 2. 雙字元 bigram 覆蓋率（同時考量對 OCR 原文與對題目的覆蓋，避免過長截圖分數失真）
-      const ocrBi = buildBigrams(ocrNorm);
-      const targetBi = buildBigrams(targetNorm);
-      let overlap = 0;
-      for (const bi of ocrBi) {
-        if (targetBi.has(bi)) overlap++;
+      let score = 0;
+
+      if (options.length > 0) {
+        // 2A. 單選／多選題：獨立比對每個選項（完全不受 A/B/C/D 順序影響）
+        let optSum = 0;
+        let exactOptHits = 0;
+        for (const opt of options) {
+          const optNorm = normalizeForSimilarity(opt);
+          if (!optNorm) continue;
+          const r = bigramRecall(optNorm, ocrNorm);
+          optSum += r;
+          if (r >= 0.85) exactOptHits++;
+        }
+        const optScore = optSum / options.length;
+
+        // 判斷截圖是否只截了題幹（未包含選項）
+        const looksLikeStemOnly = ocrNorm.length <= qNorm.length * 1.25 && exactOptHits === 0;
+        if (looksLikeStemOnly) {
+          score = qInOcr * 0.7 + ocrInQ * 0.3;
+        } else {
+          // 同時兼顧題幹、選項集合與 OCR 原文覆蓋度
+          const fullContentNorm = qNorm + options.map((o) => normalizeForSimilarity(o)).join("");
+          const ocrInFull = bigramRecall(ocrNorm, fullContentNorm);
+          score = qInOcr * 0.45 + optScore * 0.45 + ocrInFull * 0.1;
+        }
+      } else if (blanksNorm) {
+        // 2B. 陣列填空題：比對題幹 + 填空欄位 A[x]
+        const ocrSlots = extractDistinctSlots(cleanedOcr);
+        const itemSlots = extractDistinctSlots(item.blanks || "");
+        let slotScore = 0;
+        if (ocrSlots.length > 0 && itemSlots.length > 0) {
+          const hits = itemSlots.filter((s) => ocrSlots.includes(s)).length;
+          const union = new Set([...ocrSlots, ...itemSlots]).size;
+          slotScore = union ? hits / union : 0;
+        } else {
+          slotScore = bigramRecall(blanksNorm, ocrNorm);
+        }
+        score = qInOcr * 0.55 + slotScore * 0.45;
+      } else {
+        // 2C. 一般填充題（無選項、無 A[x] 填空欄）
+        score = qInOcr * 0.7 + ocrInQ * 0.3;
       }
-      const recallOcr = ocrBi.size ? overlap / ocrBi.size : 0;
-      const recallTarget = targetBi.size ? overlap / targetBi.size : 0;
-      let score = recallOcr * 0.65 + recallTarget * 0.35;
 
-      // 3. 高鑑別度陣列欄位（如 A[4]、A[9]）與探測參數加分／區分
-      const ocrSlots = [...String(ocrText).matchAll(/A\[\d+\]/gi)].map((m) => m[0].toLowerCase());
-      if (ocrSlots.length > 0) {
-        const uniqueSlots = [...new Set(ocrSlots)];
-        const matchedSlots = uniqueSlots.filter((s) => targetText.includes(s)).length;
-        score += (matchedSlots / uniqueSlots.length) * 0.25;
-        if (matchedSlots === 0 && item.isArrayProbe) score -= 0.15;
+      // 3. 陣列探測題專屬精準區分（探測方式、h2 公式與鍵值序列）
+      if (item.isArrayProbe) {
+        const probeChecks = [
+          { re: /線性探測|linear\s*probing/i, label: "linear" },
+          { re: /二次探測|quadratic\s*probing/i, label: "quadratic" },
+          { re: /雙重雜湊|double\s*hashing/i, label: "double" }
+        ];
+        const ocrProbe = probeChecks.find((p) => p.re.test(cleanedOcr))?.label;
+        const itemProbe = probeChecks.find((p) => p.re.test(item.question || ""))?.label;
+        if (ocrProbe && itemProbe && ocrProbe !== itemProbe) {
+          score -= 0.25;
+        }
+
+        const ocrH2 = cleanedOcr.match(/h2\s*\(k\)\s*=\s*(\d+)/i)?.[1];
+        const itemH2 = (item.question || "").match(/h2\s*\(k\)\s*=\s*(\d+)/i)?.[1];
+        if (ocrH2 && itemH2 && ocrH2 !== itemH2) {
+          score -= 0.2;
+        }
+
+        const ocrKeys = [...cleanedOcr.matchAll(/\b\d{2,3}\b/g)].map((m) => m[0]).slice(0, 6).join(",");
+        const itemKeys = [...(item.question || "").matchAll(/\b\d{2,3}\b/g)].map((m) => m[0]).slice(0, 6).join(",");
+        if (ocrKeys && itemKeys && ocrKeys !== itemKeys) {
+          score -= 0.1;
+        }
       }
 
-      // 4. 數字鍵值序列加分（區分不同插入順序的陣列探測題）
-      const ocrNums = [...String(ocrText).matchAll(/\b\d{2,3}\b/g)].map((m) => m[0]);
-      if (ocrNums.length >= 3) {
-        const matchedNums = ocrNums.filter((n) => targetText.includes(n)).length;
-        score += (matchedNums / ocrNums.length) * 0.15;
-      }
-
-      return Math.max(0, Math.min(99, Math.round(score * 100)));
+      return Math.max(0, Math.min(100, Math.round(score * 100)));
     }
 
     function renderOcrKeywordChips(keywords) {
