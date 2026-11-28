@@ -1357,7 +1357,7 @@
   <script>
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
-    const DEFAULT_SYNC_VERSION = "2026-11-28-v6";
+    const DEFAULT_SYNC_VERSION = "2026-11-28-v7";
 
     // 預設 48 題題庫資料（新增題目預設為待補答案，不自動填入答案）
     const DEFAULT_QUESTIONS = [
@@ -1657,7 +1657,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n線性探測（Linear Probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "A[6] = [__1__]　｜　A[10] = [__2__]",
         options: [],
-        answers: []
+        answers: ["17/10"]
       },
       {
         id: 25,
@@ -1670,7 +1670,7 @@
           "鏈結串列",
           "雜湊函數 (Hash function)"
         ],
-        answers: []
+        answers: ["雜湊函數 (Hash function)"]
       },
       {
         id: 26,
@@ -1754,7 +1754,10 @@
           "會發生二次群聚效應 (Secondary clustering)",
           "容易溢位"
         ],
-        answers: []
+        answers: [
+          "會發生二次群聚效應 (Secondary clustering)",
+          "探測序列選擇受限"
+        ]
       },
       {
         id: 34,
@@ -1767,7 +1770,7 @@
           "二元樹 (Binary tree)",
           "連結串列 (Linked list)"
         ],
-        answers: []
+        answers: ["線性探測 (Linear probing)"]
       },
       {
         id: 35,
@@ -1894,7 +1897,7 @@
         question:
           "雜湊表搜尋的平均複雜度為 [__1__] (請用英文回答，表示形式為 請用log，不可用lg替代log，上標請用^，符號請用 {big-theta, theta, big-omega, omega, O, o,})",
         options: [],
-        answers: []
+        answers: ["O(1)"]
       },
       {
         id: 45,
@@ -1907,7 +1910,12 @@
           "鏈結法 α 可以大於 1",
           "α = n/m"
         ],
-        answers: []
+        answers: [
+          "鏈結法 α 可以大於 1",
+          "開放定址法 α 必須小於 1",
+          "α = n/m",
+          "α 代表每個位置平均儲存的元素個數"
+        ]
       },
       {
         id: 46,
@@ -1920,7 +1928,11 @@
           "從函數族中隨機選擇雜湊函數",
           "降低特定惡意輸入造成大量衝突的風險"
         ],
-        answers: []
+        answers: [
+          "從函數族中隨機選擇雜湊函數",
+          "對任意一組輸入都能達到平均效果",
+          "降低特定惡意輸入造成大量衝突的風險"
+        ]
       },
       {
         id: 47,
@@ -1932,7 +1944,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 3 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確\n無法藉此公式找到合法位置 的數（先填小的值再填大的值）",
         blanks: "[__1__]　｜　[__2__]",
         options: [],
-        answers: []
+        answers: ["28/88"]
       },
       {
         id: 48,
@@ -1945,7 +1957,7 @@
           "h(k, i+1) = (h(k, i) + 1) mod m",
           "隨機位置"
         ],
-        answers: []
+        answers: ["h(k, i+1) = (h(k, i) + 1) mod m"]
       }
     ];
 
