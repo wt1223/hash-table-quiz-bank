@@ -3189,6 +3189,13 @@
 
     function normalizeForSimilarity(str) {
       return String(str || "")
+        // 移除題庫填空佔位符（如 [__1__]、[__2__]、[1]），避免殘留數字 1/2 拉低匹配率
+        .replace(/\[_*\d+_*\]/g, "")
+        // 統一常見繁體異體字（避免 OCR 輸出異體字造成扣分）
+        .replace(/羣/g, "群")
+        .replace(/佈/g, "布")
+        .replace(/爲/g, "為")
+        .replace(/裏/g, "裡")
         .toLowerCase()
         .replace(/[\s\u3000，。、：:；;？?！!（）()「」【】[\]'"`~_*—–\-°]/g, "");
     }
