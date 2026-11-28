@@ -3115,7 +3115,7 @@
     function normalizeForSimilarity(str) {
       return String(str || "")
         .toLowerCase()
-        .replace(/[\s\u3000，。、：:；;？?！!（）()「」【】[\]'"`~_*—–\-]/g, "");
+        .replace(/[\s\u3000，。、：:；;？?！!（）()「」【】[\]'"`~_*—–\-°]/g, "");
     }
 
     function buildBigrams(str) {
@@ -3136,14 +3136,17 @@
         .map((line) =>
           line
             .trim()
+            // 移除練習系統懸浮按鈕雜訊字樣
+            .replace(/(?:修煉結束|結束修煉|妖獸終結|試煉完成)/g, "")
+            .trim()
             // 移除題號前綴（例如「妖獸 2.」、「第 3 題」、「12.」）
             .replace(/^(?:妖獸\s*\d+\s*[.、．):：]?|第\s*\d+\s*題\s*[:：]?|\d+\s*[.、．)])\s*/i, "")
-            // 移除單選／多選圖示與選項前綴（例如「○ A.」、「□ B.」、「O A.」、「A.」）
-            .replace(/^(?:[○◯◯oO0□☐☑✓]\s+)?\(?[A-Ea-e]\)?\s*[.、．):：]\s*/, "")
+            // 移除單選／多選圖示與選項前綴（支援有無空白，如「OA.」、「O D.」、「○ A.」、「□ B.」）
+            .replace(/^(?:[○◯oO0□☐☑✓]\s*)?\(?[A-Ea-e]\)?\s*[.、．):：]\s*/, "")
             .trim()
         )
-        // 過濾純表格分隔線或空陣列索引列（如「| 0 | 1 | ... | 10 |」與「| | |」）
-        .filter((line) => line && !/^[|\s\d]+$/.test(line))
+        // 過濾純表格分隔線、空陣列索引列與長底線（如「| 0 | 1 | ...」、「一————一」）
+        .filter((line) => line && !/^[|\s\d]+$/.test(line) && !/^[一—–\-_\s]+$/.test(line))
         .join("\n");
     }
 
@@ -3272,9 +3275,14 @@
           score -= 0.2;
         }
 
-        const ocrKeys = [...cleanedOcr.matchAll(/\b\d{2,3}\b/g)].map((m) => m[0]).slice(0, 6).join(",");
-        const itemKeys = [...(item.question || "").matchAll(/\b\d{2,3}\b/g)].map((m) => m[0]).slice(0, 6).join(",");
-        if (ocrKeys && itemKeys && ocrKeys !== itemKeys) {
+        // 擷取「鍵值 ... 插入」之間的純數字序列比對，避免 OCR 漏讀頓號造成連字誤扣分
+        const extractKeyDigits = (txt) => {
+          const m = String(txt || "").match(/鍵值([\s\S]{4,60}?)插入/);
+          return m ? m[1].replace(/\D+/g, "") : "";
+        };
+        const ocrKeys = extractKeyDigits(cleanedOcr);
+        const itemKeys = extractKeyDigits(item.question || "");
+        if (ocrKeys.length >= 6 && itemKeys.length >= 6 && ocrKeys !== itemKeys) {
           score -= 0.1;
         }
       }
