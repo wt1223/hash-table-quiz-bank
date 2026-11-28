@@ -1357,7 +1357,7 @@
   <script>
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
-    const DEFAULT_SYNC_VERSION = "2026-11-28-v4";
+    const DEFAULT_SYNC_VERSION = "2026-11-28-v5";
 
     // 預設 43 題題庫資料（新增題目預設為待補答案，不自動填入答案）
     const DEFAULT_QUESTIONS = [
@@ -1645,7 +1645,7 @@
           "考慮將鍵值 10、22、31、4、15、28、17、88、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c1 = 1 與 c2 = 3 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "",
         options: ["A[10]=10", "A[7]=59", "A[9]=15", "A[5]=4"],
-        answers: []
+        answers: ["A[10]=10", "A[7]=59"]
       },
       {
         id: 24,
@@ -1686,7 +1686,7 @@
         isArrayProbe: false,
         question: "除法雜湊法的計算公式為 h(k) = k [__1__] m (請用小寫英文回答)",
         options: [],
-        answers: []
+        answers: ["mod"]
       },
       {
         id: 28,
@@ -1698,7 +1698,7 @@
           "考慮將鍵值 10、22、31、4、15、28、17、88、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用線性探測（linear probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "",
         options: ["A[3]=4", "A[8]=59", "A[0]=22", "A[6]=28"],
-        answers: []
+        answers: ["A[8]=59", "A[0]=22", "A[6]=28"]
       },
       {
         id: 29,
@@ -1733,7 +1733,7 @@
           "提高雜湊函數複雜度",
           "減少衝突"
         ],
-        answers: []
+        answers: ["減少衝突"]
       },
       {
         id: 32,
@@ -1741,7 +1741,7 @@
         isArrayProbe: false,
         question: "在鏈結法中，若所有鍵值都雜湊到同一個位置，搜尋時間複雜度為？",
         options: ["Θ(n²)", "Θ(n)", "Θ(1)", "Θ(log n)"],
-        answers: []
+        answers: ["Θ(n)"]
       },
       {
         id: 33,
@@ -1780,7 +1780,7 @@
           "除法雜湊法 (Division method)",
           "全域雜湊法 (Universal hashing)"
         ],
-        answers: []
+        answers: ["除法雜湊法 (Division method)"]
       },
       {
         id: 36,
@@ -1788,7 +1788,7 @@
         isArrayProbe: false,
         question: "開放定址法中的「二次探測（Quadratic probing）」的探測序列函數包含？",
         options: ["i", "i³", "log i", "i²"],
-        answers: []
+        answers: ["i²"]
       },
       {
         id: 37,
@@ -1800,7 +1800,7 @@
           "考慮將鍵值 10、22、31、4、15、28、17、88、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c1 = 1 與 c2 = 3 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "",
         options: ["A[8]=15", "A[2]=88", "A[4]=10", "A[6]=28"],
-        answers: []
+        answers: ["A[2]=88", "A[8]=15", "A[6]=28"]
       },
       {
         id: 38,
@@ -1812,7 +1812,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c1 = 1 與 c2 = 3 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "A[3] = [__1__]　｜　A[4] = [__2__]",
         options: [],
-        answers: []
+        answers: ["88/15"]
       },
       {
         id: 39,
@@ -1820,7 +1820,7 @@
         isArrayProbe: false,
         question: "雜湊衝突是不可避免的，因為 [__1__] 空間大於雜湊表大小 (請用小寫英文回答)",
         options: [],
-        answers: []
+        answers: ["key"]
       },
       {
         id: 40,
@@ -1833,7 +1833,11 @@
           "雙重雜湊 (Double hashing)",
           "鏈結探測(Linked probing)"
         ],
-        answers: []
+        answers: [
+          "線性探測 (Linear probing)",
+          "二次探測 (Quadratic probing)",
+          "雙重雜湊 (Double hashing)"
+        ]
       },
       {
         id: 41,
@@ -1846,7 +1850,11 @@
           "完全雜湊 (Perfect hashing)",
           "開放定址法 (Open addressing)"
         ],
-        answers: []
+        answers: [
+          "鏈結法 (Chaining)",
+          "開放定址法 (Open addressing)",
+          "完全雜湊 (Perfect hashing)"
+        ]
       },
       {
         id: 42,
@@ -1859,7 +1867,12 @@
           "鍵值分布",
           "負載因子 α"
         ],
-        answers: []
+        answers: [
+          "負載因子 α",
+          "雜湊策略",
+          "鍵值分布",
+          "搜尋結果 (成功/失敗)"
+        ]
       },
       {
         id: 43,
@@ -1872,7 +1885,7 @@
           "鏈結串列長度",
           "記憶體大小"
         ],
-        answers: []
+        answers: ["雜湊函數的均勻性"]
       }
     ];
 
@@ -1985,6 +1998,10 @@
                 if (existing) {
                   if (def.options?.length > 0 && (!existing.options || existing.options.length === 0)) {
                     existing.options = structuredClone(def.options);
+                    changed = true;
+                  }
+                  if (def.answers?.length > 0 && (!existing.answers || existing.answers.length === 0)) {
+                    existing.answers = structuredClone(def.answers);
                     changed = true;
                   }
                 } else {
