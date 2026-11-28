@@ -1458,7 +1458,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c1 = 1 與 c2 = 3 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "A[4] = [__1__]　｜　A[9] = [__2__]",
         options: [],
-        answers: ["A[4] = 15", "A[9] = 31", "15/31"]
+        answers: ["15/31"]
       },
       {
         id: 9,
@@ -1482,7 +1482,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c1 = 1 與 c2 = 3 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "A[1] = [__1__]　｜　A[8] = [__2__]",
         options: [],
-        answers: ["A[1] = 59", "A[8] = 28", "59/28"]
+        answers: ["59/28"]
       },
       {
         id: 11,
@@ -1494,7 +1494,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 1 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "A[4] = [__1__]　｜　A[9] = [__2__]",
         options: [],
-        answers: ["A[4] = 15", "A[9] = 31", "15/31"]
+        answers: ["15/31"]
       },
       {
         id: 12,
@@ -1514,7 +1514,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 3 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "A[4] = [__1__]　｜　A[9] = [__2__]",
         options: [],
-        answers: ["A[4] = 15", "A[9] = 31", "15/31"]
+        answers: ["15/31"]
       },
       {
         id: 14,
@@ -1581,7 +1581,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n線性探測（Linear Probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "A[5] = [__1__]　｜　A[9] = [__2__]",
         options: [],
-        answers: ["A[5] = 59", "A[9] = 31", "59/31"]
+        answers: ["59/31"]
       },
       {
         id: 19,
@@ -1593,7 +1593,7 @@
           "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 1 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "A[1] = [__1__]　｜　A[6] = [__2__]",
         options: [],
-        answers: ["A[1] = 59", "A[6] = 17", "59/17"]
+        answers: ["59/17"]
       },
       {
         id: 20,
@@ -1692,6 +1692,24 @@
     let tesseractLoadPromise = null;
     let tesseractWorkerPromise = null;
 
+    // 精簡填充題中重複的展開答案（例如已有 "15/31" 時，移除重複的 "A[4] = 15"、"A[9] = 31"）
+    function compactFillAnswers(item) {
+      const answers = Array.isArray(item?.answers) ? item.answers.map((a) => String(a).trim()).filter(Boolean) : [];
+      if (item?.type !== "填充題" || answers.length <= 1) return answers;
+
+      const slashCombined = answers.find((a) => /^[^=\s/]+(?:\s*\/\s*[^=\s/]+)+$/.test(a));
+      if (!slashCombined) return answers;
+
+      const parts = slashCombined.split("/").map((p) => p.trim().toLowerCase());
+      const cleaned = answers.filter((a) => {
+        if (a === slashCombined) return true;
+        const m = a.match(/^A\[\d+\]\s*=\s*(.+)$/i);
+        if (m && parts.includes(m[1].trim().toLowerCase())) return false;
+        return true;
+      });
+      return cleaned.length > 0 ? cleaned : [slashCombined];
+    }
+
     // 讀取與儲存題庫至 localStorage
     function loadQuestions() {
       try {
@@ -1699,7 +1717,16 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            questions = parsed;
+            let changed = false;
+            questions = parsed.map((q) => {
+              const compacted = compactFillAnswers(q);
+              if (JSON.stringify(compacted) !== JSON.stringify(q.answers || [])) {
+                changed = true;
+                return { ...q, answers: compacted };
+              }
+              return q;
+            });
+            if (changed) saveQuestions();
             return;
           }
         }
@@ -2345,7 +2372,7 @@
                 <div class="answer-content">
                   <span class="answer-label">正確答案</span>
                   <div class="answer-values">
-                    ${item.answers
+                    ${compactFillAnswers(item)
                       .map((ans) => `<span class="answer-chip">${escapeHtml(ans)}</span>`)
                       .join("")}
                   </div>
@@ -2576,7 +2603,7 @@
         const id = Number(copyBtn.dataset.id);
         const item = questions.find((q) => q.id === id);
         if (!item) return;
-        navigator.clipboard?.writeText(item.answers.join(" / ")).then(() => {
+        navigator.clipboard?.writeText(compactFillAnswers(item).join(" / ")).then(() => {
           const original = copyBtn.textContent;
           copyBtn.textContent = "已複製 ✓";
           setTimeout(() => {
