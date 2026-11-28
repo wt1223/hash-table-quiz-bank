@@ -1252,7 +1252,7 @@
           <button class="pill" data-filter="待補答案" type="button" aria-pressed="false">待補答案</button>
         </div>
         <div class="result-count" id="resultCount" role="status" aria-live="polite">
-          顯示 <strong>21</strong> / 21 題
+          顯示 <strong>34</strong> / 34 題
         </div>
       </div>
     </search>
@@ -1347,7 +1347,7 @@
         <button id="exportJsonBtn" class="btn" type="button">⬇ 匯出目前題庫 (.json)</button>
         <button id="importJsonBtn" class="btn" type="button">⬆ 匯入並合併 (.json)</button>
         <input id="importJsonFile" type="file" accept=".json,application/json" hidden />
-        <button id="restoreDefaultBtn" class="btn btn-danger" type="button">還原預設 21 題</button>
+        <button id="restoreDefaultBtn" class="btn btn-danger" type="button">還原預設 34 題</button>
       </div>
     </section>
   </dialog>
@@ -1356,8 +1356,10 @@
 
   <script>
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
+    const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
+    const DEFAULT_SYNC_VERSION = "2026-11-28-v2";
 
-    // 預設 21 題題庫資料
+    // 預設 34 題題庫資料（新增題目預設為待補答案，不自動填入答案）
     const DEFAULT_QUESTIONS = [
       {
         id: 1,
@@ -1419,7 +1421,7 @@
         question:
           "考慮將鍵值 10、22、31、4、15、28、17、88、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用線性探測（linear probing） 請問陣列A[0] - A[10] 的內容哪些正確",
         blanks: "",
-        options: [],
+        options: ["A[8] = 59", "A[6] = 28", "A[9] = 10", "A[4] = 15"],
         answers: ["A[8] = 59", "A[6] = 28"]
       },
       {
@@ -1620,6 +1622,152 @@
           "需要大量記憶體"
         ],
         answers: ["最差情況搜尋時間為 O(1)"]
+      },
+      {
+        id: 22,
+        type: "填充題",
+        isArrayProbe: true,
+        probeTag: "線性探測",
+        keysTag: "10, 31, 22, 15, 17, 88, 14, 28, 59",
+        question:
+          "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n線性探測（Linear Probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "A[3] = [__1__]　｜　A[4] = [__2__]",
+        options: [],
+        answers: []
+      },
+      {
+        id: 23,
+        type: "多選題",
+        isArrayProbe: true,
+        probeTag: "二次探測 (c1=1, c2=3)",
+        keysTag: "10, 22, 31, 4, 15, 28, 17, 88, 59",
+        question:
+          "考慮將鍵值 10、22、31、4、15、28、17、88、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c1 = 1 與 c2 = 3 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "",
+        options: ["A[10]=10", "A[7]=59", "A[9]=15", "A[5]=4"],
+        answers: []
+      },
+      {
+        id: 24,
+        type: "填充題",
+        isArrayProbe: true,
+        probeTag: "線性探測",
+        keysTag: "10, 31, 22, 15, 17, 88, 14, 28, 59",
+        question:
+          "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n線性探測（Linear Probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "A[6] = [__1__]　｜　A[10] = [__2__]",
+        options: [],
+        answers: []
+      },
+      {
+        id: 25,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "在雜湊表中，鍵值（Key）到表索引（Index）的對應關係稱為？",
+        options: [
+          "排序法則",
+          "探測序列",
+          "鏈結串列",
+          "雜湊函數 (Hash function)"
+        ],
+        answers: []
+      },
+      {
+        id: 26,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "在開放定址法中，負載因子 α 必須滿足什麼條件？",
+        options: ["α < 0", "α > 1", "α = 0", "α <= 1"],
+        answers: []
+      },
+      {
+        id: 27,
+        type: "填充題",
+        isArrayProbe: false,
+        question: "除法雜湊法的計算公式為 h(k) = k [__1__] m (請用小寫英文回答)",
+        options: [],
+        answers: []
+      },
+      {
+        id: 28,
+        type: "多選題",
+        isArrayProbe: true,
+        probeTag: "線性探測",
+        keysTag: "10, 22, 31, 4, 15, 28, 17, 88, 59",
+        question:
+          "考慮將鍵值 10、22、31、4、15、28、17、88、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用線性探測（linear probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+        blanks: "",
+        options: ["A[3]=4", "A[8]=59", "A[0]=22", "A[6]=28"],
+        answers: []
+      },
+      {
+        id: 29,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "全域雜湊法（Universal hashing）的主要優點是？",
+        options: [
+          "不需要雜湊函數",
+          "減少衝突發生的機率",
+          "空間複雜度為 O(1)",
+          "保證沒有衝突"
+        ],
+        answers: []
+      },
+      {
+        id: 30,
+        type: "填充題",
+        isArrayProbe: false,
+        question:
+          "完全雜湊的搜尋時間在最壞情況下為 [__1__] (請用英文回答，表示形式為 請用log，不可用lg替代log，上標請用^，符號請用 {big-theta, theta, big-omega, omega, O, o,})",
+        options: [],
+        answers: []
+      },
+      {
+        id: 31,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "雜湊表的大小 m 若為質數，通常有助於？",
+        options: [
+          "增加記憶體",
+          "降低搜尋速度",
+          "提高雜湊函數複雜度",
+          "減少衝突"
+        ],
+        answers: []
+      },
+      {
+        id: 32,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "在鏈結法中，若所有鍵值都雜湊到同一個位置，搜尋時間複雜度為？",
+        options: ["Θ(n²)", "Θ(n)", "Θ(1)", "Θ(log n)"],
+        answers: []
+      },
+      {
+        id: 33,
+        type: "多選題",
+        isArrayProbe: false,
+        question: "二次探測的缺點？",
+        options: [
+          "計算成本高",
+          "探測序列選擇受限",
+          "會發生二次群聚效應 (Secondary clustering)",
+          "容易溢位"
+        ],
+        answers: []
+      },
+      {
+        id: 34,
+        type: "單選題",
+        isArrayProbe: false,
+        question: "下列何者屬於開放定址法（Open addressing）？",
+        options: [
+          "線性探測 (Linear probing)",
+          "桶排序 (Bucket sort)",
+          "二元樹 (Binary tree)",
+          "連結串列 (Linked list)"
+        ],
+        answers: []
       }
     ];
 
@@ -1726,12 +1874,33 @@
               }
               return q;
             });
+            if (localStorage.getItem(DEFAULT_SYNC_KEY) !== DEFAULT_SYNC_VERSION) {
+              for (const def of DEFAULT_QUESTIONS) {
+                const existing = questions.find((q) => isSameQuestion(q, def));
+                if (existing) {
+                  if (def.options?.length > 0 && (!existing.options || existing.options.length === 0)) {
+                    existing.options = structuredClone(def.options);
+                    changed = true;
+                  }
+                } else {
+                  questions.push(structuredClone(def));
+                  changed = true;
+                }
+              }
+              reindexQuestions();
+              try {
+                localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
+              } catch {}
+            }
             if (changed) saveQuestions();
             return;
           }
         }
       } catch {}
       questions = structuredClone(DEFAULT_QUESTIONS);
+      try {
+        localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
+      } catch {}
     }
 
     function saveQuestions() {
@@ -2587,7 +2756,7 @@
       saveQuestions();
       render();
       manageDialog.close();
-      showToast("已還原為預設 21 題");
+      showToast("已還原為預設 34 題");
     });
 
     // 題目卡片事件委派
