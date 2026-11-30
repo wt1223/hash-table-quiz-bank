@@ -11,7 +11,7 @@
         localStorage.getItem("color-scheme") ?? "light dark";
     } catch {}
   </script>
-  <title>演算法可查詢題庫</title>
+  <title>課程可查詢題庫</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -537,6 +537,13 @@
       border-color: var(--primary-border);
     }
 
+    .badge-course {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border-color: var(--purple-border);
+    }
+
+    .course-row,
     .chapter-row {
       display: flex;
       flex-wrap: wrap;
@@ -1166,8 +1173,8 @@
   <div class="container">
     <header class="header">
       <div class="title-group">
-        <h1>演算法可查詢題庫</h1>
-        <p id="headerSubtitle">共 55 題｜支援章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
+        <h1>課程可查詢題庫</h1>
+        <p id="headerSubtitle">共 55 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
         <button id="openManageBtn" class="btn btn-primary" type="button">＋ 新增／匯入題目</button>
@@ -1265,6 +1272,11 @@
         </details>
       </div>
 
+      <div class="course-row">
+        <span class="chapter-label">課程：</span>
+        <div class="pills" id="coursePills" role="group" aria-label="課程篩選"></div>
+      </div>
+
       <div class="chapter-row">
         <span class="chapter-label">章節：</span>
         <div class="pills" id="chapterPills" role="group" aria-label="章節篩選"></div>
@@ -1312,6 +1324,18 @@
       </div>
 
       <div class="field-group">
+        <label for="batchCourse" class="field-label">所屬課程（可選既有課程，或直接輸入新課程名稱）</label>
+        <input
+          id="batchCourse"
+          class="field-select"
+          type="text"
+          list="courseSuggestions"
+          value="演算法"
+          placeholder="例如：演算法、作業系統"
+        />
+      </div>
+
+      <div class="field-group">
         <label for="batchChapter" class="field-label">所屬章節（可選既有章節，或直接輸入新章節名稱）</label>
         <input
           id="batchChapter"
@@ -1350,6 +1374,17 @@
     <!-- 分頁 2：單題新增／編輯 -->
     <section id="tabSingle" class="tab-panel" hidden>
       <form id="singleForm">
+        <div class="field-group">
+          <label for="singleCourse" class="field-label">所屬課程</label>
+          <input
+            id="singleCourse"
+            class="field-select"
+            type="text"
+            list="courseSuggestions"
+            value="演算法"
+            placeholder="例如：演算法、作業系統"
+          />
+        </div>
         <div class="field-group">
           <label for="singleChapter" class="field-label">所屬章節</label>
           <input
@@ -1403,6 +1438,7 @@
     </section>
   </dialog>
 
+  <datalist id="courseSuggestions"></datalist>
   <datalist id="chapterSuggestions"></datalist>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1412,12 +1448,15 @@
   <script>
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
-    const DEFAULT_SYNC_VERSION = "2026-11-28-ch09-v1";
+    const DEFAULT_SYNC_VERSION = "2026-11-30-multi-course-v1";
+    const DEFAULT_COURSE_NAME = "演算法";
+    const BUILTIN_COURSES = ["演算法", "作業系統"];
     const DEFAULT_CHAPTER_NAME = "第 9 章：雜湊表";
 
-    // 由 chapters/*.js 動態組裝各章節預設題庫（新增其他章節後會自動整合）
+    // 由 chapters/*.js 動態組裝各課程與章節預設題庫（新增其他課程或章節後會自動整合）
     const DEFAULT_QUESTIONS = (window.QUIZ_CHAPTERS || []).flatMap((ch) =>
       (ch.questions || []).map((q) => ({
+        course: q.course || ch.course || DEFAULT_COURSE_NAME,
         chapter: q.chapter || ch.name || DEFAULT_CHAPTER_NAME,
         ...q
       }))
@@ -1447,6 +1486,7 @@
     const ocrActiveBanner = document.getElementById("ocrActiveBanner");
     const ocrActiveBannerText = document.getElementById("ocrActiveBannerText");
     const clearOcrMatchBtn = document.getElementById("clearOcrMatchBtn");
+    const coursePills = document.getElementById("coursePills");
     const chapterPills = document.getElementById("chapterPills");
     const filterPills = document.getElementById("filterPills");
     const questionList = document.getElementById("questionList");
@@ -1457,12 +1497,14 @@
     const manageDialog = document.getElementById("manageDialog");
     const manageDialogTitle = document.getElementById("manageDialogTitle");
     const closeManageBtn = document.getElementById("closeManageBtn");
+    const batchCourse = document.getElementById("batchCourse");
     const batchChapter = document.getElementById("batchChapter");
     const batchMode = document.getElementById("batchMode");
     const batchText = document.getElementById("batchText");
     const clearBatchBtn = document.getElementById("clearBatchBtn");
     const runBatchImportBtn = document.getElementById("runBatchImportBtn");
     const singleForm = document.getElementById("singleForm");
+    const singleCourse = document.getElementById("singleCourse");
     const singleChapter = document.getElementById("singleChapter");
     const singleType = document.getElementById("singleType");
     const singleQuestion = document.getElementById("singleQuestion");
@@ -1474,6 +1516,7 @@
     const importJsonBtn = document.getElementById("importJsonBtn");
     const importJsonFile = document.getElementById("importJsonFile");
     const restoreDefaultBtn = document.getElementById("restoreDefaultBtn");
+    const courseSuggestions = document.getElementById("courseSuggestions");
     const chapterSuggestions = document.getElementById("chapterSuggestions");
     const toastEl = document.getElementById("toast");
 
@@ -1485,6 +1528,7 @@
     const TESSERACT_CDN_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
 
     let questions = [];
+    let currentCourse = "all";
     let currentChapter = "all";
     let currentFilter = "all";
     let isQuizMode = false;
@@ -1515,14 +1559,66 @@
       return cleaned.length > 0 ? cleaned : [slashCombined];
     }
 
+    function normalizeCourseName(name) {
+      return String(name || "").trim() || DEFAULT_COURSE_NAME;
+    }
+
     function normalizeChapterName(name) {
       return String(name || "").trim() || DEFAULT_CHAPTER_NAME;
     }
 
-    function getAllChapters() {
+    function getAllCourses() {
+      const seen = new Set();
+      const list = [];
+      for (const c of BUILTIN_COURSES) {
+        const name = normalizeCourseName(c);
+        if (!seen.has(name)) {
+          seen.add(name);
+          list.push(name);
+        }
+      }
+      for (const q of questions) {
+        const name = normalizeCourseName(q.course);
+        if (!seen.has(name)) {
+          seen.add(name);
+          list.push(name);
+        }
+      }
+      return list;
+    }
+
+    function renderCourseControls() {
+      const courses = getAllCourses();
+      if (currentCourse !== "all" && !courses.includes(currentCourse)) {
+        currentCourse = "all";
+      }
+
+      const counts = new Map();
+      for (const q of questions) {
+        const c = normalizeCourseName(q.course);
+        counts.set(c, (counts.get(c) || 0) + 1);
+      }
+
+      coursePills.innerHTML = [
+        `<button class="pill" data-course="all" type="button" aria-pressed="${currentCourse === "all"}">全部課程 (${questions.length})</button>`,
+        ...courses.map(
+          (c) =>
+            `<button class="pill" data-course="${escapeHtml(c)}" type="button" aria-pressed="${currentCourse === c}">${escapeHtml(c)} (${counts.get(c) || 0})</button>`
+        )
+      ].join("");
+
+      courseSuggestions.innerHTML = courses
+        .map((c) => `<option value="${escapeHtml(c)}"></option>`)
+        .join("");
+    }
+
+    function getAllChapters(courseFilter = currentCourse) {
       const seen = new Set();
       const list = [];
       for (const q of questions) {
+        if (courseFilter !== "all" && normalizeCourseName(q.course) !== courseFilter) {
+          continue;
+        }
         const ch = normalizeChapterName(q.chapter);
         if (!seen.has(ch)) {
           seen.add(ch);
@@ -1533,19 +1629,24 @@
     }
 
     function renderChapterControls() {
-      const chapters = getAllChapters();
+      const chapters = getAllChapters(currentCourse);
       if (currentChapter !== "all" && !chapters.includes(currentChapter)) {
         currentChapter = "all";
       }
 
       const counts = new Map();
+      let scopedTotal = 0;
       for (const q of questions) {
+        if (currentCourse !== "all" && normalizeCourseName(q.course) !== currentCourse) {
+          continue;
+        }
+        scopedTotal++;
         const ch = normalizeChapterName(q.chapter);
         counts.set(ch, (counts.get(ch) || 0) + 1);
       }
 
       chapterPills.innerHTML = [
-        `<button class="pill" data-chapter="all" type="button" aria-pressed="${currentChapter === "all"}">全部章節 (${questions.length})</button>`,
+        `<button class="pill" data-chapter="all" type="button" aria-pressed="${currentChapter === "all"}">全部章節 (${scopedTotal})</button>`,
         ...chapters.map(
           (ch) =>
             `<button class="pill" data-chapter="${escapeHtml(ch)}" type="button" aria-pressed="${currentChapter === ch}">${escapeHtml(ch)} (${counts.get(ch) || 0})</button>`
@@ -1567,6 +1668,10 @@
             let changed = false;
             questions = parsed.map((q) => {
               let next = q;
+              if (!q.course) {
+                next = { ...next, course: DEFAULT_COURSE_NAME };
+                changed = true;
+              }
               if (!q.chapter) {
                 next = { ...next, chapter: DEFAULT_CHAPTER_NAME };
                 changed = true;
@@ -1582,6 +1687,10 @@
               for (const def of DEFAULT_QUESTIONS) {
                 const existing = questions.find((q) => isSameQuestion(q, def));
                 if (existing) {
+                  if (!existing.course && def.course) {
+                    existing.course = def.course;
+                    changed = true;
+                  }
                   if (!existing.chapter && def.chapter) {
                     existing.chapter = def.chapter;
                     changed = true;
@@ -2020,6 +2129,7 @@
         } else {
           questions.push({
             id: questions.length + 1,
+            course: normalizeCourseName(inc.course),
             chapter: normalizeChapterName(inc.chapter),
             type: inc.type || detectType(inc.question, inc.options || [], inc.answers || []),
             isArrayProbe: Boolean(inc.isArrayProbe),
@@ -2135,6 +2245,7 @@
       return [
         `第${item.id}題`,
         `#${item.id}`,
+        normalizeCourseName(item.course),
         item.chapter || DEFAULT_CHAPTER_NAME,
         item.type,
         item.probeTag || "",
@@ -2149,9 +2260,11 @@
     }
 
     function render() {
+      renderCourseControls();
       renderChapterControls();
-      const chapterCount = getAllChapters().length;
-      headerSubtitle.innerHTML = `共 ${questions.length} 題（${chapterCount} 個章節）｜支援章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題`;
+      const courseCount = getAllCourses().length;
+      const chapterCount = getAllChapters("all").length;
+      headerSubtitle.innerHTML = `共 ${questions.length} 題（${courseCount} 門課程・${chapterCount} 個章節）｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題`;
 
       const rawQuery = searchInput.value.trim();
       clearBtn.hidden = rawQuery.length === 0 && !ocrScoreMap;
@@ -2162,6 +2275,9 @@
       ocrActiveBanner.hidden = !useOcrMode;
 
       let filtered = questions.filter((item) => {
+        if (currentCourse !== "all" && normalizeCourseName(item.course) !== currentCourse) {
+          return false;
+        }
         if (currentChapter !== "all" && normalizeChapterName(item.chapter) !== currentChapter) {
           return false;
         }
@@ -2190,12 +2306,19 @@
 
       if (filtered.length === 0) {
         if (CSS.highlights) CSS.highlights.clear();
+        const isCourseEmpty =
+          currentCourse !== "all" &&
+          !useOcrMode &&
+          lowerTerms.length === 0 &&
+          questions.every((q) => normalizeCourseName(q.course) !== currentCourse);
         questionList.innerHTML = `
           <div class="empty-state">
             <p>${
-              useOcrMode
-                ? "截圖辨識文字在現有題庫中找不到相近題目，請改用上方關鍵字標籤或手動輸入關鍵字搜尋。"
-                : "找不到符合條件的題目，請試著更換關鍵字或切換分類。"
+              isCourseEmpty
+                ? `目前「${escapeHtml(currentCourse)}」尚未收錄題目，可點右上角「＋ 新增／匯入題目」或直接傳截圖整理加入！`
+                : useOcrMode
+                  ? "截圖辨識文字在現有題庫中找不到相近題目，請改用上方關鍵字標籤或手動輸入關鍵字搜尋。"
+                  : "找不到符合條件的題目，請試著更換關鍵字或切換分類。"
             }</p>
           </div>
         `;
@@ -2283,6 +2406,7 @@
               <div class="card-header">
                 <div class="badges">
                   <span class="badge badge-id">第 ${item.id} 題</span>
+                  <span class="badge badge-course">${escapeHtml(normalizeCourseName(item.course))}</span>
                   <span class="badge badge-chapter">${escapeHtml(normalizeChapterName(item.chapter))}</span>
                   ${matchBadge}
                   <span class="badge badge-type">${escapeHtml(item.type)}</span>
@@ -2326,7 +2450,10 @@
       editingId = null;
       manageDialogTitle.textContent = "新增／匯入題目";
       singleForm.reset();
+      const activeCourse = currentCourse !== "all" ? currentCourse : DEFAULT_COURSE_NAME;
       const activeCh = currentChapter !== "all" ? currentChapter : DEFAULT_CHAPTER_NAME;
+      batchCourse.value = activeCourse;
+      singleCourse.value = activeCourse;
       batchChapter.value = activeCh;
       singleChapter.value = activeCh;
       switchTab(defaultTab);
@@ -2371,8 +2498,9 @@
         return;
       }
 
+      const targetCourse = normalizeCourseName(batchCourse.value);
       const targetChapter = normalizeChapterName(batchChapter.value);
-      const tagged = parsed.map((p) => ({ ...p, chapter: targetChapter }));
+      const tagged = parsed.map((p) => ({ ...p, course: targetCourse, chapter: targetChapter }));
       const { added, merged, skipped } = mergeIncomingQuestions(tagged);
       batchText.value = "";
       manageDialog.close();
@@ -2394,11 +2522,13 @@
         .map((s) => s.trim())
         .filter(Boolean);
 
+      const targetCourse = normalizeCourseName(singleCourse.value);
       const targetChapter = normalizeChapterName(singleChapter.value);
 
       if (editingId !== null) {
         const target = questions.find((item) => item.id === editingId);
         if (target) {
+          target.course = targetCourse;
           target.chapter = targetChapter;
           target.type = singleType.value;
           target.question = q;
@@ -2410,7 +2540,7 @@
         }
       } else {
         const { added, merged, skipped } = mergeIncomingQuestions([
-          { chapter: targetChapter, type: singleType.value, question: q, options: opts, answers: ans }
+          { course: targetCourse, chapter: targetChapter, type: singleType.value, question: q, options: opts, answers: ans }
         ]);
         showToast(
           skipped > 0
@@ -2451,7 +2581,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "algorithm-quiz-bank.json";
+      a.download = "course-quiz-bank.json";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2517,6 +2647,7 @@
         if (!item) return;
         editingId = id;
         manageDialogTitle.textContent = `編輯第 ${id} 題`;
+        singleCourse.value = normalizeCourseName(item.course);
         singleChapter.value = normalizeChapterName(item.chapter);
         singleType.value = item.type || "單選題";
         singleQuestion.value = item.question || "";
@@ -2858,8 +2989,12 @@
         return;
       }
 
-      // 計算所有題目相似度，保留達到門檻的前 6 名
-      const scored = questions
+      // 計算題目相似度（若已選定特定課程則僅在該課程內比對），保留達到門檻的前 6 名
+      const ocrCandidates =
+        currentCourse !== "all"
+          ? questions.filter((item) => normalizeCourseName(item.course) === currentCourse)
+          : questions;
+      const scored = ocrCandidates
         .map((item) => ({ id: item.id, score: scoreOcrMatch(text, item) }))
         .filter((r) => r.score >= 18)
         .sort((a, b) => b.score - a.score)
@@ -3190,6 +3325,14 @@
       ocrScoreMap = null;
       ocrHighlightTerms = [];
       searchInput.focus();
+      render();
+    });
+
+    coursePills.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      currentCourse = btn.dataset.course || "all";
+      currentChapter = "all";
       render();
     });
 

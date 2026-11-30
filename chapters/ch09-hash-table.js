@@ -1,11 +1,13 @@
 // 演算法題庫 — 第 9 章：雜湊表（Hash Table）
-// 後續新增其他章節時，可複製此檔結構並於 index.html 引入 <script src="chapters/chXX-xxx.js"></script>
+// 後續新增其他課程或章節時，可複製此檔結構並於 index.html 引入 <script src="chapters/xxx.js"></script>
 window.QUIZ_CHAPTERS = window.QUIZ_CHAPTERS || [];
 window.QUIZ_CHAPTERS.push({
   id: "ch09",
+  course: "演算法",
   name: "第 9 章：雜湊表",
   questions: [
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -21,6 +23,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": false,
@@ -31,6 +34,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -46,6 +50,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -63,6 +68,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": true,
@@ -82,6 +88,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -97,6 +104,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -114,6 +122,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -127,6 +136,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": true,
@@ -147,6 +157,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -160,6 +171,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -173,6 +185,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -188,6 +201,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -201,6 +215,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -218,6 +233,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -233,6 +249,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -250,6 +267,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -265,6 +283,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -278,6 +297,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -291,6 +311,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -307,6 +328,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -322,6 +344,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -335,6 +358,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": true,
@@ -354,6 +378,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -367,6 +392,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -382,6 +408,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -397,6 +424,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": false,
@@ -407,6 +435,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": true,
@@ -427,6 +456,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -442,6 +472,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": false,
@@ -450,6 +481,7 @@ window.QUIZ_CHAPTERS.push({
     "answers": []
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -465,6 +497,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -480,6 +513,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -496,6 +530,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -511,6 +546,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -526,6 +562,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -541,6 +578,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": true,
@@ -561,6 +599,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -574,6 +613,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": false,
@@ -584,6 +624,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -601,6 +642,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -618,6 +660,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -636,6 +679,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -651,6 +695,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": false,
@@ -661,6 +706,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -679,6 +725,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -696,6 +743,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -709,6 +757,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -724,6 +773,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -741,6 +791,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": true,
@@ -754,6 +805,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "填充題",
     "isArrayProbe": false,
@@ -764,6 +816,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -781,6 +834,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "單選題",
     "isArrayProbe": false,
@@ -796,6 +850,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": false,
@@ -813,6 +868,7 @@ window.QUIZ_CHAPTERS.push({
     ]
   },
   {
+    "course": "演算法",
     "chapter": "第 9 章：雜湊表",
     "type": "多選題",
     "isArrayProbe": true,
