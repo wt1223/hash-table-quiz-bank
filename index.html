@@ -1177,6 +1177,7 @@
         <p id="headerSubtitle">共 85 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
+        <button id="cloudAuthBtn" class="btn" type="button" title="登入 Google 帳號以啟用雲端即時寫入同步">☁️ 雲端：連線中...</button>
         <button id="openManageBtn" class="btn btn-primary" type="button">＋ 新增／匯入題目</button>
         <button id="toggleQuizBtn" class="btn" type="button" aria-pressed="false">隱藏答案（測驗模式）</button>
         <button id="toggleThemeBtn" class="btn" type="button" aria-label="切換顯示主題">主題：跟隨系統</button>
@@ -1429,6 +1430,7 @@
         新增與修改的題目都會自動儲存在此瀏覽器的 <code>localStorage</code>。若要換電腦使用或做長期備份，可下載 JSON 檔保存。
       </div>
       <div class="dialog-footer" style="justify-content: flex-start;">
+        <button id="pushCloudBtn" class="btn btn-primary" type="button">☁️ 立即同步目前題庫至雲端</button>
         <button id="dedupeBankBtn" class="btn btn-primary" type="button">🔍 掃描並清理重複題目</button>
         <button id="exportJsonBtn" class="btn" type="button">⬇ 匯出目前題庫 (.json)</button>
         <button id="importJsonBtn" class="btn" type="button">⬆ 匯入並合併 (.json)</button>
@@ -1725,10 +1727,13 @@
       } catch {}
     }
 
-    function saveQuestions() {
+    function saveQuestions(options = {}) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
       } catch {}
+      if (!options.skipCloud && typeof window.__syncQuizToCloud === "function") {
+        window.__syncQuizToCloud(questions, { manual: false });
+      }
     }
 
     function reindexQuestions() {
@@ -3382,9 +3387,285 @@
     });
 
     loadQuestions();
+    window.__QUIZ_CLOUD_BRIDGE__ = {
+      getQuestions: () => questions,
+      getBuiltinChapterId: (course, chapter) => {
+        const cName = normalizeCourseName(course);
+        const chName = normalizeChapterName(chapter);
+        const match = (window.QUIZ_CHAPTERS || []).find(
+          (item) => normalizeCourseName(item.course) === cName && normalizeChapterName(item.name) === chName
+        );
+        return match?.id || null;
+      },
+      applyCloudQuestions: (cloudList) => {
+        if (!Array.isArray(cloudList) || cloudList.length === 0) return;
+        questions = cloudList.map((q) => ({
+          ...q,
+          course: normalizeCourseName(q.course),
+          chapter: normalizeChapterName(q.chapter),
+          answers: compactFillAnswers(q)
+        }));
+        reindexQuestions();
+        saveQuestions({ skipCloud: true });
+        render();
+      },
+      showToast
+    };
     loadOcrSettings();
     updateThemeUI(getStoredScheme());
     render();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      onSnapshot,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC5ZXxMy_-jI5Mg_pNI9OySwEZuD0O3_4Y",
+      authDomain: "study-quiz-bank.firebaseapp.com",
+      projectId: "study-quiz-bank",
+      storageBucket: "study-quiz-bank.firebasestorage.app",
+      messagingSenderId: "166323454454",
+      appId: "1:166323454454:web:aa0f8b5b8fb689f5e287d7",
+      measurementId: "G-EPGKRLJW1F"
+    };
+
+    const cloudAuthBtn = document.getElementById("cloudAuthBtn");
+    const pushCloudBtn = document.getElementById("pushCloudBtn");
+    const bridge = window.__QUIZ_CLOUD_BRIDGE__;
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let cloudEmpty = false;
+    let cloudError = false;
+    let initUploadTriggered = false;
+    let cloudDocIds = new Set();
+
+    function stripQuestionId(q) {
+      const { id, ...rest } = q || {};
+      return rest;
+    }
+
+    function makeChapterDocId(course, chapter) {
+      const builtinId = bridge?.getBuiltinChapterId?.(course, chapter);
+      if (builtinId) return builtinId;
+      const key = `${course || ""}::${chapter || ""}`;
+      let hash = 2166136261;
+      for (let i = 0; i < key.length; i++) {
+        hash ^= key.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return `custom_${(hash >>> 0).toString(36)}_${key.length}`;
+    }
+
+    function updateCloudButtonUI() {
+      if (!cloudAuthBtn) return;
+      if (cloudError) {
+        cloudAuthBtn.textContent = "☁️ 僅本機模式";
+        cloudAuthBtn.title = "雲端未連線，目前使用瀏覽器本機題庫";
+        return;
+      }
+      if (currentUser) {
+        const prefix = (currentUser.email || "管理員").split("@")[0];
+        cloudAuthBtn.textContent = `☁️ 已登入（${prefix}）・登出`;
+        cloudAuthBtn.title = `目前登入：${currentUser.email || ""}（點擊登出）`;
+      } else {
+        cloudAuthBtn.textContent = "☁️ 雲端同步・登入管理";
+        cloudAuthBtn.title = "登入 Google 帳號以啟用雲端即時寫入同步";
+      }
+    }
+
+    async function syncToCloud(list, { manual = false, isInit = false } = {}) {
+      if (!db || cloudError) {
+        if (manual) bridge?.showToast?.("雲端服務未連線，目前僅儲存於本機");
+        return;
+      }
+      if (!currentUser) {
+        if (manual) bridge?.showToast?.("請先點右上角登入 Google 帳號再同步至雲端");
+        return;
+      }
+      if (!Array.isArray(list)) return;
+
+      try {
+        const groups = new Map();
+        for (const item of list) {
+          const course = String(item.course || "").trim() || "演算法";
+          const chapter = String(item.chapter || "").trim() || "第 9 章：雜湊表";
+          const docId = makeChapterDocId(course, chapter);
+          if (!groups.has(docId)) {
+            groups.set(docId, {
+              id: docId,
+              course,
+              chapter,
+              order: groups.size,
+              questions: []
+            });
+          }
+          groups.get(docId).questions.push(stripQuestionId({ ...item, course, chapter }));
+        }
+
+        const batch = writeBatch(db);
+        const nextDocIds = new Set();
+        const now = Date.now();
+        const updatedBy = currentUser.email || "";
+
+        for (const [docId, payload] of groups.entries()) {
+          nextDocIds.add(docId);
+          batch.set(doc(db, "quiz_chapters", docId), {
+            ...payload,
+            updatedAt: now,
+            updatedBy
+          });
+        }
+
+        for (const oldId of cloudDocIds) {
+          if (!nextDocIds.has(oldId)) {
+            batch.delete(doc(db, "quiz_chapters", oldId));
+          }
+        }
+
+        await batch.commit();
+        cloudDocIds = nextDocIds;
+        cloudEmpty = nextDocIds.size === 0;
+
+        if (isInit) {
+          bridge?.showToast?.("☁️ 已自動將現有題庫初始化上傳至雲端");
+        } else {
+          bridge?.showToast?.("☁️ 已即時同步至雲端");
+        }
+      } catch (err) {
+        console.error("Firestore sync error:", err);
+        if (err?.code === "permission-denied") {
+          bridge?.showToast?.("無寫入權限：請確認 Firestore 規則中的 Email 與目前登入的 Google 帳號一致");
+        } else {
+          bridge?.showToast?.(`雲端同步失敗：${err?.message || "請稍後重試"}`);
+        }
+      }
+    }
+
+    window.__syncQuizToCloud = syncToCloud;
+
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user || null;
+        updateCloudButtonUI();
+        if (currentUser && cloudEmpty && !initUploadTriggered) {
+          const localList = bridge?.getQuestions?.() || [];
+          if (localList.length > 0) {
+            initUploadTriggered = true;
+            syncToCloud(localList, { manual: false, isInit: true });
+          }
+        }
+      });
+
+      onSnapshot(
+        collection(db, "quiz_chapters"),
+        (snapshot) => {
+          cloudError = false;
+          if (snapshot.empty) {
+            cloudEmpty = true;
+            cloudDocIds = new Set();
+            updateCloudButtonUI();
+            if (currentUser && !initUploadTriggered) {
+              const localList = bridge?.getQuestions?.() || [];
+              if (localList.length > 0) {
+                initUploadTriggered = true;
+                syncToCloud(localList, { manual: false, isInit: true });
+              }
+            }
+            return;
+          }
+
+          cloudEmpty = false;
+          cloudDocIds = new Set(snapshot.docs.map((d) => d.id));
+          updateCloudButtonUI();
+
+          const docsData = snapshot.docs
+            .map((d) => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => {
+              const oa = Number.isFinite(a.order) ? a.order : 9999;
+              const ob = Number.isFinite(b.order) ? b.order : 9999;
+              if (oa !== ob) return oa - ob;
+              return String(a.id || a.docId).localeCompare(String(b.id || b.docId));
+            });
+
+          const cloudList = docsData.flatMap((d) => (Array.isArray(d.questions) ? d.questions : []));
+          if (cloudList.length === 0) return;
+
+          const localList = bridge?.getQuestions?.() || [];
+          const localComparable = JSON.stringify(localList.map(stripQuestionId));
+          const cloudComparable = JSON.stringify(cloudList.map(stripQuestionId));
+          if (localComparable !== cloudComparable) {
+            bridge?.applyCloudQuestions?.(cloudList);
+          }
+        },
+        (err) => {
+          console.warn("Firestore snapshot unavailable:", err);
+          cloudError = true;
+          updateCloudButtonUI();
+        }
+      );
+    } catch (err) {
+      console.warn("Firebase init failed:", err);
+      cloudError = true;
+      updateCloudButtonUI();
+    }
+
+    cloudAuthBtn?.addEventListener("click", async () => {
+      if (location.protocol === "file:") {
+        bridge?.showToast?.("請透過 GitHub Pages 網址開啟以使用 Google 登入與雲端同步");
+        return;
+      }
+      if (!auth) {
+        bridge?.showToast?.("雲端服務尚未連線，目前為僅本機模式");
+        return;
+      }
+      if (currentUser) {
+        try {
+          await signOut(auth);
+          bridge?.showToast?.("已登出雲端管理帳號");
+        } catch (err) {
+          bridge?.showToast?.(`登出失敗：${err?.message || "請稍後重試"}`);
+        }
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        bridge?.showToast?.("登入成功，已啟用雲端即時同步");
+      } catch (err) {
+        if (err?.code === "auth/popup-closed-by-user") {
+          bridge?.showToast?.("已取消登入");
+        } else if (err?.code === "auth/unauthorized-domain") {
+          bridge?.showToast?.("網域尚未授權，請於 Firebase Authentication 新增此網域");
+        } else {
+          bridge?.showToast?.(`登入失敗：${err?.message || "請稍後重試"}`);
+        }
+      }
+    });
+
+    pushCloudBtn?.addEventListener("click", () => {
+      syncToCloud(bridge?.getQuestions?.() || [], { manual: true });
+    });
   </script>
 </body>
 </html>
