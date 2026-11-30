@@ -180,6 +180,187 @@ window.QUIZ_CHAPTERS.push({
       "question": "飢餓（Starvation）指的是程序被無限期地 [__1__] 。(請用小寫英文回答)",
       "options": [],
       "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Regarding the test_and_set() instruction, which of the following statements are correct?",
+      "options": [
+        "It sets the new value of the parameter to TRUE",
+        "It returns a random value between TRUE and FALSE",
+        "It is executed atomically",
+        "It returns the original value of the passed parameter"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "在無忙碌等待的信號量實施中，block() 操作會將調用它的程序放入一個適當的 [__1__] 佇列。(請用小寫英文回答)",
+      "options": [],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "哪些是 Solaris 作業系統中實施的同步機制？",
+      "options": [
+        "Reader-writer locks",
+        "Spinlocks",
+        "Adaptive mutexes",
+        "Condition variables"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Reader-Writer問題的解決方案可能會有什麼問題？",
+      "options": [
+        "餓死",
+        "優先權反轉",
+        "死鎖",
+        "活鎖"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which synchronization tools can be implemented with either busy waiting or blocking?",
+      "options": [
+        "Monitors",
+        "Spinlocks",
+        "Mutexes",
+        "Semaphores"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "在 Peterson's Solution 中，哪個變數用來指示輪到哪個程序進入臨界區？",
+      "options": [
+        "lock",
+        "turn",
+        "flag[]",
+        "available"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "[__1__] 是一種可能導致資料不一致的競爭情況，它發生在多個程序同時存取和操作共享資料時。(請用小寫英文回答 字母間留一個空白)",
+      "options": [],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "The wait() and signal() operations of a semaphore must be indivisible. Why?",
+      "options": [
+        "To ensure fairness",
+        "To improve efficiency",
+        "To prevent race conditions",
+        "To increase throughput"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "哪些是同步化程式設計的挑戰？",
+      "options": [
+        "餓死",
+        "死鎖",
+        "優先權反轉",
+        "活鎖"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "在忙碌等待（busy waiting）中，一個程序會做什麼來等待鎖定？",
+      "options": [
+        "進入休眠狀態",
+        "不斷地測試鎖的可用性",
+        "發送訊號",
+        "釋放CPU給其他程序"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In the Bounded-buffer problem, what is the initial value of the mutex semaphore?",
+      "options": [
+        "is 1",
+        "is n",
+        "is 0",
+        "is n-1"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which problems can occur when using semaphores?",
+      "options": [
+        "Starvation",
+        "Convoy effect",
+        "Deadlock",
+        "Priority inversion"
+      ],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "signal(empty) 是在有界緩衝區問題的 [__1__] 程序中使用的。(請用小寫英文回答)",
+      "options": [],
+      "answers": []
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "The x.wait() operation in a monitor suspends a process until what happens?",
+      "options": [
+        "Until all other processes enter the critical section",
+        "Until another process calls x.signal()",
+        "Until the process is woken up by the scheduler",
+        "Until a timer expires"
+      ],
+      "answers": []
     }
   ]
 });
