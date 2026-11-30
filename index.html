@@ -1440,6 +1440,36 @@
     </section>
   </dialog>
 
+  <!-- 雲端管理驗證彈窗（支援管理密碼與 Google 登入） -->
+  <dialog id="cloudAuthDialog" class="manage-dialog" aria-labelledby="cloudAuthDialogTitle" style="max-width: 460px;">
+    <div class="dialog-header">
+      <h2 id="cloudAuthDialogTitle">雲端即時同步・管理驗證</h2>
+      <button id="closeCloudAuthBtn" class="btn btn-sm" type="button">✕ 關閉</button>
+    </div>
+
+    <div class="hint-box" style="margin-bottom: 14px;">
+      一般查題與練習免驗證即可使用。若要<strong>新增、編輯、刪除題目並即時同步至所有裝置</strong>，請輸入管理密碼或登入授權的 Google 帳號。
+    </div>
+
+    <form id="cloudPasswordForm">
+      <div class="field-group">
+        <label for="cloudPasswordInput" class="field-label">管理密碼</label>
+        <input
+          id="cloudPasswordInput"
+          class="field-select"
+          type="password"
+          placeholder="請輸入 Firebase 後台設定的管理密碼"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+      <div class="dialog-footer" style="justify-content: space-between; margin-top: 14px;">
+        <button id="cloudGoogleLoginBtn" class="btn" type="button">使用 Google 帳號登入</button>
+        <button id="cloudPasswordSubmitBtn" class="btn btn-primary" type="submit">🔑 使用管理密碼驗證</button>
+      </div>
+    </form>
+  </dialog>
+
   <datalist id="courseSuggestions"></datalist>
   <datalist id="chapterSuggestions"></datalist>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -3376,7 +3406,7 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (manageDialog.open) return;
+      if (manageDialog.open || document.getElementById("cloudAuthDialog")?.open) return;
       if (e.key === "/" && document.activeElement !== searchInput) {
         e.preventDefault();
         searchInput.focus();
@@ -3422,6 +3452,7 @@
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -3432,6 +3463,8 @@
       onSnapshot,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const ADMIN_PASSWORD_EMAIL = "admin@quiz.local";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC5ZXxMy_-jI5Mg_pNI9OySwEZuD0O3_4Y",
@@ -3445,6 +3478,12 @@
 
     const cloudAuthBtn = document.getElementById("cloudAuthBtn");
     const pushCloudBtn = document.getElementById("pushCloudBtn");
+    const cloudAuthDialog = document.getElementById("cloudAuthDialog");
+    const closeCloudAuthBtn = document.getElementById("closeCloudAuthBtn");
+    const cloudPasswordForm = document.getElementById("cloudPasswordForm");
+    const cloudPasswordInput = document.getElementById("cloudPasswordInput");
+    const cloudPasswordSubmitBtn = document.getElementById("cloudPasswordSubmitBtn");
+    const cloudGoogleLoginBtn = document.getElementById("cloudGoogleLoginBtn");
     const bridge = window.__QUIZ_CLOUD_BRIDGE__;
 
     let app = null;
@@ -3481,12 +3520,17 @@
         return;
       }
       if (currentUser) {
-        const prefix = (currentUser.email || "管理員").split("@")[0];
-        cloudAuthBtn.textContent = `☁️ 已登入（${prefix}）・登出`;
-        cloudAuthBtn.title = `目前登入：${currentUser.email || ""}（點擊登出）`;
+        if (currentUser.email === ADMIN_PASSWORD_EMAIL) {
+          cloudAuthBtn.textContent = "🔑 已驗證管理權限・登出";
+          cloudAuthBtn.title = "目前已透過管理密碼啟用雲端即時同步（點擊登出）";
+        } else {
+          const prefix = (currentUser.email || "管理員").split("@")[0];
+          cloudAuthBtn.textContent = `☁️ 已登入（${prefix}）・登出`;
+          cloudAuthBtn.title = `目前登入：${currentUser.email || ""}（點擊登出）`;
+        }
       } else {
-        cloudAuthBtn.textContent = "☁️ 雲端同步・登入管理";
-        cloudAuthBtn.title = "登入 Google 帳號以啟用雲端即時寫入同步";
+        cloudAuthBtn.textContent = "☁️ 雲端同步・管理登入";
+        cloudAuthBtn.title = "輸入管理密碼或登入 Google 帳號以啟用雲端即時寫入同步";
       }
     }
 
@@ -3496,7 +3540,7 @@
         return;
       }
       if (!currentUser) {
-        if (manual) bridge?.showToast?.("請先點右上角登入 Google 帳號再同步至雲端");
+        if (manual) bridge?.showToast?.("請先點右上角「雲端同步・管理登入」完成驗證後再同步至雲端");
         return;
       }
       if (!Array.isArray(list)) return;
@@ -3551,7 +3595,7 @@
       } catch (err) {
         console.error("Firestore sync error:", err);
         if (err?.code === "permission-denied") {
-          bridge?.showToast?.("無寫入權限：請確認 Firestore 規則中的 Email 與目前登入的 Google 帳號一致");
+          bridge?.showToast?.("無寫入權限：請確認 Firestore 規則與目前驗證帳號一致");
         } else {
           bridge?.showToast?.(`雲端同步失敗：${err?.message || "請稍後重試"}`);
         }
@@ -3632,7 +3676,7 @@
 
     cloudAuthBtn?.addEventListener("click", async () => {
       if (location.protocol === "file:") {
-        bridge?.showToast?.("請透過 GitHub Pages 網址開啟以使用 Google 登入與雲端同步");
+        bridge?.showToast?.("請透過 GitHub Pages 網址開啟以使用雲端同步驗證");
         return;
       }
       if (!auth) {
@@ -3642,15 +3686,70 @@
       if (currentUser) {
         try {
           await signOut(auth);
-          bridge?.showToast?.("已登出雲端管理帳號");
+          bridge?.showToast?.("已登出雲端管理權限");
         } catch (err) {
           bridge?.showToast?.(`登出失敗：${err?.message || "請稍後重試"}`);
         }
         return;
       }
+      if (cloudPasswordInput) cloudPasswordInput.value = "";
+      cloudAuthDialog?.showModal();
+      cloudPasswordInput?.focus();
+    });
+
+    closeCloudAuthBtn?.addEventListener("click", () => {
+      cloudAuthDialog?.close();
+    });
+
+    cloudAuthDialog?.addEventListener("click", (e) => {
+      if (e.target === cloudAuthDialog) {
+        cloudAuthDialog.close();
+      }
+    });
+
+    cloudPasswordForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) {
+        bridge?.showToast?.("雲端服務尚未連線，目前為僅本機模式");
+        return;
+      }
+      const password = cloudPasswordInput?.value || "";
+      if (!password) return;
+
+      if (cloudPasswordSubmitBtn) cloudPasswordSubmitBtn.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, ADMIN_PASSWORD_EMAIL, password);
+        if (cloudPasswordInput) cloudPasswordInput.value = "";
+        cloudAuthDialog?.close();
+        bridge?.showToast?.("🔑 密碼驗證成功，已啟用雲端即時同步");
+      } catch (err) {
+        const code = err?.code || "";
+        if (
+          code === "auth/invalid-credential" ||
+          code === "auth/wrong-password" ||
+          code === "auth/user-not-found"
+        ) {
+          bridge?.showToast?.("管理密碼錯誤，請再試一次");
+          cloudPasswordInput?.select();
+        } else if (code === "auth/too-many-requests") {
+          bridge?.showToast?.("嘗試次數過多，請稍後再試");
+        } else {
+          bridge?.showToast?.(`驗證失敗：${err?.message || "請稍後重試"}`);
+        }
+      } finally {
+        if (cloudPasswordSubmitBtn) cloudPasswordSubmitBtn.disabled = false;
+      }
+    });
+
+    cloudGoogleLoginBtn?.addEventListener("click", async () => {
+      if (!auth) {
+        bridge?.showToast?.("雲端服務尚未連線，目前為僅本機模式");
+        return;
+      }
       try {
         const provider = new GoogleAuthProvider();
         await signInWithPopup(auth, provider);
+        cloudAuthDialog?.close();
         bridge?.showToast?.("登入成功，已啟用雲端即時同步");
       } catch (err) {
         if (err?.code === "auth/popup-closed-by-user") {
