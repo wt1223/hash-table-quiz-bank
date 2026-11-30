@@ -3025,16 +3025,19 @@
         return;
       }
 
-      // 計算題目相似度（若已選定特定課程則僅在該課程內比對），保留達到門檻的前 6 名
+      // 計算題目相似度（若已選定特定課程則僅在該課程內比對），過濾低相似度並保留高度相近的前 6 名
+      const OCR_MIN_SCORE = 45;
       const ocrCandidates =
         currentCourse !== "all"
           ? questions.filter((item) => normalizeCourseName(item.course) === currentCourse)
           : questions;
-      const scored = ocrCandidates
+      const aboveMin = ocrCandidates
         .map((item) => ({ id: item.id, score: scoreOcrMatch(text, item) }))
-        .filter((r) => r.score >= 18)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 6);
+        .filter((r) => r.score >= OCR_MIN_SCORE)
+        .sort((a, b) => b.score - a.score);
+      const topScore = aboveMin[0]?.score || 0;
+      const effectiveMin = topScore >= 75 ? Math.max(OCR_MIN_SCORE, topScore - 25) : OCR_MIN_SCORE;
+      const scored = aboveMin.filter((r) => r.score >= effectiveMin).slice(0, 6);
 
       searchInput.value = "";
       ocrScoreMap = new Map(scored.map((r) => [r.id, r.score]));
