@@ -2,7 +2,7 @@
 // 後續新增其他課程或章節時，可複製此檔結構並於 index.html 引入 <script src="chapters/xxx.js"></script>
 window.QUIZ_CHAPTERS = window.QUIZ_CHAPTERS || [];
 window.QUIZ_CHAPTERS.push({
-  id: "ch09",
+  id: "algo-ch09",
   course: "演算法",
   name: "第 9 章：雜湊表",
   questions: [

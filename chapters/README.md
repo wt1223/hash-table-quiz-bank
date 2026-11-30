@@ -3,11 +3,11 @@
 本資料夾依「課程」與「章節」模組化存放各章預設題目，方便日後持續擴充不同課程與新章節而不必修改主程式邏輯。
 
 ## 檔案命名慣例
-- **演算法**：`ch09-hash-table.js`、`ch10-xxx.js` ...
+- **演算法**：`algo-ch09-hash-table.js`、`algo-ch10-xxx.js` ...
 - **作業系統**：`os-ch01-xxx.js`、`os-ch02-xxx.js` ...
 
 ## 目前已收錄章節
-- `ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 55 題）
+- `algo-ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 55 題）
 - `os-ch07-synchronization.js`：**作業系統 — 第 7 章：程序同步（Process Synchronization）**（共 30 題）
 
 ## 後續如何新增其他課程或章節（例如作業系統第 1 章）
