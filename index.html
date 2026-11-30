@@ -1955,6 +1955,7 @@
       if (scored.length > 0) {
         ocrActiveBannerText.textContent = `截圖 OCR 智慧比對：找到 ${scored.length} 題相近題目（最高匹配度 ${scored[0].score}%）`;
         setOcrFeedback(`辨識並比對完成：找到 ${scored.length} 題相近題目。`);
+        setOcrPanelOpen(false);
       } else {
         ocrActiveBannerText.textContent = "截圖 OCR 智慧比對：未找到相近題目";
         setOcrFeedback("辨識完成，但題庫中沒有高度相近的題目，可修改辨識文字或點擊關鍵字重新搜尋。");
