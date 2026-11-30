@@ -1174,7 +1174,7 @@
     <header class="header">
       <div class="title-group">
         <h1>課程可查詢題庫</h1>
-        <p id="headerSubtitle">共 55 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
+        <p id="headerSubtitle">共 70 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
         <button id="openManageBtn" class="btn btn-primary" type="button">＋ 新增／匯入題目</button>
@@ -1292,7 +1292,7 @@
           <button class="pill" data-filter="待補答案" type="button" aria-pressed="false">待補答案</button>
         </div>
         <div class="result-count" id="resultCount" role="status" aria-live="polite">
-          顯示 <strong>55</strong> / 55 題
+          顯示 <strong>70</strong> / 70 題
         </div>
       </div>
     </search>
@@ -1433,7 +1433,7 @@
         <button id="exportJsonBtn" class="btn" type="button">⬇ 匯出目前題庫 (.json)</button>
         <button id="importJsonBtn" class="btn" type="button">⬆ 匯入並合併 (.json)</button>
         <input id="importJsonFile" type="file" accept=".json,application/json" hidden />
-        <button id="restoreDefaultBtn" class="btn btn-danger" type="button">還原預設 55 題</button>
+        <button id="restoreDefaultBtn" class="btn btn-danger" type="button">還原預設 70 題</button>
       </div>
     </section>
   </dialog>
@@ -1444,11 +1444,12 @@
 
   <!-- 各章節題庫資料（新增其他章節時，只需於此新增一行 <script src="chapters/chXX.js"></script>） -->
   <script src="chapters/ch09-hash-table.js"></script>
+  <script src="chapters/os-ch07-synchronization.js"></script>
 
   <script>
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
-    const DEFAULT_SYNC_VERSION = "2026-11-30-multi-course-v1";
+    const DEFAULT_SYNC_VERSION = "2026-11-30-os-ch07-v1";
     const DEFAULT_COURSE_NAME = "演算法";
     const BUILTIN_COURSES = ["演算法", "作業系統"];
     const DEFAULT_CHAPTER_NAME = "第 9 章：雜湊表";
@@ -2614,7 +2615,7 @@
       saveQuestions();
       render();
       manageDialog.close();
-      showToast("已還原為預設 55 題");
+      showToast("已還原為預設 70 題");
     });
 
     // 題目卡片事件委派
@@ -2812,8 +2813,8 @@
             // 移除練習系統懸浮按鈕雜訊字樣
             .replace(/(?:修煉結束|結束修煉|妖獸終結|試煉完成)/g, "")
             .trim()
-            // 移除題號前綴（例如「妖獸 2.」、「第 3 題」、「12.」）
-            .replace(/^(?:妖獸\s*\d+\s*[.、．):：]?|第\s*\d+\s*題\s*[:：]?|\d+\s*[.、．)])\s*/i, "")
+            // 移除題號前綴（例如「妖獸 2.」、「Beast 1.」、「第 3 題」、「12.」）
+            .replace(/^(?:妖獸\s*\d+\s*[.、．):：]?|Beast\s*\d+\s*[.、．):：]?|第\s*\d+\s*題\s*[:：]?|\d+\s*[.、．)])\s*/i, "")
             // 移除單選／多選圖示與選項前綴（支援有無空白，如「OA.」、「O D.」、「○ A.」、「□ B.」）
             .replace(/^(?:[○◯oO0□☐☑✓]\s*)?\(?[A-Ea-e]\)?\s*[.、．):：]\s*/, "")
             .trim()

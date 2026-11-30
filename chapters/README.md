@@ -8,6 +8,7 @@
 
 ## 目前已收錄章節
 - `ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 55 題）
+- `os-ch07-synchronization.js`：**作業系統 — 第 7 章：程序同步（Process Synchronization）**（共 15 題）
 
 ## 後續如何新增其他課程或章節（例如作業系統第 1 章）
 1. 在 `chapters/` 新增一個檔案，例如 `os-ch01-overview.js`，格式如下：
