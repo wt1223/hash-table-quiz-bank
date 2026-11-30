@@ -3036,7 +3036,12 @@
         .filter((r) => r.score >= OCR_MIN_SCORE)
         .sort((a, b) => b.score - a.score);
       const topScore = aboveMin[0]?.score || 0;
-      const effectiveMin = topScore >= 75 ? Math.max(OCR_MIN_SCORE, topScore - 25) : OCR_MIN_SCORE;
+      const effectiveMin =
+        topScore >= 95
+          ? 95
+          : topScore >= 75
+            ? Math.max(OCR_MIN_SCORE, topScore - 25)
+            : OCR_MIN_SCORE;
       const scored = aboveMin.filter((r) => r.score >= effectiveMin).slice(0, 6);
 
       searchInput.value = "";
