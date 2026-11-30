@@ -71,8 +71,10 @@ if errorlevel 1 (
     echo.
 )
 
-echo 正在開啟題庫網頁：%QUIZ_HTML%
-start "" "%QUIZ_HTML%"
+set "QUIZ_WEB_URL=https://wt1223.github.io/hash-table-quiz-bank/"
+echo 正在開啟題庫網頁：%QUIZ_WEB_URL%
+echo （若無網路，亦可開啟本地備用網址：http://127.0.0.1:8765/）
+start "" "%QUIZ_WEB_URL%"
 
 echo 正在啟動 RapidOCR（PP-OCRv5）本地辨識伺服器...
 echo 使用 Python：%PYTHON_EXE%
