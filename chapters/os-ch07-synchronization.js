@@ -18,7 +18,10 @@ window.QUIZ_CHAPTERS.push({
         "eat()",
         "pickup(i)"
       ],
-      "answers": []
+      "answers": [
+        "pickup(i)",
+        "putdown(i)"
+      ]
     },
     {
       "course": "作業系統",
@@ -32,7 +35,9 @@ window.QUIZ_CHAPTERS.push({
         "當值不等於預期值時",
         "當值等於新值時"
       ],
-      "answers": []
+      "answers": [
+        "當值等於預期值時"
+      ]
     },
     {
       "course": "作業系統",
@@ -46,7 +51,9 @@ window.QUIZ_CHAPTERS.push({
         "wait(empty)",
         "signal(full)"
       ],
-      "answers": []
+      "answers": [
+        "wait(empty)"
+      ]
     },
     {
       "course": "作業系統",
@@ -60,7 +67,9 @@ window.QUIZ_CHAPTERS.push({
         "Monitor",
         "Mutex"
       ],
-      "answers": []
+      "answers": [
+        "Monitor"
+      ]
     },
     {
       "course": "作業系統",
@@ -74,7 +83,9 @@ window.QUIZ_CHAPTERS.push({
         "銀行家演算法",
         "生產者-消費者問題"
       ],
-      "answers": []
+      "answers": [
+        "讀者-寫者問題"
+      ]
     },
     {
       "course": "作業系統",
@@ -83,7 +94,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "[__1__] 要求，如果沒有程序在臨界區內執行，且有些程序希望進入，那麼選擇下一個進入臨界區的程序不能被無限期推遲。(請用小寫英文回答)",
       "options": [],
-      "answers": []
+      "answers": [
+        "progress"
+      ]
     },
     {
       "course": "作業系統",
@@ -92,7 +105,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "信號量實施的一種方式是使用一個 [__1__] 佇列，其中每個項目包含一個值和一個指向列表中下一個記錄的指標。(請用小寫英文回答)",
       "options": [],
-      "answers": []
+      "answers": [
+        "waiting"
+      ]
     },
     {
       "course": "作業系統",
@@ -101,7 +116,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "signal(full) 是在 [__1__] 之後執行的操作，用於通知消費者可以從緩衝區中取出一個項目。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
-      "answers": []
+      "answers": [
+        "adding a new item"
+      ]
     },
     {
       "course": "作業系統",
@@ -110,7 +127,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "compare_and_swap 指令會原子地比較一個值和 [__1__] ，如果它們相等，則將該值設定為一個新值。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
-      "answers": []
+      "answers": [
+        "expected value"
+      ]
     },
     {
       "course": "作業系統",
@@ -124,7 +143,9 @@ window.QUIZ_CHAPTERS.push({
         "lock",
         "mutex"
       ],
-      "answers": []
+      "answers": [
+        "flag[i]"
+      ]
     },
     {
       "course": "作業系統",
@@ -138,7 +159,11 @@ window.QUIZ_CHAPTERS.push({
         "它是高階的抽象概念",
         "內部變數只能被監視器內的程式碼存取"
       ],
-      "answers": []
+      "answers": [
+        "它是高階的抽象概念",
+        "一次只能有一個程序在監視器內活躍",
+        "內部變數只能被監視器內的程式碼存取"
+      ]
     },
     {
       "course": "作業系統",
@@ -147,7 +172,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "A Mutex Lock is a simple tool to protect a critical section by first [__1__]ing a lock then [__2__]ing the lock.(Please answer in lowercase English)",
       "options": [],
-      "answers": []
+      "answers": [
+        "acquire/release"
+      ]
     },
     {
       "course": "作業系統",
@@ -161,7 +188,9 @@ window.QUIZ_CHAPTERS.push({
         "Consumer",
         "Neither uses it"
       ],
-      "answers": []
+      "answers": [
+        "Consumer"
+      ]
     },
     {
       "course": "作業系統",
@@ -170,7 +199,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "信號量是一種同步工具，它提供了比互斥鎖更 [__1__] 的方式來同步程序的活動。(請用小寫英文回答)",
       "options": [],
-      "answers": []
+      "answers": [
+        "sophisticated"
+      ]
     },
     {
       "course": "作業系統",
@@ -179,7 +210,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "飢餓（Starvation）指的是程序被無限期地 [__1__] 。(請用小寫英文回答)",
       "options": [],
-      "answers": []
+      "answers": [
+        "blocking"
+      ]
     },
     {
       "course": "作業系統",
@@ -193,7 +226,11 @@ window.QUIZ_CHAPTERS.push({
         "It is executed atomically",
         "It returns the original value of the passed parameter"
       ],
-      "answers": []
+      "answers": [
+        "It is executed atomically",
+        "It returns the original value of the passed parameter",
+        "It sets the new value of the parameter to TRUE"
+      ]
     },
     {
       "course": "作業系統",
@@ -202,7 +239,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "在無忙碌等待的信號量實施中，block() 操作會將調用它的程序放入一個適當的 [__1__] 佇列。(請用小寫英文回答)",
       "options": [],
-      "answers": []
+      "answers": [
+        "waiting"
+      ]
     },
     {
       "course": "作業系統",
@@ -216,7 +255,11 @@ window.QUIZ_CHAPTERS.push({
         "Adaptive mutexes",
         "Condition variables"
       ],
-      "answers": []
+      "answers": [
+        "Adaptive mutexes",
+        "Reader-writer locks",
+        "Condition variables"
+      ]
     },
     {
       "course": "作業系統",
@@ -230,7 +273,10 @@ window.QUIZ_CHAPTERS.push({
         "死鎖",
         "活鎖"
       ],
-      "answers": []
+      "answers": [
+        "餓死",
+        "死鎖"
+      ]
     },
     {
       "course": "作業系統",
@@ -244,7 +290,10 @@ window.QUIZ_CHAPTERS.push({
         "Mutexes",
         "Semaphores"
       ],
-      "answers": []
+      "answers": [
+        "Semaphores",
+        "Mutexes"
+      ]
     },
     {
       "course": "作業系統",
@@ -258,7 +307,9 @@ window.QUIZ_CHAPTERS.push({
         "flag[]",
         "available"
       ],
-      "answers": []
+      "answers": [
+        "turn"
+      ]
     },
     {
       "course": "作業系統",
@@ -267,7 +318,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "[__1__] 是一種可能導致資料不一致的競爭情況，它發生在多個程序同時存取和操作共享資料時。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
-      "answers": []
+      "answers": [
+        "race condition"
+      ]
     },
     {
       "course": "作業系統",
@@ -281,7 +334,9 @@ window.QUIZ_CHAPTERS.push({
         "To prevent race conditions",
         "To increase throughput"
       ],
-      "answers": []
+      "answers": [
+        "To prevent race conditions"
+      ]
     },
     {
       "course": "作業系統",
@@ -295,7 +350,12 @@ window.QUIZ_CHAPTERS.push({
         "優先權反轉",
         "活鎖"
       ],
-      "answers": []
+      "answers": [
+        "死鎖",
+        "餓死",
+        "優先權反轉",
+        "活鎖"
+      ]
     },
     {
       "course": "作業系統",
@@ -309,7 +369,9 @@ window.QUIZ_CHAPTERS.push({
         "發送訊號",
         "釋放CPU給其他程序"
       ],
-      "answers": []
+      "answers": [
+        "不斷地測試鎖的可用性"
+      ]
     },
     {
       "course": "作業系統",
@@ -323,7 +385,9 @@ window.QUIZ_CHAPTERS.push({
         "is 0",
         "is n-1"
       ],
-      "answers": []
+      "answers": [
+        "is 1"
+      ]
     },
     {
       "course": "作業系統",
@@ -337,7 +401,11 @@ window.QUIZ_CHAPTERS.push({
         "Deadlock",
         "Priority inversion"
       ],
-      "answers": []
+      "answers": [
+        "Deadlock",
+        "Starvation",
+        "Priority inversion"
+      ]
     },
     {
       "course": "作業系統",
@@ -346,7 +414,9 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "signal(empty) 是在有界緩衝區問題的 [__1__] 程序中使用的。(請用小寫英文回答)",
       "options": [],
-      "answers": []
+      "answers": [
+        "consumer"
+      ]
     },
     {
       "course": "作業系統",
@@ -360,6 +430,17 @@ window.QUIZ_CHAPTERS.push({
         "Until the process is woken up by the scheduler",
         "Until a timer expires"
       ],
+      "answers": [
+        "Until another process calls x.signal()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Regarding \"starvation\", which of the following statements are correct?",
+      "options": [],
       "answers": []
     }
   ]
