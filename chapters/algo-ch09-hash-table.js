@@ -478,7 +478,9 @@ window.QUIZ_CHAPTERS.push({
     "isArrayProbe": false,
     "question": "完全雜湊的搜尋時間在最壞情況下為 [__1__] (請用英文回答，表示形式為 請用log，不可用lg替代log，上標請用^，符號請用 {big-theta, theta, big-omega, omega, O, o,})",
     "options": [],
-    "answers": []
+    "answers": [
+      "O(1)"
+    ]
   },
   {
     "course": "演算法",
@@ -882,7 +884,68 @@ window.QUIZ_CHAPTERS.push({
       "A[6]=28",
       "A[9]=17"
     ],
-    "answers": []
+    "answers": [
+      "A[7]=88",
+      "A[6]=28"
+    ]
+  },
+  {
+    "course": "演算法",
+    "chapter": "第 9 章：雜湊表",
+    "type": "單選題",
+    "isArrayProbe": false,
+    "question": "下列何者是雜湊表刪除（Delete）操作的潛在問題？",
+    "options": [
+      "開放定址法需標記已刪除位置",
+      "鏈結法會導致無窮迴圈",
+      "排序陣列無法運作",
+      "需要額外空間"
+    ],
+    "answers": [
+      "開放定址法需標記已刪除位置"
+    ]
+  },
+  {
+    "course": "演算法",
+    "chapter": "第 9 章：雜湊表",
+    "type": "填充題",
+    "isArrayProbe": true,
+    "probeTag": "雙重雜湊 (h2 = 3 + k mod 10)",
+    "keysTag": "10, 31, 22, 15, 17, 88, 14, 28, 59",
+    "question": "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 h1(k) = k 和 h2(k) = 3 + (k mod (m - 1)) 的雙重雜湊（double hashing） 請問陣列A[0] - A[10] 的內容哪些正確",
+    "blanks": "無法藉此公式找到合法位置 的數 (先填小的值再填大的值) [__1__][__2__]",
+    "options": [],
+    "answers": [
+      "28/88"
+    ]
+  },
+  {
+    "course": "演算法",
+    "chapter": "第 9 章：雜湊表",
+    "type": "填充題",
+    "isArrayProbe": true,
+    "probeTag": "線性探測",
+    "keysTag": "10, 31, 22, 15, 17, 88, 14, 28, 59",
+    "question": "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n線性探測（Linear Probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+    "blanks": "A[1] = [__1__]　｜　A[7] = [__2__]",
+    "options": [],
+    "answers": [
+      "88/28"
+    ]
+  },
+  {
+    "course": "演算法",
+    "chapter": "第 9 章：雜湊表",
+    "type": "填充題",
+    "isArrayProbe": true,
+    "probeTag": "二次探測 (c1=1, c2=5)",
+    "keysTag": "10, 31, 22, 15, 17, 88, 14, 28, 59",
+    "question": "考慮將鍵值 10、31、22、15、17、88、14、28、59 插入長度 m = 11 的雜湊表A中，使用開放定址法（open addressing）與輔助雜湊函數 h'(k) = k 。\n使用 c_1 = 1 與 c_2 = 5 的二次探測（quadratic probing） 請問陣列A[0] - A[10] 的內容哪些正確",
+    "blanks": "A[4] = [__1__]　｜　A[7] = [__2__]",
+    "options": [],
+    "answers": [
+      "15/88"
+    ]
   }
 ]
 });

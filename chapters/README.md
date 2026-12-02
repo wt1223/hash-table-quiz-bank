@@ -7,7 +7,7 @@
 - **作業系統**：`os-ch01-xxx.js`、`os-ch02-xxx.js` ...
 
 ## 目前已收錄章節
-- `algo-ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 55 題）
+- `algo-ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 59 題）
 - `os-ch07-synchronization.js`：**作業系統 — 第 7 章：程序同步（Process Synchronization）**（共 30 題）
 
 ## 後續如何新增其他課程或章節（例如作業系統第 1 章）
