@@ -138,7 +138,7 @@
           <button class="pill" data-filter="待補答案" type="button" aria-pressed="false">待補答案</button>
         </div>
         <div class="result-count" id="resultCount" role="status" aria-live="polite">
-          顯示 <strong>89</strong> / 89 題
+          顯示 <strong>165</strong> / 165 題
         </div>
       </div>
     </search>
@@ -280,7 +280,7 @@
         <button id="exportJsonBtn" class="btn" type="button">⬇ 匯出目前題庫 (.json)</button>
         <button id="importJsonBtn" class="btn" type="button">⬆ 匯入並合併 (.json)</button>
         <input id="importJsonFile" type="file" accept=".json,application/json" hidden />
-        <button id="restoreDefaultBtn" class="btn btn-danger" type="button">還原預設 89 題</button>
+        <button id="restoreDefaultBtn" class="btn btn-danger" type="button">還原預設題庫</button>
       </div>
     </section>
   </dialog>
@@ -1542,12 +1542,13 @@
       reader.readAsText(file, "utf-8");
     });
 
+    restoreDefaultBtn.textContent = `還原預設 ${DEFAULT_QUESTIONS.length} 題`;
     restoreDefaultBtn.addEventListener("click", () => {
       questions = structuredClone(DEFAULT_QUESTIONS);
       saveQuestions();
       render();
       manageDialog.close();
-      showToast("已還原為預設 89 題");
+      showToast(`已還原為預設 ${DEFAULT_QUESTIONS.length} 題`);
     });
 
     // 題目卡片事件委派
