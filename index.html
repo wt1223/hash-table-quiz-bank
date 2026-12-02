@@ -41,6 +41,14 @@
         />
         <div class="search-inline-actions">
           <button
+            id="toggleFiltersBtn"
+            class="ocr-trigger-btn is-subtle"
+            type="button"
+            aria-expanded="true"
+            aria-controls="filtersCollapse"
+            title="收合或展開課程／章節／題型篩選列"
+          >🔽 篩選</button>
+          <button
             id="toggleOcrBtn"
             class="ocr-trigger-btn"
             type="button"
@@ -118,33 +126,44 @@
         </details>
       </div>
 
-      <div class="course-row">
-        <span class="chapter-label">課程：</span>
-        <div class="pills" id="coursePills" role="group" aria-label="課程篩選"></div>
-      </div>
-
-      <div class="chapter-row">
-        <span class="chapter-label">章節：</span>
-        <div class="pills" id="chapterPills" role="group" aria-label="章節篩選"></div>
-      </div>
-
-      <div class="filter-row">
-        <div class="pills" id="filterPills" role="group" aria-label="題型篩選">
-          <button class="pill" data-filter="all" type="button" aria-pressed="true">全部</button>
-          <button class="pill" data-filter="單選題" type="button" aria-pressed="false">單選題</button>
-          <button class="pill" data-filter="多選題" type="button" aria-pressed="false">多選題</button>
-          <button class="pill" data-filter="填充題" type="button" aria-pressed="false">填充題</button>
-          <button class="pill" data-filter="陣列探測" type="button" aria-pressed="false">陣列探測題</button>
-          <button class="pill" data-filter="待補答案" type="button" aria-pressed="false">待補答案</button>
+      <div id="filtersCollapse" class="filters-collapse">
+        <div class="course-row">
+          <span class="chapter-label">課程：</span>
+          <div class="pills" id="coursePills" role="group" aria-label="課程篩選"></div>
         </div>
-        <div class="result-count" id="resultCount" role="status" aria-live="polite">
-          顯示 <strong>165</strong> / 165 題
+
+        <div class="chapter-row">
+          <span class="chapter-label">章節：</span>
+          <div class="pills" id="chapterPills" role="group" aria-label="章節篩選"></div>
+        </div>
+
+        <div class="filter-row">
+          <div class="pills" id="filterPills" role="group" aria-label="題型篩選">
+            <button class="pill" data-filter="all" type="button" aria-pressed="true">全部</button>
+            <button class="pill" data-filter="單選題" type="button" aria-pressed="false">單選題</button>
+            <button class="pill" data-filter="多選題" type="button" aria-pressed="false">多選題</button>
+            <button class="pill" data-filter="填充題" type="button" aria-pressed="false">填充題</button>
+            <button class="pill" data-filter="陣列探測" type="button" aria-pressed="false">陣列探測題</button>
+            <button class="pill" data-filter="待補答案" type="button" aria-pressed="false">待補答案</button>
+            <button class="pill" id="starredFilterPill" data-filter="星號收藏" type="button" aria-pressed="false">⭐ 收藏</button>
+          </div>
+          <div class="filter-meta-actions">
+            <div class="view-controls">
+              <button id="toggleShuffleBtn" class="btn btn-sm" type="button" aria-pressed="false" title="隨機打亂題目順序">🔀 隨機</button>
+              <button id="toggleLayoutBtn" class="btn btn-sm" type="button" aria-pressed="false" title="切換雙欄／單欄顯示">▦ 雙欄</button>
+            </div>
+            <div class="result-count" id="resultCount" role="status" aria-live="polite">
+              顯示 <strong>165</strong> / 165 題
+            </div>
+          </div>
         </div>
       </div>
     </search>
 
     <main id="questionList" class="question-list" aria-label="題目列表"></main>
   </div>
+
+  <button id="backToTopBtn" class="back-to-top" type="button" aria-label="回到頂部" hidden>⬆ 頂部</button>
 
   <!-- 內建新增／雙格式智慧匯入視窗 -->
   <dialog id="manageDialog" closedby="any" aria-labelledby="manageDialogTitle">
@@ -328,6 +347,9 @@
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
     const DEFAULT_SYNC_VERSION = "2026-12-02-os-ch07-ch08-v5";
+    const STARRED_KEY = "hash-table-quiz-bank-starred-v1";
+    const LAYOUT_KEY = "hash-table-quiz-bank-layout-v1";
+    const FILTERS_COLLAPSED_KEY = "hash-table-quiz-bank-filters-collapsed-v1";
     const DEFAULT_COURSE_NAME = "演算法";
     const BUILTIN_COURSES = ["演算法", "作業系統"];
     const DEFAULT_CHAPTER_NAME = "第 9 章：雜湊表";
@@ -345,6 +367,8 @@
     const searchPanel = document.getElementById("searchPanel");
     const searchInput = document.getElementById("searchInput");
     const clearBtn = document.getElementById("clearBtn");
+    const toggleFiltersBtn = document.getElementById("toggleFiltersBtn");
+    const filtersCollapse = document.getElementById("filtersCollapse");
     const toggleOcrBtn = document.getElementById("toggleOcrBtn");
     const ocrFileInput = document.getElementById("ocrFileInput");
     const ocrPanel = document.getElementById("ocrPanel");
@@ -368,7 +392,11 @@
     const coursePills = document.getElementById("coursePills");
     const chapterPills = document.getElementById("chapterPills");
     const filterPills = document.getElementById("filterPills");
+    const starredFilterPill = document.getElementById("starredFilterPill");
+    const toggleShuffleBtn = document.getElementById("toggleShuffleBtn");
+    const toggleLayoutBtn = document.getElementById("toggleLayoutBtn");
     const questionList = document.getElementById("questionList");
+    const backToTopBtn = document.getElementById("backToTopBtn");
     const resultCount = document.getElementById("resultCount");
     const toggleQuizBtn = document.getElementById("toggleQuizBtn");
     const toggleThemeBtn = document.getElementById("toggleThemeBtn");
@@ -419,6 +447,11 @@
     let activeOcrServerBase = null;
     let tesseractLoadPromise = null;
     let tesseractWorkerPromise = null;
+    let starredKeys = new Set();
+    let isShuffled = false;
+    let shuffleSeedOrder = new Map();
+    let layoutMode = "grid";
+    let isFiltersCollapsed = false;
 
     // 精簡填充題中重複的展開答案（例如已有 "15/31" 時，移除重複的 "A[4] = 15"、"A[9] = 31"）
     function compactFillAnswers(item) {
@@ -693,6 +726,126 @@
         m[0].replace(/\s+/g, "").toLowerCase()
       );
       return [...new Set(matches)].sort().join(",");
+    }
+
+    function getQuestionStableKey(item) {
+      const base = normalizeForSimilarity(item?.question || "");
+      const sig = extractBlankSignature(item || {});
+      return sig ? `${base}::${sig}` : base;
+    }
+
+    function loadStarredKeys() {
+      try {
+        const raw = localStorage.getItem(STARRED_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          starredKeys = new Set(arr.filter((k) => typeof k === "string" && k));
+        }
+      } catch {}
+    }
+
+    function saveStarredKeys() {
+      try {
+        localStorage.setItem(STARRED_KEY, JSON.stringify([...starredKeys]));
+      } catch {}
+    }
+
+    function applyLayoutMode(mode) {
+      layoutMode = mode === "single" ? "single" : "grid";
+      document.body.classList.toggle("layout-single", layoutMode === "single");
+      if (toggleLayoutBtn) {
+        toggleLayoutBtn.textContent = layoutMode === "single" ? "☰ 單欄" : "▦ 雙欄";
+        toggleLayoutBtn.setAttribute("aria-pressed", String(layoutMode === "single"));
+      }
+      try {
+        localStorage.setItem(LAYOUT_KEY, layoutMode);
+      } catch {}
+    }
+
+    function applyFiltersCollapsed(collapsed) {
+      isFiltersCollapsed = Boolean(collapsed);
+      if (filtersCollapse) filtersCollapse.hidden = isFiltersCollapsed;
+      if (searchPanel) searchPanel.classList.toggle("is-compact", isFiltersCollapsed);
+      if (toggleFiltersBtn) {
+        toggleFiltersBtn.setAttribute("aria-expanded", String(!isFiltersCollapsed));
+        toggleFiltersBtn.textContent = isFiltersCollapsed ? "▶ 篩選" : "🔽 篩選";
+      }
+      try {
+        localStorage.setItem(FILTERS_COLLAPSED_KEY, isFiltersCollapsed ? "1" : "0");
+      } catch {}
+    }
+
+    function rebuildShuffleOrder() {
+      const ids = questions.map((q) => q.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      shuffleSeedOrder = new Map(ids.map((id, idx) => [id, idx]));
+    }
+
+    const INLINE_CODE_REGEX = /(\*target\b|[A-Za-z_][\w.]*\((?:[^()\n]|\([^()\n]*\)){0,48}\);?|[A-Za-z_]\w*\[[^\]\n]{0,24}\]|[A-Za-z]+_[A-Za-z0-9_]+|\b[A-Za-z](?:\+\+|--);?)/g;
+
+    // 針對未經跳脫的純文字切分技術程式碼片段，各自 escapeHtml 後再包成等寬標籤
+    function formatInlineCodeHtml(rawText) {
+      const text = String(rawText || "");
+      if (!text) return "";
+      let html = "";
+      let lastIndex = 0;
+      INLINE_CODE_REGEX.lastIndex = 0;
+      let match = INLINE_CODE_REGEX.exec(text);
+      while (match) {
+        if (match.index > lastIndex) {
+          html += escapeHtml(text.slice(lastIndex, match.index));
+        }
+        html += `<code class="inline-code">${escapeHtml(match[0])}</code>`;
+        lastIndex = match.index + match[0].length;
+        match = INLINE_CODE_REGEX.exec(text);
+      }
+      if (lastIndex < text.length) {
+        html += escapeHtml(text.slice(lastIndex));
+      }
+      return html;
+    }
+
+    function getBlankAnswersList(item, blankCount) {
+      const compact = compactFillAnswers(item);
+      if (blankCount >= 2 && compact.length === 1 && compact[0].includes("/")) {
+        return compact[0].split("/").map((p) => p.trim());
+      }
+      return compact;
+    }
+
+    // 將填充題答案直接嵌回 [__N__] 空格，並兼顧測驗模式隱藏與程式碼高亮
+    function formatQuestionHtml(item, hasAnswers) {
+      const rawText = String(item?.question || "");
+      const blankRegex = /\[__(\d+)__\]/g;
+      const matches = [...rawText.matchAll(blankRegex)];
+      if (matches.length === 0) {
+        return formatInlineCodeHtml(rawText);
+      }
+
+      const blankParts = getBlankAnswersList(item, matches.length);
+      let html = "";
+      let lastIndex = 0;
+      matches.forEach((m, idx) => {
+        if (m.index > lastIndex) {
+          html += formatInlineCodeHtml(rawText.slice(lastIndex, m.index));
+        }
+        const blankNum = m[1] || String(idx + 1);
+        const ansText = blankParts[idx] ?? (blankParts.length === 1 ? blankParts[0] : "");
+        if (hasAnswers && ansText) {
+          html += `<span class="fill-blank"><span class="fill-blank-answer">${escapeHtml(ansText)}</span><span class="fill-blank-mask" aria-hidden="true">＿${blankNum}＿</span></span>`;
+        } else {
+          html += `<span class="fill-blank is-pending-blank">＿${blankNum}＿</span>`;
+        }
+        lastIndex = m.index + m[0].length;
+      });
+      if (lastIndex < rawText.length) {
+        html += formatInlineCodeHtml(rawText.slice(lastIndex));
+      }
+      return html;
     }
 
     // 題幹正規化金鑰：用來讓「格式 A（題目+選項）」與「格式 B（題目+答案）」精準配對合併
@@ -1185,10 +1338,12 @@
       if (currentChapter !== "all" && normalizeChapterName(item.chapter) !== currentChapter) {
         return false;
       }
+      if (currentFilter === "星號收藏" && !starredKeys.has(getQuestionStableKey(item))) return false;
       if (currentFilter === "陣列探測" && !item.isArrayProbe) return false;
       if (currentFilter === "待補答案" && item.answers && item.answers.length > 0) return false;
       if (
         currentFilter !== "all" &&
+        currentFilter !== "星號收藏" &&
         currentFilter !== "陣列探測" &&
         currentFilter !== "待補答案" &&
         item.type !== currentFilter
@@ -1201,6 +1356,11 @@
     function render() {
       renderCourseControls();
       renderChapterControls();
+      const starredCount = questions.filter((q) => starredKeys.has(getQuestionStableKey(q))).length;
+      if (starredFilterPill) {
+        starredFilterPill.textContent = starredCount > 0 ? `⭐ 收藏 (${starredCount})` : "⭐ 收藏";
+      }
+
       const courseCount = getAllCourses().length;
       const chapterCount = getAllChapters("all").length;
       headerSubtitle.innerHTML = `共 ${questions.length} 題（${courseCount} 門課程・${chapterCount} 個章節）｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題`;
@@ -1231,11 +1391,18 @@
 
       if (useOcrMode) {
         filtered.sort((a, b) => (ocrScoreMap.get(b.id) || 0) - (ocrScoreMap.get(a.id) || 0));
+      } else if (isShuffled) {
+        if (shuffleSeedOrder.size !== questions.length) {
+          rebuildShuffleOrder();
+        }
+        filtered.sort((a, b) => (shuffleSeedOrder.get(a.id) ?? a.id) - (shuffleSeedOrder.get(b.id) ?? b.id));
       }
 
       resultCount.innerHTML = `顯示 <strong>${filtered.length}</strong> / ${questions.length} 題${
         usedFuzzySearch ? "（容錯模糊匹配）" : ""
       }`;
+
+      questionList.classList.toggle("is-single-result", filtered.length === 1);
 
       if (filtered.length === 0) {
         if (CSS.highlights) CSS.highlights.clear();
@@ -1251,7 +1418,9 @@
                 ? `目前「${escapeHtml(currentCourse)}」尚未收錄題目，可點右上角「＋ 新增／匯入題目」或直接傳截圖整理加入！`
                 : useOcrMode
                   ? "截圖辨識文字在現有題庫中找不到相近題目，請改用上方關鍵字標籤或手動輸入關鍵字搜尋。"
-                  : "找不到符合條件的題目，請試著更換關鍵字或切換分類。"
+                  : currentFilter === "星號收藏"
+                    ? "目前尚未加入任何星號收藏題目，點擊題目卡片右上角的 ☆ 即可收藏！"
+                    : "找不到符合條件的題目，請試著更換關鍵字或切換分類。"
             }</p>
           </div>
         `;
@@ -1263,6 +1432,16 @@
       questionList.innerHTML = filtered
         .map((item) => {
           const hasAnswers = item.answers && item.answers.length > 0;
+          const hasOptions = Boolean(item.options && item.options.length > 0);
+          const hasInlineBlanks = /\[__\d+__\]/.test(item.question || "");
+          const isStarred = starredKeys.has(getQuestionStableKey(item));
+          const typeBadgeClass =
+            item.type === "多選題"
+              ? "badge-type-multi"
+              : item.type === "填充題"
+                ? "badge-type-fill"
+                : "badge-type-single";
+
           const matchBadge =
             useOcrMode && ocrScoreMap.has(item.id)
               ? `<span class="badge badge-match">OCR 匹配 ${ocrScoreMap.get(item.id)}%</span>`
@@ -1286,32 +1465,70 @@
             `
             : "";
 
-          const optionsHtml =
-            item.options && item.options.length
-              ? `
-                <ul class="options-list">
-                  ${item.options
-                    .map((opt, idx) => {
-                      const isCorrect =
-                        hasAnswers &&
-                        item.answers.some((a) => a.trim().toLowerCase() === opt.trim().toLowerCase());
-                      return `
-                        <li class="option-item ${isCorrect ? "is-correct" : ""}">
-                          <span class="option-tag">${letters[idx] || idx + 1}.</span>
-                          <span>${escapeHtml(opt)}</span>
-                        </li>
-                      `;
-                    })
-                    .join("")}
-                </ul>
-              `
-              : "";
-
-          const answerSectionHtml = hasAnswers
+          const correctLetters = [];
+          const optionsHtml = hasOptions
             ? `
-              <button class="reveal-btn" type="button" data-action="reveal">
-                點擊或按 Enter 顯示第 ${item.id} 題正確答案
-              </button>
+              <ul class="options-list">
+                ${item.options
+                  .map((opt, idx) => {
+                    const isCorrect =
+                      hasAnswers &&
+                      item.answers.some((a) => a.trim().toLowerCase() === opt.trim().toLowerCase());
+                    const tag = letters[idx] || String(idx + 1);
+                    if (isCorrect) correctLetters.push(tag);
+                    return `
+                      <li class="option-item ${isCorrect ? "is-correct" : ""}" data-option-idx="${idx}" data-correct="${isCorrect ? "1" : "0"}">
+                        <span class="option-tag">${tag}.</span>
+                        <span class="option-text">${formatInlineCodeHtml(opt)}</span>
+                        ${isCorrect ? '<span class="option-check" aria-hidden="true">✓</span>' : ""}
+                      </li>
+                    `;
+                  })
+                  .join("")}
+              </ul>
+            `
+            : "";
+
+          let answerSectionHtml = "";
+          if (!hasAnswers) {
+            answerSectionHtml = `
+              <div class="answer-box is-pending">
+                <div class="answer-content">
+                  <span class="answer-label">尚未設定正確答案（請登入管理權限後點「編輯」或批次貼上補齊）</span>
+                </div>
+              </div>
+            `;
+          } else if (hasOptions) {
+            const summaryText = correctLetters.length
+              ? correctLetters.join("、")
+              : compactFillAnswers(item).join(" / ");
+            answerSectionHtml = `
+              <div class="quiz-actions-row">
+                ${item.type === "多選題" ? '<button class="btn btn-sm btn-primary check-multi-btn" type="button" data-action="check-multi">核對已選</button>' : ""}
+                <button class="reveal-btn" type="button" data-action="reveal">
+                  ${item.type === "多選題" ? "顯示答案" : "點選上方選項作答，或點此顯示答案"}
+                </button>
+              </div>
+              <div class="card-footer-bar">
+                <span class="footer-answer-summary">✓ 正解：<strong>${escapeHtml(summaryText)}</strong></span>
+                <button class="copy-btn copy-btn-sm" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
+              </div>
+            `;
+          } else if (hasInlineBlanks) {
+            answerSectionHtml = `
+              <div class="quiz-actions-row">
+                <button class="reveal-btn" type="button" data-action="reveal">點擊顯示第 ${item.id} 題填充答案</button>
+              </div>
+              <div class="card-footer-bar">
+                <span class="footer-answer-summary">✓ 填空：<strong>${escapeHtml(compactFillAnswers(item).join(" / "))}</strong></span>
+                <button class="copy-btn copy-btn-sm" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
+              </div>
+            `;
+          } else {
+            answerSectionHtml = `
+              <div class="quiz-actions-row">
+                <button class="reveal-btn" type="button" data-action="reveal">點擊顯示第 ${item.id} 題正確答案</button>
+              </div>
               <div class="answer-box">
                 <div class="answer-content">
                   <span class="answer-label">正確答案</span>
@@ -1321,38 +1538,37 @@
                       .join("")}
                   </div>
                 </div>
-                <button class="copy-btn" type="button" data-action="copy" data-id="${item.id}">
-                  複製答案
-                </button>
-              </div>
-            `
-            : `
-              <div class="answer-box is-pending">
-                <div class="answer-content">
-                  <span class="answer-label">尚未設定正確答案（可點右上角「編輯」或批次貼上「題目＋正確答案」自動補齊）</span>
-                </div>
+                <button class="copy-btn" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
               </div>
             `;
+          }
 
           return `
-            <article class="card" data-id="${item.id}">
+            <article class="card" data-id="${item.id}" data-type="${escapeHtml(item.type)}">
               <div class="card-header">
                 <div class="badges">
-                  <span class="badge badge-id">第 ${item.id} 題</span>
-                  <span class="badge badge-course">${escapeHtml(normalizeCourseName(item.course))}</span>
-                  <span class="badge badge-chapter">${escapeHtml(normalizeChapterName(item.chapter))}</span>
+                  <span class="badge badge-id">#${item.id}</span>
+                  <span class="badge ${typeBadgeClass}">${escapeHtml(item.type)}</span>
+                  <span class="card-breadcrumb">${escapeHtml(normalizeCourseName(item.course))} › ${escapeHtml(normalizeChapterName(item.chapter))}</span>
                   ${matchBadge}
-                  <span class="badge badge-type">${escapeHtml(item.type)}</span>
                   ${probeBadge}
                   ${keysBadge}
                   ${pendingBadge}
                 </div>
                 <div class="card-tools">
-                  <button class="btn btn-sm" type="button" data-action="edit" data-id="${item.id}">編輯</button>
-                  <button class="btn btn-sm btn-danger" type="button" data-action="delete" data-id="${item.id}">刪除</button>
+                  <button
+                    class="icon-btn star-btn ${isStarred ? "is-starred" : ""}"
+                    type="button"
+                    data-action="star"
+                    data-id="${item.id}"
+                    aria-pressed="${isStarred}"
+                    title="${isStarred ? "取消星號收藏" : "加入星號收藏"}"
+                  >${isStarred ? "★" : "☆"}</button>
+                  <button class="btn btn-sm card-admin-btn" type="button" data-action="edit" data-id="${item.id}">編輯</button>
+                  <button class="btn btn-sm btn-danger card-admin-btn" type="button" data-action="delete" data-id="${item.id}">刪除</button>
                 </div>
               </div>
-              <p class="question-text">${escapeHtml(item.question)}</p>
+              <p class="question-text">${formatQuestionHtml(item, hasAnswers)}</p>
               ${arrayMetaHtml}
               ${optionsHtml}
               ${answerSectionHtml}
@@ -1556,6 +1772,58 @@
       const revealBtn = e.target.closest('[data-action="reveal"]');
       if (revealBtn) {
         revealBtn.closest(".card")?.classList.add("revealed");
+        return;
+      }
+
+      const checkMultiBtn = e.target.closest('[data-action="check-multi"]');
+      if (checkMultiBtn) {
+        const card = checkMultiBtn.closest(".card");
+        if (!card) return;
+        card.querySelectorAll(".option-item.is-selected").forEach((li) => {
+          if (li.dataset.correct !== "1") li.classList.add("is-wrong");
+        });
+        card.classList.add("revealed");
+        return;
+      }
+
+      const starBtn = e.target.closest('[data-action="star"]');
+      if (starBtn) {
+        const id = Number(starBtn.dataset.id);
+        const item = questions.find((q) => q.id === id);
+        if (!item) return;
+        const key = getQuestionStableKey(item);
+        const nextStarred = !starredKeys.has(key);
+        if (nextStarred) starredKeys.add(key);
+        else starredKeys.delete(key);
+        saveStarredKeys();
+        starBtn.classList.toggle("is-starred", nextStarred);
+        starBtn.setAttribute("aria-pressed", String(nextStarred));
+        starBtn.textContent = nextStarred ? "★" : "☆";
+        starBtn.title = nextStarred ? "取消星號收藏" : "加入星號收藏";
+        const starredCount = questions.filter((q) => starredKeys.has(getQuestionStableKey(q))).length;
+        if (starredFilterPill) {
+          starredFilterPill.textContent = starredCount > 0 ? `⭐ 收藏 (${starredCount})` : "⭐ 收藏";
+        }
+        if (currentFilter === "星號收藏") render();
+        return;
+      }
+
+      const optItem = e.target.closest(".option-item");
+      if (optItem && isQuizMode) {
+        const card = optItem.closest(".card");
+        if (!card || card.classList.contains("revealed")) return;
+        if (card.dataset.type === "多選題") {
+          optItem.classList.toggle("is-selected");
+        } else {
+          card.querySelectorAll(".option-item.is-selected, .option-item.is-wrong").forEach((li) => {
+            li.classList.remove("is-selected", "is-wrong");
+          });
+          optItem.classList.add("is-selected");
+          if (optItem.dataset.correct !== "1") {
+            optItem.classList.add("is-wrong");
+          }
+          card.classList.add("revealed");
+        }
         return;
       }
 
@@ -2312,8 +2580,40 @@
       toggleQuizBtn.textContent = isQuizMode ? "顯示全部答案" : "隱藏答案（測驗模式）";
       if (!isQuizMode) {
         document.querySelectorAll(".card.revealed").forEach((c) => c.classList.remove("revealed"));
+        document.querySelectorAll(".option-item.is-selected, .option-item.is-wrong").forEach((li) => {
+          li.classList.remove("is-selected", "is-wrong");
+        });
       }
     });
+
+    toggleFiltersBtn?.addEventListener("click", () => {
+      applyFiltersCollapsed(!isFiltersCollapsed);
+    });
+
+    toggleShuffleBtn?.addEventListener("click", () => {
+      isShuffled = !isShuffled;
+      if (isShuffled) rebuildShuffleOrder();
+      toggleShuffleBtn.setAttribute("aria-pressed", String(isShuffled));
+      toggleShuffleBtn.textContent = isShuffled ? "🔀 已隨機" : "🔀 隨機";
+      render();
+    });
+
+    toggleLayoutBtn?.addEventListener("click", () => {
+      applyLayoutMode(layoutMode === "grid" ? "single" : "grid");
+    });
+
+    backToTopBtn?.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!backToTopBtn) return;
+        backToTopBtn.hidden = window.scrollY <= 360;
+      },
+      { passive: true }
+    );
 
     toggleThemeBtn.addEventListener("click", () => {
       const current = getStoredScheme();
@@ -2323,15 +2623,28 @@
 
     document.addEventListener("keydown", (e) => {
       if (manageDialog.open || document.getElementById("cloudAuthDialog")?.open) return;
-      if (e.key === "/" && document.activeElement !== searchInput) {
+      const tag = document.activeElement?.tagName;
+      const isEditingField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (e.key === "/" && !isEditingField) {
         e.preventDefault();
         searchInput.focus();
-      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        searchInput.select();
+      } else if (e.key === "Escape" && (searchInput.value.trim() || ocrScoreMap)) {
         searchInput.value = "";
+        ocrScoreMap = null;
+        ocrHighlightTerms = [];
         render();
       }
     });
 
+    loadStarredKeys();
+    try {
+      applyLayoutMode(localStorage.getItem(LAYOUT_KEY) || "grid");
+      applyFiltersCollapsed(localStorage.getItem(FILTERS_COLLAPSED_KEY) === "1");
+    } catch {
+      applyLayoutMode("grid");
+      applyFiltersCollapsed(false);
+    }
     loadQuestions();
     window.__QUIZ_CLOUD_BRIDGE__ = {
       getQuestions: () => questions,

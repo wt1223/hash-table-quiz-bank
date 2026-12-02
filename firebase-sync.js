@@ -162,6 +162,7 @@ try {
 
   onAuthStateChanged(auth, (user) => {
     currentUser = user || null;
+    document.body.classList.toggle("is-admin-logged-in", Boolean(currentUser));
     updateCloudButtonUI();
     if (currentUser && cloudEmpty && !initUploadTriggered) {
       const localList = bridge?.getQuestions?.() || [];
