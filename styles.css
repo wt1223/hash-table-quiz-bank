@@ -195,9 +195,13 @@ mark {
 }
 
 .container {
-  max-width: 1360px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 18px 16px 72px;
+  padding: 12px 16px 64px;
+}
+
+body.layout-single .container {
+  max-width: 980px;
 }
 
 .header {
@@ -206,7 +210,7 @@ mark {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .title-group h1 {
@@ -294,9 +298,9 @@ mark {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px 14px;
+  padding: 10px 12px;
   box-shadow: var(--shadow);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .search-panel.is-compact {
@@ -407,7 +411,7 @@ mark {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .filter-meta-actions {
@@ -473,8 +477,6 @@ mark {
 .question-list.is-single-result,
 body.layout-single .question-list {
   grid-template-columns: 1fr;
-  max-width: 860px;
-  margin: 0 auto;
 }
 
 .card {
@@ -631,13 +633,30 @@ body.is-admin-logged-in .card-admin-btn {
   border-color: var(--purple-border);
 }
 
+.scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.scope-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .course-row,
 .chapter-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 8px;
   padding-bottom: 8px;
   border-bottom: 1px dashed var(--border);
 }
@@ -659,13 +678,13 @@ body.is-admin-logged-in .card-admin-btn {
 
 .inline-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.87em;
+  font-size: 0.9em;
   font-weight: 600;
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  color: var(--text);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.14);
+  border: none;
+  color: inherit;
 }
 
 .fill-blank-answer {
@@ -721,6 +740,12 @@ body.is-admin-logged-in .card-admin-btn {
   display: grid;
   grid-template-columns: 1fr;
   gap: 5px;
+}
+
+body.layout-single .options-list,
+.question-list.is-single-result .options-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
 }
 
 .option-item {
@@ -829,12 +854,13 @@ body.is-admin-logged-in .card-admin-btn {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--success-bg);
-  border: 1px solid var(--success-border);
+  margin-top: 6px;
+  padding: 6px 2px 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  border-radius: 0;
   font-size: 0.82rem;
-  color: var(--success);
+  color: var(--text-muted);
 }
 
 .footer-answer-summary {
@@ -842,6 +868,10 @@ body.is-admin-logged-in .card-admin-btn {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.footer-answer-summary strong {
+  color: var(--success);
 }
 
 .copy-btn {
@@ -855,7 +885,7 @@ body.is-admin-logged-in .card-admin-btn {
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .copy-btn-sm {
@@ -863,6 +893,14 @@ body.is-admin-logged-in .card-admin-btn {
   padding: 2px 9px;
   font-size: 0.76rem;
   border-radius: 6px;
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.copy-btn-sm:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }
 
 .copy-btn:hover {
@@ -1393,12 +1431,20 @@ dialog::backdrop {
 }
 
 @media (max-width: 720px) {
+  .scope-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .scope-group,
   .course-row,
   .chapter-row {
+    display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
   }
+  .scope-group .pills,
   .course-row .pills,
   .chapter-row .pills,
   #filterPills {
@@ -1407,8 +1453,10 @@ dialog::backdrop {
     scrollbar-width: none;
     max-width: 100%;
   }
+  .scope-group::-webkit-scrollbar,
   .course-row::-webkit-scrollbar,
   .chapter-row::-webkit-scrollbar,
+  .scope-group .pills::-webkit-scrollbar,
   .course-row .pills::-webkit-scrollbar,
   .chapter-row .pills::-webkit-scrollbar,
   #filterPills::-webkit-scrollbar {
@@ -1423,6 +1471,13 @@ dialog::backdrop {
   }
   .filter-meta-actions {
     justify-content: space-between;
+  }
+}
+
+@media (max-width: 640px) {
+  body.layout-single .options-list,
+  .question-list.is-single-result .options-list {
+    grid-template-columns: 1fr;
   }
 }
 
