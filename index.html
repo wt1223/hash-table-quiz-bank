@@ -175,6 +175,7 @@
 
     <div class="tabs" role="tablist" aria-label="新增方式">
       <button class="pill" type="button" role="tab" data-tab="batch" aria-pressed="true">批次貼上（自動辨識與合併）</button>
+      <button class="pill" type="button" role="tab" data-tab="html" aria-pressed="false">HTML 檔案匯入</button>
       <button class="pill" type="button" role="tab" data-tab="single" aria-pressed="false">單題新增／編輯</button>
       <button class="pill" type="button" role="tab" data-tab="backup" aria-pressed="false">查重與備份</button>
     </div>
@@ -234,6 +235,79 @@
       <div class="dialog-footer">
         <button id="clearBatchBtn" class="btn" type="button">清空</button>
         <button id="runBatchImportBtn" class="btn btn-primary" type="button">解析並智慧合併進題庫</button>
+      </div>
+    </section>
+
+    <!-- 分頁 2：獵妖與修練 HTML 檔案匯入 -->
+    <section id="tabHtml" class="tab-panel" hidden>
+      <div class="hint-box">
+        <strong>直接匯入「獵妖與修練」測驗頁（<code>*.html</code>）與 <code>結果.html</code>：</strong>
+        <ul>
+          <li>支援拖放、多選檔案或選取整個資料夾，自動辨識測驗頁與結果頁並交叉配對。</li>
+          <li>自動排除誘餌題與防作弊題、依測驗頁 <code>val_map</code> 還原未作答代號、轉換填充題 <code>[__N__]</code>。</li>
+          <li><strong>未附官方解答</strong>或<strong>代號無法還原</strong>的題目，<code>answers</code> 一律留空絕不猜測寫入。</li>
+        </ul>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label for="htmlCourse" class="field-label">所屬課程（可選既有或直接輸入）</label>
+          <input
+            id="htmlCourse"
+            class="field-select"
+            type="text"
+            list="courseSuggestions"
+            value="演算法"
+            placeholder="例如：演算法、作業系統"
+          />
+        </div>
+        <div class="field-group">
+          <label for="htmlChapter" class="field-label">所屬章節（可選既有或直接輸入）</label>
+          <input
+            id="htmlChapter"
+            class="field-select"
+            type="text"
+            list="chapterSuggestions"
+            value="第 9 章：雜湊表"
+            placeholder="例如：第 9 章：雜湊表、第 8 章：死結"
+          />
+        </div>
+      </div>
+
+      <div id="htmlDropZone" class="html-dropzone" tabindex="0" aria-label="拖放或選取 HTML 檔案與資料夾">
+        <div class="html-dropzone-icon" aria-hidden="true">📂</div>
+        <p class="html-dropzone-title">將「獵妖與修練」HTML 檔案或整個資料夾拖放到這裡</p>
+        <p class="html-dropzone-sub">可同時選取測驗頁與 <code>結果.html</code>，或一次選取多組資料夾進行整合比對</p>
+        <div class="html-dropzone-actions">
+          <button id="selectHtmlFilesBtn" class="btn btn-sm" type="button">📄 選擇多個 HTML 檔</button>
+          <button id="selectHtmlFolderBtn" class="btn btn-sm" type="button">📁 選擇整個資料夾</button>
+        </div>
+        <input id="htmlFilesInput" type="file" accept=".html,.htm,text/html" multiple hidden />
+        <input id="htmlFolderInput" type="file" webkitdirectory multiple hidden />
+      </div>
+
+      <div id="htmlPreviewSection" class="html-preview-section" hidden>
+        <div id="htmlFileSummary" class="html-preview-summary"></div>
+        <div id="htmlDiffSummary" class="html-stat-chips"></div>
+
+        <div class="html-preview-toolbar">
+          <select id="htmlPreviewFilter" class="field-select html-preview-filter" aria-label="篩選預覽項目">
+            <option value="all">全部顯示</option>
+            <option value="importable">僅看可匯入（新增與更新）</option>
+            <option value="warning">僅看警告項目</option>
+          </select>
+          <div class="html-preview-bulk-actions">
+            <button id="htmlSelectImportableBtn" class="btn btn-sm" type="button">全選可匯入</button>
+            <button id="htmlDeselectAllBtn" class="btn btn-sm" type="button">全不選</button>
+          </div>
+        </div>
+
+        <div id="htmlPreviewList" class="html-preview-list" role="region" aria-label="HTML 解析預覽清單"></div>
+      </div>
+
+      <div class="dialog-footer">
+        <button id="clearHtmlImportBtn" class="btn" type="button">清空重選</button>
+        <button id="confirmHtmlImportBtn" class="btn btn-primary" type="button" disabled>確認匯入已勾選題目 (0 題)</button>
       </div>
     </section>
 
@@ -411,6 +485,22 @@
     const batchText = document.getElementById("batchText");
     const clearBatchBtn = document.getElementById("clearBatchBtn");
     const runBatchImportBtn = document.getElementById("runBatchImportBtn");
+    const htmlCourse = document.getElementById("htmlCourse");
+    const htmlChapter = document.getElementById("htmlChapter");
+    const htmlDropZone = document.getElementById("htmlDropZone");
+    const selectHtmlFilesBtn = document.getElementById("selectHtmlFilesBtn");
+    const selectHtmlFolderBtn = document.getElementById("selectHtmlFolderBtn");
+    const htmlFilesInput = document.getElementById("htmlFilesInput");
+    const htmlFolderInput = document.getElementById("htmlFolderInput");
+    const htmlPreviewSection = document.getElementById("htmlPreviewSection");
+    const htmlFileSummary = document.getElementById("htmlFileSummary");
+    const htmlDiffSummary = document.getElementById("htmlDiffSummary");
+    const htmlPreviewFilter = document.getElementById("htmlPreviewFilter");
+    const htmlSelectImportableBtn = document.getElementById("htmlSelectImportableBtn");
+    const htmlDeselectAllBtn = document.getElementById("htmlDeselectAllBtn");
+    const htmlPreviewList = document.getElementById("htmlPreviewList");
+    const clearHtmlImportBtn = document.getElementById("clearHtmlImportBtn");
+    const confirmHtmlImportBtn = document.getElementById("confirmHtmlImportBtn");
     const singleForm = document.getElementById("singleForm");
     const singleCourse = document.getElementById("singleCourse");
     const singleChapter = document.getElementById("singleChapter");
@@ -1588,6 +1678,7 @@
         t.setAttribute("aria-pressed", String(t.dataset.tab === tabName));
       });
       document.getElementById("tabBatch").hidden = tabName !== "batch";
+      document.getElementById("tabHtml").hidden = tabName !== "html";
       document.getElementById("tabSingle").hidden = tabName !== "single";
       document.getElementById("tabBackup").hidden = tabName !== "backup";
     }
@@ -1607,6 +1698,10 @@
       singleCourse.value = activeCourse;
       batchChapter.value = activeCh;
       singleChapter.value = activeCh;
+      if (htmlPreviewItems.length === 0) {
+        htmlCourse.value = activeCourse;
+        htmlChapter.value = activeCh;
+      }
       switchTab(defaultTab);
       manageDialog.showModal();
     }
@@ -1656,6 +1751,658 @@
       batchText.value = "";
       manageDialog.close();
       showToast(`完成！新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複`);
+    });
+
+    // =========================================================================
+    // 「獵妖與修練」HTML 檔案解析與差異預覽匯入
+    // =========================================================================
+    let htmlPreviewItems = [];
+    let htmlParsedStats = null;
+    let htmlParsedBatch = [];
+
+    // 清理「獵妖與修練」題幹開頭前綴（Beast N. / 妖獸 N.）與陣列表格雜訊
+    function cleanCultivatorQuestionText(rawText) {
+      let text = String(rawText || "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\u00a0/g, " ")
+        .replace(/^(?:Beast|妖獸)\s*\d+\s*[\.。、]\s*/i, "")
+        .replace(/^題目\s*[：:]\s*/i, "")
+        .trim();
+
+      // 拆開同一行並排的多個 A[x] = [__N__] 欄位，交由 extractBlanksAndCleanQuestion 統一格式化
+      text = text.replace(/\s+(?=A\[\d+\]\s*=\s*\[__\d+__\])/gi, "\n");
+      const lines = text.split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim());
+      const cleanedLines = [];
+      let blankLineCaptured = [];
+      let sawArrayTable = false;
+
+      for (const line of lines) {
+        if (!line) continue;
+        if (/^\|\s*0\s*\|\s*1\s*\|/.test(line) || /^\|(?:\s*\|)+$/.test(line)) {
+          sawArrayTable = true;
+          continue;
+        }
+        if (/^A\[\d+\]\s*=\s*(?:\[__\d+__\]|_{2,})/.test(line)) {
+          blankLineCaptured.push(line);
+          continue;
+        }
+        // 陣列探測題表格後方若有一般填充提示行（含 [__N__]），納入 blanks 欄位以對齊題庫結構
+        if (sawArrayTable && /\[__\d+__\]/.test(line)) {
+          blankLineCaptured.push(line);
+          continue;
+        }
+        cleanedLines.push(line);
+      }
+
+      const question = cleanedLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      const blanks = blankLineCaptured.join("　｜　");
+      return { question, blanks };
+    }
+
+    // 從包含 <input type="text"> 的元素擷取文字，將輸入框依序轉成 [__1__]、[__2__]...
+    function extractTextWithBlanks(rootEl) {
+      if (!rootEl) return "";
+      const clone = rootEl.cloneNode(true);
+      const inputs = [...clone.querySelectorAll('input[type="text"]')];
+      inputs.forEach((inp, idx) => {
+        const token = clone.ownerDocument.createTextNode(`[__${idx + 1}__]`);
+        inp.replaceWith(token);
+      });
+      return clone.textContent || "";
+    }
+
+    // 收集同題幹內被瀏覽器拆出 <p> 之外的相鄰節點文字（例如 <pre>）
+    function collectBlockQuestionText(startEl, stopSelector) {
+      if (!startEl) return "";
+      const parts = [];
+      let cur = startEl;
+      while (cur) {
+        if (stopSelector && cur.nodeType === 1 && cur.matches(stopSelector)) break;
+        if (cur.nodeType === 1) {
+          const text = cur.textContent || "";
+          if (text.trim()) parts.push(text.trim());
+        } else if (cur.nodeType === 3 && cur.textContent.trim()) {
+          parts.push(cur.textContent.trim());
+        }
+        cur = cur.nextSibling;
+      }
+      return parts.join("\n");
+    }
+
+    // 解析單一「獵妖與修練」測驗頁 HTML Document
+    function parseQuizPageDoc(doc, fileName = "") {
+      const parsed = [];
+      const blocks = [...doc.querySelectorAll(".question-block")];
+
+      for (const block of blocks) {
+        if (block.id === "sys-v-node" || block.closest("#sys-v-node")) continue;
+        if (block.querySelector('input[name="v_user_answer"]')) continue;
+        const answerInputs = [...block.querySelectorAll('input[name^="answers["]')];
+        if (answerInputs.length === 0) continue;
+
+        const qIdMatch = (answerInputs[0].getAttribute("name") || "").match(/answers\[(\d+)\]/);
+        const sourceId = qIdMatch ? qIdMatch[1] : "";
+        const textInputs = [...block.querySelectorAll('input[type="text"]')];
+        const topQEl = block.querySelector(":scope > p.question-text") || block.querySelector("p.question-text");
+        const optionsContainer = block.querySelector(".options");
+
+        if (textInputs.length > 0) {
+          // 填充題：主要內容位於 .options .question-text
+          const innerQEl = optionsContainer?.querySelector(".question-text") || topQEl;
+          const topPrefix = topQEl
+            ? topQEl.textContent.replace(/^(?:Beast|妖獸)\s*\d+\s*[\.。、]\s*/i, "").trim()
+            : "";
+          let bodyText = extractTextWithBlanks(innerQEl);
+          if (topPrefix && innerQEl !== topQEl && !bodyText.includes(topPrefix)) {
+            bodyText = `${topPrefix}\n${bodyText}`;
+          }
+          const cleaned = cleanCultivatorQuestionText(bodyText);
+          if (!cleaned.question) continue;
+
+          parsed.push({
+            sourceFile: fileName,
+            sourceId,
+            type: "填充題",
+            isArrayProbe: Boolean(cleaned.blanks || /陣列\s*A\[0\]\s*-\s*A\[10\]/i.test(cleaned.question)),
+            question: cleaned.question,
+            blanks: cleaned.blanks,
+            options: [],
+            answers: [],
+            valMap: {}
+          });
+        } else {
+          // 單選／多選題：收集從 p.question-text 起直到 .options 前的文字（含 <pre>）
+          const rawQ = topQEl
+            ? collectBlockQuestionText(topQEl, ".options")
+            : collectBlockQuestionText(block.firstChild, ".options");
+          const cleaned = cleanCultivatorQuestionText(rawQ);
+          if (!cleaned.question) continue;
+
+          const options = [];
+          const valMap = {};
+          let hasCheckbox = false;
+
+          const labels = optionsContainer ? [...optionsContainer.querySelectorAll("label")] : [];
+          for (const label of labels) {
+            const inp = label.querySelector('input[type="radio"], input[type="checkbox"]');
+            if (!inp) continue;
+            if (inp.type === "checkbox") hasCheckbox = true;
+            const rawVal = String(inp.value || "").trim().toUpperCase();
+
+            const labelClone = label.cloneNode(true);
+            labelClone.querySelectorAll("input").forEach((el) => el.remove());
+            const optText = labelClone.textContent
+              .replace(/\s+/g, " ")
+              .trim()
+              .replace(/^[A-F]\s*[\.。、]\s*/i, "")
+              .trim();
+            if (!optText) continue;
+
+            options.push(optText);
+            if (rawVal) valMap[rawVal] = optText;
+          }
+
+          parsed.push({
+            sourceFile: fileName,
+            sourceId,
+            type: hasCheckbox ? "多選題" : "單選題",
+            isArrayProbe: /陣列\s*A\[0\]\s*-\s*A\[10\]/i.test(cleaned.question),
+            question: cleaned.question,
+            blanks: cleaned.blanks,
+            options,
+            answers: [],
+            valMap
+          });
+        }
+      }
+
+      return parsed;
+    }
+
+    // 解析單一「獵妖與修練」結果頁 HTML Document
+    function parseResultPageDoc(doc, fileName = "") {
+      const parsed = [];
+      const cards = [...doc.querySelectorAll(".question-result")];
+
+      for (const card of cards) {
+        const children = [...card.children];
+        let qStartIdx = -1;
+        let yourAnsEl = null;
+        let correctAnsEl = null;
+
+        children.forEach((el, idx) => {
+          const strongText = el.querySelector("strong")?.textContent?.trim() || "";
+          if (qStartIdx === -1 && strongText.startsWith("題目")) qStartIdx = idx;
+          if (!yourAnsEl && strongText.startsWith("你的答案")) yourAnsEl = el;
+          if (!correctAnsEl && strongText.startsWith("正確答案")) correctAnsEl = el;
+        });
+
+        if (qStartIdx === -1 || !correctAnsEl) continue;
+
+        const qParts = [];
+        for (let i = qStartIdx; i < children.length; i++) {
+          const el = children[i];
+          if (el === yourAnsEl || el === correctAnsEl) break;
+          const t = el.textContent.trim();
+          if (t) qParts.push(t);
+        }
+
+        const cleaned = cleanCultivatorQuestionText(qParts.join("\n"));
+        if (!cleaned.question) continue;
+
+        const yourAnsText = yourAnsEl ? yourAnsEl.textContent : "";
+        const isUnanswered = /未作答/.test(yourAnsText);
+
+        const ansClone = correctAnsEl.cloneNode(true);
+        ansClone.querySelectorAll("strong").forEach((s) => s.remove());
+        ansClone.querySelectorAll("br").forEach((br) => br.replaceWith(ansClone.ownerDocument.createTextNode("\n")));
+        const rawAnswers = ansClone.textContent
+          .split("\n")
+          .map((line) => line.replace(/^[A-F]\s*[\.。、]\s*/i, "").trim())
+          .filter(Boolean);
+
+        const isFillBlank =
+          /\[__\d+__\]/.test(cleaned.question) || /\[__\d+__\]/.test(cleaned.blanks);
+
+        parsed.push({
+          sourceFile: fileName,
+          question: cleaned.question,
+          blanks: cleaned.blanks,
+          isFillBlank,
+          isArrayProbe: Boolean(cleaned.blanks || /陣列\s*A\[0\]\s*-\s*A\[10\]/i.test(cleaned.question)),
+          isUnanswered,
+          rawAnswers
+        });
+      }
+
+      return parsed;
+    }
+
+    // 判斷結果頁答案是否為未作答之選項代號（如 "A" 或 "A,B"）
+    function extractChoiceLetterCodes(rawAnswers, isFillBlank, isUnanswered, hasValMap) {
+      if (isFillBlank || rawAnswers.length !== 1) return null;
+      const single = rawAnswers[0].trim();
+      if (/^[A-F](?:\s*[,，]\s*[A-F])+$/i.test(single)) {
+        return single.split(/\s*[,，]\s*/).map((c) => c.trim().toUpperCase());
+      }
+      if (/^[A-F]$/i.test(single) && (isUnanswered || hasValMap)) {
+        return [single.toUpperCase()];
+      }
+      return null;
+    }
+
+    // 整合解析多份 HTML 檔案並執行測驗頁／結果頁交叉配對與代號還原
+    function parseCultivatorHtmlFiles(fileEntries) {
+      const parser = new DOMParser();
+      const quizFiles = [];
+      const resultFiles = [];
+      const ignoredFiles = [];
+      const quizQuestions = [];
+      const resultItems = [];
+
+      for (const entry of fileEntries) {
+        const doc = parser.parseFromString(entry.content || "", "text/html");
+        const hasResults = doc.querySelectorAll(".question-result").length > 0;
+        const hasBlocks = doc.querySelectorAll(".question-block").length > 0;
+
+        if (hasResults) {
+          resultFiles.push(entry.name);
+          resultItems.push(...parseResultPageDoc(doc, entry.name));
+        } else if (hasBlocks) {
+          quizFiles.push(entry.name);
+          quizQuestions.push(...parseQuizPageDoc(doc, entry.name));
+        } else {
+          ignoredFiles.push(entry.name);
+        }
+      }
+
+      // 先合併同批內重複的測驗頁題目
+      const batchItems = [];
+      for (const qItem of quizQuestions) {
+        const existing = batchItems.find((b) => isSameQuestion(b, qItem));
+        if (existing) {
+          if ((!existing.options || !existing.options.length) && qItem.options?.length) {
+            existing.options = qItem.options;
+          }
+          if (qItem.valMap && Object.keys(qItem.valMap).length > 0) {
+            existing.valMap = { ...qItem.valMap, ...(existing.valMap || {}) };
+          }
+        } else {
+          batchItems.push({ ...qItem, warnings: [] });
+        }
+      }
+
+      // 套用結果頁官方正解，並依 val_map 還原未作答代號
+      for (const resItem of resultItems) {
+        const matchedQuiz = batchItems.find((b) => isSameQuestion(b, resItem));
+        const valMap = matchedQuiz?.valMap || {};
+        const hasValMap = Object.keys(valMap).length > 0;
+        const letterCodes = extractChoiceLetterCodes(
+          resItem.rawAnswers,
+          resItem.isFillBlank,
+          resItem.isUnanswered,
+          hasValMap
+        );
+
+        let finalAnswers = [];
+        let warningMsg = "";
+
+        if (letterCodes) {
+          if (!hasValMap) {
+            warningMsg = `未作答代號（${letterCodes.join(", ")}）缺少對應測驗頁 val_map，已依規範留空`;
+          } else {
+            const missingCodes = letterCodes.filter((code) => !valMap[code]);
+            if (missingCodes.length > 0) {
+              warningMsg = `代號 ${missingCodes.join(", ")} 無法在測驗頁選項對照表還原，已依規範留空`;
+            } else {
+              finalAnswers = letterCodes.map((code) => valMap[code]);
+            }
+          }
+        } else if (resItem.isFillBlank && resItem.rawAnswers.length > 1) {
+          finalAnswers = [resItem.rawAnswers.join("/")];
+        } else {
+          finalAnswers = [...resItem.rawAnswers];
+        }
+
+        if (matchedQuiz) {
+          if (finalAnswers.length > 0) {
+            matchedQuiz.answers = finalAnswers;
+            if (matchedQuiz.options.length > 0) {
+              matchedQuiz.type = finalAnswers.length > 1 ? "多選題" : "單選題";
+            }
+          }
+          if (warningMsg && !matchedQuiz.warnings.includes(warningMsg)) {
+            matchedQuiz.warnings.push(warningMsg);
+          }
+        } else {
+          const inferredType = resItem.isFillBlank
+            ? "填充題"
+            : finalAnswers.length > 1
+              ? "多選題"
+              : "單選題";
+          batchItems.push({
+            sourceFile: resItem.sourceFile,
+            type: inferredType,
+            isArrayProbe: resItem.isArrayProbe,
+            question: resItem.question,
+            blanks: resItem.blanks,
+            options: [],
+            answers: finalAnswers,
+            valMap: {},
+            warnings: warningMsg ? [warningMsg] : []
+          });
+        }
+      }
+
+      // 整理最終資訊提示
+      for (const item of batchItems) {
+        if ((!item.answers || item.answers.length === 0) && item.warnings.length === 0) {
+          item.noOfficialAnswer = true;
+        }
+      }
+
+      return {
+        stats: {
+          quizFileCount: quizFiles.length,
+          resultFileCount: resultFiles.length,
+          ignoredFileCount: ignoredFiles.length,
+          ignoredFiles
+        },
+        items: batchItems
+      };
+    }
+
+    // 預覽與既有題庫之差異狀態（唯讀模擬 mergeIncomingQuestions 行為）
+    function computeHtmlImportPreview(batchItems, targetCourse, targetChapter) {
+      const course = normalizeCourseName(targetCourse);
+      const chapter = normalizeChapterName(targetChapter);
+
+      return batchItems.map((item, idx) => {
+        const candidate = {
+          course,
+          chapter,
+          type: item.type || detectType(item.question, item.options || [], item.answers || []),
+          isArrayProbe: Boolean(item.isArrayProbe),
+          question: item.question,
+          blanks: item.blanks || "",
+          options: item.options || [],
+          answers: item.answers || []
+        };
+
+        const existing = questions.find((q) => isSameQuestion(q, candidate));
+        let status = "new";
+        const changeReasons = [];
+
+        if (existing) {
+          if (candidate.options.length > 0 && (!existing.options || existing.options.length === 0)) {
+            changeReasons.push("補齊選項");
+          }
+          if (candidate.answers.length > 0 && !arraysEqual(existing.answers, candidate.answers)) {
+            changeReasons.push(existing.answers?.length > 0 ? "更新答案" : "補齊答案");
+          }
+          status = changeReasons.length > 0 ? "merge" : "duplicate";
+        }
+
+        const hasWarning = Boolean(item.warnings && item.warnings.length > 0);
+        return {
+          idx,
+          item: candidate,
+          status,
+          changeReasons,
+          warnings: item.warnings || [],
+          noOfficialAnswer: Boolean(item.noOfficialAnswer),
+          hasWarning,
+          checked: status !== "duplicate"
+        };
+      });
+    }
+
+    function updateConfirmHtmlImportButton() {
+      const selectedCount = htmlPreviewItems.filter((p) => p.checked).length;
+      confirmHtmlImportBtn.textContent = `確認匯入已勾選題目 (${selectedCount} 題)`;
+      confirmHtmlImportBtn.disabled = selectedCount === 0;
+    }
+
+    function renderHtmlImportPreview() {
+      if (!htmlParsedStats || htmlPreviewItems.length === 0) {
+        htmlPreviewSection.hidden = true;
+        htmlPreviewList.innerHTML = "";
+        updateConfirmHtmlImportButton();
+        return;
+      }
+
+      htmlPreviewSection.hidden = false;
+      const { quizFileCount, resultFileCount, ignoredFileCount } = htmlParsedStats;
+      const ignoredNote = ignoredFileCount > 0 ? `・略過無效檔 ${ignoredFileCount} 份` : "";
+      htmlFileSummary.textContent = `已讀取：測驗頁 ${quizFileCount} 份、結果頁 ${resultFileCount} 份${ignoredNote}（共解析出 ${htmlPreviewItems.length} 題）`;
+
+      const counts = { new: 0, merge: 0, duplicate: 0, warning: 0 };
+      for (const p of htmlPreviewItems) {
+        counts[p.status]++;
+        if (p.hasWarning) counts.warning++;
+      }
+
+      htmlDiffSummary.innerHTML = `
+        <span class="html-stat-chip is-new">新增 ${counts.new} 題</span>
+        <span class="html-stat-chip is-merge">補齊／更新 ${counts.merge} 題</span>
+        <span class="html-stat-chip is-dup">已存在重複 ${counts.duplicate} 題</span>
+        ${counts.warning > 0 ? `<span class="html-stat-chip is-warn">⚠️ 警告 ${counts.warning} 題</span>` : ""}
+      `;
+
+      const filterVal = htmlPreviewFilter.value;
+      const visibleItems = htmlPreviewItems.filter((p) => {
+        if (filterVal === "importable") return p.status === "new" || p.status === "merge";
+        if (filterVal === "warning") return p.hasWarning;
+        return true;
+      });
+
+      if (visibleItems.length === 0) {
+        htmlPreviewList.innerHTML = `<div class="html-preview-empty">目前篩選條件下無符合項目</div>`;
+        updateConfirmHtmlImportButton();
+        return;
+      }
+
+      htmlPreviewList.innerHTML = visibleItems
+        .map((p) => {
+          const statusBadge =
+            p.status === "new"
+              ? `<span class="html-badge is-new">新增</span>`
+              : p.status === "merge"
+                ? `<span class="html-badge is-merge">${escapeHtml(p.changeReasons.join("＋"))}</span>`
+                : `<span class="html-badge is-dup">已存在（重複）</span>`;
+          const ansBadge = p.hasWarning
+            ? `<span class="html-badge is-warn">⚠️ 代號未還原</span>`
+            : p.noOfficialAnswer
+              ? `<span class="html-badge is-pending">無官方解答（留空）</span>`
+              : "";
+          const typeBadge = `<span class="html-badge is-type">${escapeHtml(p.item.type)}</span>`;
+
+          const blanksLine = p.item.blanks ? `<div class="html-preview-meta">填空欄位：${escapeHtml(p.item.blanks)}</div>` : "";
+          const optsLine =
+            p.item.options.length > 0
+              ? `<div class="html-preview-meta">選項 (${p.item.options.length})：${escapeHtml(p.item.options.join(" ｜ "))}</div>`
+              : "";
+          const ansLine =
+            p.item.answers.length > 0
+              ? `<div class="html-preview-ans">官方答案：${escapeHtml(p.item.answers.join("、"))}</div>`
+              : "";
+          const warnLine = p.hasWarning
+            ? `<div class="html-preview-warn">${escapeHtml(p.warnings.join("；"))}</div>`
+            : "";
+
+          return `
+            <label class="html-preview-item ${p.hasWarning ? "has-warning" : ""} ${p.status === "duplicate" ? "is-dup" : ""}">
+              <input type="checkbox" class="html-preview-check" data-idx="${p.idx}" ${p.checked ? "checked" : ""} />
+              <div class="html-preview-body">
+                <div class="html-preview-badges">
+                  ${statusBadge}
+                  ${typeBadge}
+                  ${ansBadge}
+                </div>
+                <div class="html-preview-question">${escapeHtml(p.item.question)}</div>
+                ${blanksLine}
+                ${optsLine}
+                ${ansLine}
+                ${warnLine}
+              </div>
+            </label>
+          `;
+        })
+        .join("");
+
+      updateConfirmHtmlImportButton();
+    }
+
+    function resetHtmlImportState() {
+      htmlPreviewItems = [];
+      htmlParsedStats = null;
+      htmlParsedBatch = [];
+      htmlFilesInput.value = "";
+      htmlFolderInput.value = "";
+      htmlPreviewFilter.value = "all";
+      renderHtmlImportPreview();
+    }
+
+    async function collectHtmlFilesFromDrop(dataTransfer) {
+      const items = [...(dataTransfer?.items || [])];
+      const files = [];
+
+      async function walkEntry(entry) {
+        if (!entry) return;
+        if (entry.isFile) {
+          const file = await new Promise((resolve) => entry.file(resolve, () => resolve(null)));
+          if (file && /\.html?$/i.test(file.name)) files.push(file);
+        } else if (entry.isDirectory) {
+          const reader = entry.createReader();
+          const readBatch = () =>
+            new Promise((resolve) => reader.readEntries(resolve, () => resolve([])));
+          let batch = await readBatch();
+          while (batch.length > 0) {
+            for (const child of batch) {
+              await walkEntry(child);
+            }
+            batch = await readBatch();
+          }
+        }
+      }
+
+      if (items.length > 0 && typeof items[0].webkitGetAsEntry === "function") {
+        for (const item of items) {
+          const entry = item.webkitGetAsEntry();
+          if (entry) await walkEntry(entry);
+        }
+        return files;
+      }
+
+      return [...(dataTransfer?.files || [])].filter((f) => /\.html?$/i.test(f.name));
+    }
+
+    async function handleIncomingHtmlFiles(fileList) {
+      const htmlFiles = [...fileList].filter((f) => /\.html?$/i.test(f.name));
+      if (htmlFiles.length === 0) {
+        showToast("未偵測到 .html / .htm 檔案");
+        return;
+      }
+
+      const fileEntries = await Promise.all(
+        htmlFiles.map(async (f) => ({
+          name: f.webkitRelativePath || f.name,
+          content: await f.text()
+        }))
+      );
+
+      const { stats, items } = parseCultivatorHtmlFiles(fileEntries);
+      if (items.length === 0) {
+        resetHtmlImportState();
+        showToast("所選 HTML 內未辨識到「獵妖與修練」題目或結果區塊");
+        return;
+      }
+
+      htmlParsedStats = stats;
+      htmlParsedBatch = items;
+      htmlPreviewItems = computeHtmlImportPreview(items, htmlCourse.value, htmlChapter.value);
+      renderHtmlImportPreview();
+      showToast(`已解析 ${items.length} 題，請確認預覽清單後匯入`);
+    }
+
+    selectHtmlFilesBtn.addEventListener("click", () => htmlFilesInput.click());
+    selectHtmlFolderBtn.addEventListener("click", () => htmlFolderInput.click());
+    htmlFilesInput.addEventListener("change", (e) => {
+      if (e.target.files?.length) handleIncomingHtmlFiles(e.target.files);
+      htmlFilesInput.value = "";
+    });
+    htmlFolderInput.addEventListener("change", (e) => {
+      if (e.target.files?.length) handleIncomingHtmlFiles(e.target.files);
+      htmlFolderInput.value = "";
+    });
+
+    htmlDropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      htmlDropZone.classList.add("is-dragover");
+    });
+    htmlDropZone.addEventListener("dragleave", (e) => {
+      if (!htmlDropZone.contains(e.relatedTarget)) {
+        htmlDropZone.classList.remove("is-dragover");
+      }
+    });
+    htmlDropZone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      htmlDropZone.classList.remove("is-dragover");
+      const files = await collectHtmlFilesFromDrop(e.dataTransfer);
+      handleIncomingHtmlFiles(files);
+    });
+
+    [htmlCourse, htmlChapter].forEach((input) => {
+      input.addEventListener("input", () => {
+        if (htmlParsedBatch.length === 0) return;
+        const checkedMap = new Map(htmlPreviewItems.map((p) => [p.idx, p.checked]));
+        htmlPreviewItems = computeHtmlImportPreview(htmlParsedBatch, htmlCourse.value, htmlChapter.value);
+        htmlPreviewItems.forEach((p) => {
+          if (checkedMap.has(p.idx)) p.checked = checkedMap.get(p.idx);
+        });
+        renderHtmlImportPreview();
+      });
+    });
+
+    htmlPreviewFilter.addEventListener("change", renderHtmlImportPreview);
+    htmlPreviewList.addEventListener("change", (e) => {
+      const cb = e.target.closest(".html-preview-check");
+      if (!cb) return;
+      const idx = Number(cb.dataset.idx);
+      const target = htmlPreviewItems.find((p) => p.idx === idx);
+      if (target) {
+        target.checked = cb.checked;
+        updateConfirmHtmlImportButton();
+      }
+    });
+
+    htmlSelectImportableBtn.addEventListener("click", () => {
+      htmlPreviewItems.forEach((p) => {
+        p.checked = p.status !== "duplicate";
+      });
+      renderHtmlImportPreview();
+    });
+    htmlDeselectAllBtn.addEventListener("click", () => {
+      htmlPreviewItems.forEach((p) => {
+        p.checked = false;
+      });
+      renderHtmlImportPreview();
+    });
+    clearHtmlImportBtn.addEventListener("click", () => {
+      resetHtmlImportState();
+      showToast("已清空 HTML 匯入清單");
+    });
+
+    confirmHtmlImportBtn.addEventListener("click", () => {
+      const selected = htmlPreviewItems.filter((p) => p.checked).map((p) => p.item);
+      if (selected.length === 0) return;
+      const targetCourse = normalizeCourseName(htmlCourse.value);
+      const targetChapter = normalizeChapterName(htmlChapter.value);
+      const tagged = selected.map((item) => ({ ...item, course: targetCourse, chapter: targetChapter }));
+      const { added, merged, skipped } = mergeIncomingQuestions(tagged);
+      resetHtmlImportState();
+      manageDialog.close();
+      showToast(`HTML 匯入完成！新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複`);
     });
 
     // 單題新增／編輯送出
