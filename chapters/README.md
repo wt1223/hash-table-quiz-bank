@@ -10,7 +10,7 @@
 - `algo-ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 59 題）
 - `algo-ch10-dynamic-programming.js`：**演算法 — 第 10 章：動態規劃（Dynamic Programming）**（共 21 題）
 - `os-ch07-synchronization.js`：**作業系統 — 第 7 章：程序同步（Process Synchronization）**（共 76 題）
-- `os-ch08-deadlocks.js`：**作業系統 — 第 8 章：死結（Deadlocks）**（共 54 題）
+- `os-ch08-deadlocks.js`：**作業系統 — 第 8 章：死結（Deadlocks）**（共 78 題）
 
 ## 後續如何新增其他課程或章節（例如作業系統第 1 章）
 1. 在 `chapters/` 新增一個檔案，例如 `os-ch01-overview.js`，格式如下：
