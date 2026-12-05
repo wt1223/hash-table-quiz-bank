@@ -6,14 +6,19 @@
 
 ---
 
-## 目前已收錄題庫（總計 269 題，100% 附官方解答）
+## 目前已收錄題庫（總計 1509 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
 | 演算法 | 第 9 章：雜湊表（Hash Table） | `chapters/algo-ch09-hash-table.js` | 59 題 |
 | 演算法 | 第 10 章：動態規劃（Dynamic Programming） | `chapters/algo-ch10-dynamic-programming.js` | 21 題 |
-| 作業系統 | 第 7 章：程序同步（Process Synchronization） | `chapters/os-ch07-synchronization.js` | 76 題 |
-| 作業系統 | 第 8 章：死結（Deadlocks） | `chapters/os-ch08-deadlocks.js` | 113 題 |
+| 作業系統 | 第 2 章：作業系統基礎（OS Fundamentals） | `chapters/os-ch02-basics.js` | 81 題 |
+| 作業系統 | 第 3 章：作業系統架構（OS Structures） | `chapters/os-ch03-architecture.js` | 187 題 |
+| 作業系統 | 第 4 章：程序與 IPC（Processes & IPC） | `chapters/os-ch04-process.js` | 137 題 |
+| 作業系統 | 第 5 章：執行緒與多執行緒（Threads & Multithreading） | `chapters/os-ch05-threads.js` | 119 題 |
+| 作業系統 | 第 6 章：CPU 排程（CPU Scheduling） | `chapters/os-ch06-scheduling.js` | 388 題 |
+| 作業系統 | 第 7 章：程序同步（Process Synchronization） | `chapters/os-ch07-synchronization.js` | 278 題 |
+| 作業系統 | 第 8 章：死結（Deadlocks） | `chapters/os-ch08-deadlocks.js` | 239 題 |
 
 ---
 
