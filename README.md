@@ -6,14 +6,14 @@
 
 ---
 
-## 目前已收錄題庫（總計 234 題，100% 附官方解答）
+## 目前已收錄題庫（總計 251 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
 | 演算法 | 第 9 章：雜湊表（Hash Table） | `chapters/algo-ch09-hash-table.js` | 59 題 |
 | 演算法 | 第 10 章：動態規劃（Dynamic Programming） | `chapters/algo-ch10-dynamic-programming.js` | 21 題 |
 | 作業系統 | 第 7 章：程序同步（Process Synchronization） | `chapters/os-ch07-synchronization.js` | 76 題 |
-| 作業系統 | 第 8 章：死結（Deadlocks） | `chapters/os-ch08-deadlocks.js` | 78 題 |
+| 作業系統 | 第 8 章：死結（Deadlocks） | `chapters/os-ch08-deadlocks.js` | 95 題 |
 
 ---
 
