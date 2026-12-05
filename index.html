@@ -25,7 +25,7 @@
           <span id="headerBrandIcon" class="brand-icon" aria-hidden="true"></span>
           <h1 id="headerTitle">課程可查詢題庫</h1>
         </div>
-        <p id="headerSubtitle">共 2691 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
+        <p id="headerSubtitle">共 2678 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
         <button id="cloudAuthBtn" class="btn" type="button" title="登入 Google 帳號以啟用雲端即時寫入同步">☁️ 雲端：連線中...</button>
@@ -169,7 +169,7 @@
               <button id="toggleDensityBtn" class="btn btn-sm" type="button" title="循環切換閱讀字體與密度（標準 → 大字 → 精簡）">Aa 標準</button>
             </div>
             <div class="result-count" id="resultCount" role="status" aria-live="polite">
-              顯示 <strong>2691</strong> / 2691 題
+              顯示 <strong>2678</strong> / 2678 題
             </div>
           </div>
         </div>
@@ -548,7 +548,7 @@
   <script>
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
-    const DEFAULT_SYNC_VERSION = "2026-12-05-all-algo-os-v1";
+    const DEFAULT_SYNC_VERSION = "2026-12-06-format-fix-v1";
     const COURSE_KEY = "hash-table-quiz-bank-course-v1";
     const STARRED_KEY = "hash-table-quiz-bank-starred-v1";
     const WRONG_KEY = "hash-table-quiz-bank-wrong-v1";
@@ -1288,7 +1288,7 @@
       const compacted = compactFillAnswers(item);
       if (compacted.length === 0) return [];
       const source = `${item?.question || ""}\n${item?.blanks || ""}`;
-      const blankMatches = [...source.matchAll(new RegExp(BLANK_TOKEN_REGEX.source, "g"))];
+      const blankMatches = [...source.matchAll(getBlankTokenRegex(source))];
       if (compacted.length === 1 && compacted[0].includes("/") && blankMatches.length >= 2) {
         return compacted[0].split("/").map((s) => s.trim()).filter(Boolean);
       }
@@ -1388,6 +1388,12 @@
 
     const INLINE_CODE_REGEX = /(\*target\b|(?:wait|signal|pickup|putdown|test|eat|block|wakeup|acquire|release|test_and_set|compare_and_swap)\((?:[^()\n]|\([^()\n]*\)){0,40}\);?|[A-Za-z_][A-Za-z0-9_]*_[A-Za-z0-9_]+(?:\(\))?|\b(?:flag|chopstick|state)\[[^\]\n]{0,20}\]|\bS(?:\+\+|--);?)/g;
     const BLANK_TOKEN_REGEX = /(?<![A-Za-z0-9])\[(?:__)?([1-9]\d*)(?:__)?\]/g;
+    const STRICT_BLANK_TOKEN_REGEX = /\[__([1-9]\d*)__\]/g;
+    function getBlankTokenRegex(text) {
+      return /\[__[1-9]\d*__\]/.test(String(text || ""))
+        ? new RegExp(STRICT_BLANK_TOKEN_REGEX.source, "g")
+        : new RegExp(BLANK_TOKEN_REGEX.source, "g");
+    }
 
     // 針對未經跳脫的純文字切分技術程式碼片段，各自 escapeHtml 後再包成等寬標籤
     function formatInlineCodeHtml(rawText) {
@@ -1422,7 +1428,7 @@
     // 將填充題答案直接嵌回 [1] / [__N__] 空格，並兼顧測驗模式隱藏與程式碼高亮
     function formatQuestionHtml(item, hasAnswers) {
       const rawText = String(item?.question || "");
-      const blankRegex = new RegExp(BLANK_TOKEN_REGEX.source, "g");
+      const blankRegex = getBlankTokenRegex(rawText);
       const matches = [...rawText.matchAll(blankRegex)];
       if (matches.length === 0) {
         return formatInlineCodeHtml(rawText);
@@ -2305,7 +2311,7 @@
         .map((item) => {
           const hasAnswers = item.answers && item.answers.length > 0;
           const hasOptions = Boolean(item.options && item.options.length > 0);
-          const hasInlineBlanks = new RegExp(BLANK_TOKEN_REGEX.source).test(item.question || "");
+          const hasInlineBlanks = getBlankTokenRegex(item.question || "").test(item.question || "");
           const isStarred = starredKeys.has(getQuestionStableKey(item));
           const typeBadgeClass =
             item.type === "多選題"

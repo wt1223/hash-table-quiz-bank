@@ -144,7 +144,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "對成本函數 f(n)，漸進上界與漸進下界的表示法分別為 [__1__] 與 [__2__]。",
       "options": [],
       "answers": [
-        "O(f(n))、big-omega(f(n))"
+        "O(f(n))/big-omega(f(n))"
       ]
     },
     {
@@ -509,7 +509,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "請完成 Fibonacci 程式：if ( [__1__] ) return 0; else if ( [__2__] ) return 1;",
       "options": [],
       "answers": [
-        "n<=0、n==1"
+        "n<=0/n==1"
       ]
     },
     {
@@ -696,7 +696,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "插入排序法的最壞情況執行時間是 n 的 [__1__] 函數，最佳情況執行時間是 n 的 [__2__] 函數（最嚴謹答案）。",
       "options": [],
       "answers": [
-        "big-theta(n^2)、big-theta(n)"
+        "big-theta(n^2)/big-theta(n)"
       ]
     },
     {

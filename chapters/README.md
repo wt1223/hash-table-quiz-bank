@@ -21,7 +21,7 @@
 - `os-ch03-architecture.js`：**作業系統 — 第 3 章：作業系統架構（OS Structures）**（共 274 題）
 - `os-ch04-process.js`：**作業系統 — 第 4 章：程序與 IPC（Processes & IPC）**（共 161 題）
 - `os-ch05-threads.js`：**作業系統 — 第 5 章：執行緒與多執行緒（Threads & Multithreading）**（共 138 題）
-- `os-ch06-scheduling.js`：**作業系統 — 第 6 章：CPU 排程（CPU Scheduling）**（共 396 題）
+- `os-ch06-scheduling.js`：**作業系統 — 第 6 章：CPU 排程（CPU Scheduling）**（共 383 題）
 - `os-ch07-synchronization.js`：**作業系統 — 第 7 章：程序同步（Process Synchronization）**（共 318 題）
 - `os-ch08-deadlocks.js`：**作業系統 — 第 8 章：死結（Deadlocks）**（共 263 題）
 - `os-ch09-memory-management.js`：**作業系統 — 第 9 章：記憶體管理（Memory Management）**（共 150 題）

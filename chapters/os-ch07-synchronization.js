@@ -1416,7 +1416,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "在非搶佔式核心中，由於程序會執行直到它 [__1__] 或 [__2__] ，所以臨界區問題不會發生。（請用小寫英文回答 字母間留一個空白）",
       "options": [],
       "answers": [
-        "exits kernel mode、blocks"
+        "exits kernel mode/blocks"
       ]
     },
     {
@@ -1427,7 +1427,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "In a non-preemptive kernel, the critical-section problem does not occur because a process will run until it [__1__] or [__2__] .(Please answer in lowercase English, leaving a space between each word)",
       "options": [],
       "answers": [
-        "exits kernel mode、blocks"
+        "exits kernel mode/blocks"
       ]
     },
     {
@@ -1438,7 +1438,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "若程序 Pi 正在自己的 [__1__] 執行，其他程序就不能在自己的 [__2__] 執行。（請用小寫英文回答，單字間留一個空白）",
       "options": [],
       "answers": [
-        "critical section、critical section"
+        "critical section/critical section"
       ]
     },
     {
@@ -1449,7 +1449,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "If process Pi is executing in its [__1__] , then no other processes can be executing in their [__2__] .(Please answer in lowercase English, leaving a space between each word)",
       "options": [],
       "answers": [
-        "critical section、critical section"
+        "critical section/critical section"
       ]
     },
     {
@@ -2324,7 +2324,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "互斥鎖（Mutex Lock）是一種保護臨界區的簡單工具，透過先 [__1__] 鎖然後 [__2__] 鎖來實現。（請用英文小寫回答）",
       "options": [],
       "answers": [
-        "acquire、release"
+        "acquire/release"
       ]
     },
     {
@@ -2536,7 +2536,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "The value of a binary semaphore can only range between [__1__] and [__2__] .(Please enclose numbers in quotation marks, e.g., \"9\")",
       "options": [],
       "answers": [
-        "\"0\"、\"1\""
+        "\"0\"/\"1\""
       ]
     },
     {
@@ -3293,7 +3293,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "讀者-寫者問題（Readers-Writers Problem）允許 [__1__] 個讀者同時存取共享資料集，但只允許 [__2__] 個寫者存取。（請用小寫英文回答）",
       "options": [],
       "answers": [
-        "multiple、single"
+        "multiple/single"
       ]
     },
     {
@@ -3304,7 +3304,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "The Readers-Writers Problem allows [__1__] readers to access the shared dataset at the same time, but only a [__2__] writer.(Please answer in lowercase English)",
       "options": [],
       "answers": [
-        "multiple、single"
+        "multiple/single"
       ]
     },
     {
@@ -3504,7 +3504,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "在哲學家進餐問題中，每個哲學家會交替地進行 [__1__] 和 [__2__] 的動作。（請用小寫英文回答）",
       "options": [],
       "answers": [
-        "thinking、eating"
+        "thinking/eating"
       ]
     },
     {
@@ -3515,7 +3515,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "In the Dining Philosophers Problem, each philosopher spends their life alternating between [__1__] and [__2__].(Please answer in lowercase English)",
       "options": [],
       "answers": [
-        "thinking、eating"
+        "thinking/eating"
       ]
     },
     {

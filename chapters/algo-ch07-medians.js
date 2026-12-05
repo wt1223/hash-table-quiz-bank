@@ -246,7 +246,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "中位數是第＿＿＿個順序統計量",
+      "question": "中位數是第[__1__]個順序統計量",
       "options": [],
       "answers": [
         "n/2"
@@ -257,7 +257,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "順序統計量問題中，我們假設元素是＿＿＿的",
+      "question": "順序統計量問題中，我們假設元素是[__1__]的",
       "options": [],
       "answers": [
         "distinct"
@@ -368,7 +368,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "尋找 n 個元素中的最小值需要＿＿＿次比較",
+      "question": "尋找 n 個元素中的最小值需要[__1__]次比較",
       "options": [],
       "answers": [
         "n-1"
@@ -379,7 +379,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "同時尋找最大與最小值時，配對比較法總共需要＿＿＿次比較",
+      "question": "同時尋找最大與最小值時，配對比較法總共需要[__1__]次比較",
       "options": [],
       "answers": [
         "3n/2"
@@ -390,7 +390,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "同時找出陣列中的最大值（Maximum）與最小值（Minimum）\n以下的做法 會經過幾次比較 ＿＿＿\n先尋找最小值 再 尋找最大值",
+      "question": "同時找出陣列中的最大值（Maximum）與最小值（Minimum）\n以下的做法 會經過幾次比較 [__1__]\n先尋找最小值 再 尋找最大值",
       "options": [],
       "answers": [
         "2n-2"
@@ -401,7 +401,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "同時找出陣列中的最大值（Maximum）與最小值（Minimum）\n完成以下的做法使它經過(3 n/2 )次比較 得到結果\nGET_MIN_MAX(A)\n1 n <- A.length\n2 if n = 0\n3 then return (NIL, NIL)\n4\n5 // 步驟 1：初始化 min 與 max\n6 if n % 2 != 0 // 陣列長度為奇數\n7 then min <- A[1]\n8 max <- A[1]\n9 start_idx <- 2\n10 else // 陣列長度為偶數\n11 if A[1] < A[2]\n12 then min <- A[1]\n13 max <- A[2]\n14 else min <- A[2]\n15 max <- A[1]\n16 start_idx <- 3\n17\n18 // 步驟 2：兩兩分組進行比較\n19 for i <- ＿＿＿ to n - 1 step 2\n20 do if A[i] < ＿＿＿\n21 then if A[i] < min\n22 then min <- A[i]\n23 if A[i + 1] > max\n24 then max <- A[i + 1]\n25 else if A[i + 1] < min\n26 then min <- A[i + 1]\n27 if A[i] > max\n28 then max <- A[i]\n29\n30 return (min, max)",
+      "question": "同時找出陣列中的最大值（Maximum）與最小值（Minimum）\n完成以下的做法使它經過(3 n/2 )次比較 得到結果\nGET_MIN_MAX(A)\n1 n <- A.length\n2 if n = 0\n3 then return (NIL, NIL)\n4\n5 // 步驟 1：初始化 min 與 max\n6 if n % 2 != 0 // 陣列長度為奇數\n7 then min <- A[1]\n8 max <- A[1]\n9 start_idx <- 2\n10 else // 陣列長度為偶數\n11 if A[1] < A[2]\n12 then min <- A[1]\n13 max <- A[2]\n14 else min <- A[2]\n15 max <- A[1]\n16 start_idx <- 3\n17\n18 // 步驟 2：兩兩分組進行比較\n19 for i <- [__1__] to n - 1 step 2\n20 do if A[i] < [__2__]\n21 then if A[i] < min\n22 then min <- A[i]\n23 if A[i + 1] > max\n24 then max <- A[i + 1]\n25 else if A[i + 1] < min\n26 then min <- A[i + 1]\n27 if A[i] > max\n28 then max <- A[i]\n29\n30 return (min, max)",
       "options": [],
       "answers": [
         "start_idx/A[i+1]"
@@ -446,7 +446,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "尋找第二小元素在最壞情況下需要＿＿＿次比較",
+      "question": "尋找第二小元素在最壞情況下需要[__1__]次比較",
       "options": [],
       "answers": [
         "n+logn-2"
@@ -524,7 +524,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Randomized-Select 演算法依賴＿＿＿函數來進行分割",
+      "question": "Randomized-Select 演算法依賴[__1__]函數來進行分割",
       "options": [],
       "answers": [
         "partition"
@@ -535,7 +535,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在 partition 操作中，pivot 最終歸位於＿＿＿",
+      "question": "在 partition 操作中，pivot 最終歸位於[__1__]",
       "options": [],
       "answers": [
         "q"
@@ -546,7 +546,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "順序統計量(order statistic)演算法中，＿＿＿的作用與 Quicksort 相同",
+      "question": "順序統計量(order statistic)演算法中，[__1__]的作用與 Quicksort 相同",
       "options": [],
       "answers": [
         "partition"
@@ -707,7 +707,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Randomized-Select 的平均時間複雜度為＿＿＿",
+      "question": "Randomized-Select 的平均時間複雜度為[__1__]",
       "options": [],
       "answers": [
         "O(n)"
@@ -718,7 +718,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "中位數選擇法（Median Order / Quickselect）\n假設我們有以下 18 個未排序的整數：\n42, 17, 89, 8, 55, 23, 71, 94, 12, 63, 31, 76, 5, 50, 82, 29, 66, 37\n當他進行第一輪分割後\n選中的基準值 (Pivot) 為何 ＿＿＿\n比基準值 (Pivot) 大的有幾個 ＿＿＿",
+      "question": "中位數選擇法（Median Order / Quickselect）\n假設我們有以下 18 個未排序的整數：\n42, 17, 89, 8, 55, 23, 71, 94, 12, 63, 31, 76, 5, 50, 82, 29, 66, 37\n當他進行第一輪分割後\n選中的基準值 (Pivot) 為何 [__1__]\n比基準值 (Pivot) 大的有幾個 [__2__]",
       "options": [],
       "answers": [
         "63/6"
@@ -729,7 +729,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "中位數選擇法（Median Order / Quickselect）\n假設我們有以下 18 個未排序的整數：\n42, 17, 89, 8, 55, 23, 71, 94, 12, 59, 31, 76, 5, 50, 82, 29, 66, 37\n當他進行第一輪分割後\n選中的基準值 (Pivot) 為何 ＿＿＿\n我們要找的目標 是在比基準值 (Pivot) 大的組裡的 第幾小的數 ＿＿＿",
+      "question": "中位數選擇法（Median Order / Quickselect）\n假設我們有以下 18 個未排序的整數：\n42, 17, 89, 8, 55, 23, 71, 94, 12, 59, 31, 76, 5, 50, 82, 29, 66, 37\n當他進行第一輪分割後\n選中的基準值 (Pivot) 為何 [__1__]\n我們要找的目標 是在比基準值 (Pivot) 大的組裡的 第幾小的數 [__2__]",
       "options": [],
       "answers": [
         "59/2"
@@ -740,7 +740,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "中位數選擇法（Median Order / Quickselect）\n假設我們有以下 18 個未排序的整數：\n42, 17, 89, 8, 55, 23, 71, 94, 12, 63, 31, 76, 5, 50, 82, 29, 66, 37\n當他進行第一輪分割後\n要找的目標在比選中的基準值 (Pivot) 大的組別裡面的第幾個 ＿＿＿\n比基準值 (Pivot) 小的有幾個 ＿＿＿",
+      "question": "中位數選擇法（Median Order / Quickselect）\n假設我們有以下 18 個未排序的整數：\n42, 17, 89, 8, 55, 23, 71, 94, 12, 63, 31, 76, 5, 50, 82, 29, 66, 37\n當他進行第一輪分割後\n要找的目標在比選中的基準值 (Pivot) 大的組別裡面的第幾個 [__1__]\n比基準值 (Pivot) 小的有幾個 [__2__]",
       "options": [],
       "answers": [
         "5/11"
@@ -751,7 +751,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Randomized-Select 的時間複雜度在最壞情況為 O(＿＿＿)",
+      "question": "Randomized-Select 的時間複雜度在最壞情況為 O([__1__])",
       "options": [],
       "answers": [
         "n^2"
@@ -762,7 +762,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "請完成以下的虛擬碼\nRANDOMIZED_SELECT(A, p, r, i)\n1 if p = r\n2 then return A[p]\n3 q <- RANDOMIZED_PARTITION(A, p, r)\n4 k <- q - p + 1\n5 if i = k > the pivot value is the answer\n6 then return A[q]\n7 elseif i < k\n8 then return RANDOMIZED_SELECT(A, p, ＿＿＿ , i)\n9 else return RANDOMIZED_SELECT(A, ＿＿＿ , r, ＿＿＿ )",
+      "question": "請完成以下的虛擬碼\nRANDOMIZED_SELECT(A, p, r, i)\n1 if p = r\n2 then return A[p]\n3 q <- RANDOMIZED_PARTITION(A, p, r)\n4 k <- q - p + 1\n5 if i = k > the pivot value is the answer\n6 then return A[q]\n7 elseif i < k\n8 then return RANDOMIZED_SELECT(A, p, [__1__] , i)\n9 else return RANDOMIZED_SELECT(A, [__2__] , r, [__3__] )",
       "options": [],
       "answers": [
         "q-1/q+1/i-k"
@@ -773,7 +773,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Randomized-Select 演算法在＿＿＿情況下表現最快",
+      "question": "Randomized-Select 演算法在[__1__]情況下表現最快",
       "options": [],
       "answers": [
         "average"
@@ -872,10 +872,11 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "根據課本的例子，考慮以下的 Median of Medians 的遞迴關係式\nT(n) = O(1), if n < 140\nT(n) = T(⌈n/5⌉) + ＿＿＿ + ＿＿＿ , if n >= 140",
+      "question": "根據課本的例子，考慮以下的 Median of Medians 的遞迴關係式\nT(n) = O(1), if n < 140\nT(n) = T(⌈n/5⌉) + [__1__] + [__2__] , if n >= 140",
       "options": [],
       "answers": [
-        "T(7n/10+6)/O(n)"
+        "T(7n/10+6)",
+        "O(n)"
       ]
     },
     {
@@ -883,7 +884,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "假定有 n 個數 (以下的 A B C D .... 都是數值) 考慮以下的 Median of Medians 問題 若根據課本的的演算法 各組已排序 且找到中位數也以排序\n若以下的 M 為中間值 請問 比M大的 節點數 會大於多少 (不用 CEILING 與 FLOOR) ＿＿＿\nA ... B C D ... E\nF ... G H I ... J\nK ... L_M_N ... O\nP ... Q R S ... T\nU ... V W X",
+      "question": "假定有 n 個數 (以下的 A B C D .... 都是數值) 考慮以下的 Median of Medians 問題 若根據課本的的演算法 各組已排序 且找到中位數也以排序\n若以下的 M 為中間值 請問 比M大的 節點數 會大於多少 (不用 CEILING 與 FLOOR) [__1__]\nA ... B C D ... E\nF ... G H I ... J\nK ... L_M_N ... O\nP ... Q R S ... T\nU ... V W X",
       "options": [],
       "answers": [
         "3n/10-6"
@@ -894,7 +895,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：中位數與順序統計量",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "為了保證線性時間， median order 裡面的Select 演算法將元素分成＿＿＿組",
+      "question": "為了保證線性時間， median order 裡面的Select 演算法將元素分成[__1__]組",
       "options": [],
       "answers": [
         "five"

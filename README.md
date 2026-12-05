@@ -6,7 +6,7 @@
 
 ---
 
-## 目前已收錄題庫（總計 2691 題，100% 附官方解答）
+## 目前已收錄題庫（總計 2678 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
@@ -24,7 +24,7 @@
 | 作業系統 | 第 3 章：作業系統架構（OS Structures） | `chapters/os-ch03-architecture.js` | 274 題 |
 | 作業系統 | 第 4 章：程序與 IPC（Processes & IPC） | `chapters/os-ch04-process.js` | 161 題 |
 | 作業系統 | 第 5 章：執行緒與多執行緒（Threads & Multithreading） | `chapters/os-ch05-threads.js` | 138 題 |
-| 作業系統 | 第 6 章：CPU 排程（CPU Scheduling） | `chapters/os-ch06-scheduling.js` | 396 題 |
+| 作業系統 | 第 6 章：CPU 排程（CPU Scheduling） | `chapters/os-ch06-scheduling.js` | 383 題 |
 | 作業系統 | 第 7 章：程序同步（Process Synchronization） | `chapters/os-ch07-synchronization.js` | 318 題 |
 | 作業系統 | 第 8 章：死結（Deadlocks） | `chapters/os-ch08-deadlocks.js` | 263 題 |
 | 作業系統 | 第 9 章：記憶體管理（Memory Management） | `chapters/os-ch09-memory-management.js` | 150 題 |

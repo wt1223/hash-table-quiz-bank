@@ -488,7 +488,7 @@ window.QUIZ_CHAPTERS.push({
       "question": "給定課本版本的快速排序法分割演算法 Partition(A, p, r)。\nPARTITION(A, p, r)\n1 x = A[r]\n2 i = p - 1\n3 for j = p to r - 1\n4 if A[j] ≤ x\n5 i = i + 1\n6 exchange(A[i], A[j])\n7 exchange(A[i+1], A[r])\n8 return i + 1\n若改為以第一個元素 A[p] 為 pivot\nPARTITION(A, p, r)\n1 x = A[p]\n2 i = p\n3 for j = p + 1 to r\n4 if A[j] ≤ x\n5 i = i + 1\n6 exchange(A[i], A[j])\n7 [__1__]\n8 [__2__]\n第7與8行要怎麼改 (空格中不要留空白)",
       "options": [],
       "answers": [
-        "第 1 格：exchange(A[p],A[i])/第 2 格：returni"
+        "exchange(A[p],A[i])/returni"
       ]
     },
     {
@@ -540,10 +540,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 5 章：快速排序",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定課本版本的快速排序法分割演算法 Partition(A, p, r)。\n一開始，陣列 A 的狀態如下： Array contents: [__1__] [__2__] [__3__] [__4__] [__5__] [__6__] [__7__] [__8__] 指標位置：p 和 j 指向第一個元素 3，且 i 位於 p 的左側外 (尚未進入陣列)。 陣列內容：\n問題 1：當 j 移動到指向元素 1 的當下，陣列的內容會是哪一個？ [__9__]\n問題 2：當 PARTITION 函數執行完畢後，最終的陣列內容會是什麼？ [__10__]\n(Please format your answer as: 1,2,3,4,5,6,7,8)",
+      "question": "給定課本版本的快速排序法分割演算法 Partition(A, p, r)。\n一開始，陣列 A 的狀態如下： Array contents: [3] [9] [2] [8] [1] [7] [6] [5] 指標位置：p 和 j 指向第一個元素 3，且 i 位於 p 的左側外 (尚未進入陣列)。 陣列內容：\n問題 1：當 j 移動到指向元素 1 的當下，陣列的內容會是哪一個？ [__1__]\n問題 2：當 PARTITION 函數執行完畢後，最終的陣列內容會是什麼？ [__2__]\n(Please format your answer as: 1,2,3,4,5,6,7,8)",
       "options": [],
       "answers": [
-        "第 1 格：3,2,9,8,1,7,6,5/第 2 格：3,2,1,5,9,7,6,8"
+        "3,2,9,8,1,7,6,5/3,2,1,5,9,7,6,8"
       ]
     },
     {
