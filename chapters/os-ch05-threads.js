@@ -1739,6 +1739,323 @@ window.QUIZ_CHAPTERS.push({
         "Linux refers to threads as tasks",
         "Thread creation is done via the clone() system call"
       ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "In the [__1__] model, many user-level threads are mapped to a single kernel thread.(Please answer in lowercase English, connecting letters with hyphens)",
+      "options": [],
+      "answers": [
+        "many-to-one"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "延遲取消（Deferred cancellation）有何特性？",
+      "options": [
+        "允許目標執行緒定期檢查是否應被取消",
+        "只有當執行緒到達取消點時才會發生取消",
+        "會立即終止目標執行緒",
+        "屬於 Pthread 的預設取消類型"
+      ],
+      "answers": [
+        "允許目標執行緒定期檢查是否應被取消",
+        "只有當執行緒到達取消點時才會發生取消",
+        "屬於 Pthread 的預設取消類型"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "In a multithreaded environment, what are the ways to handle signals?",
+      "options": [
+        "Delivers the signal to certain specific threads in the process",
+        "Delivers the signal to every thread in the process",
+        "Delivers the signal to a specific thread to which the signal applies",
+        "Designates a specific thread to receive all signals"
+      ],
+      "answers": [
+        "Delivers the signal to certain specific threads in the process",
+        "Delivers the signal to every thread in the process",
+        "Delivers the signal to a specific thread to which the signal applies",
+        "Designates a specific thread to receive all signals"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which of the following is not a method of implicit threading?",
+      "options": [
+        "Thread Pools",
+        "pthread_create()",
+        "Grand Central Dispatch",
+        "OpenMP"
+      ],
+      "answers": [
+        "pthread_create()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Who is primarily responsible for the management of user-level threads?",
+      "options": [
+        "Application",
+        "Hardware",
+        "User-level thread library",
+        "Kernel"
+      ],
+      "answers": [
+        "User-level thread library"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which multithreading model maps many user-level threads to a single kernel thread?",
+      "options": [
+        "Many-to-Many",
+        "Two-level",
+        "Many-to-One",
+        "One-to-One"
+      ],
+      "answers": [
+        "Many-to-One"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the advantages of Implicit Threading?",
+      "options": [
+        "Helps solve the issue of program correctness as the number of threads increases",
+        "Thread creation and management are done by the compiler and runtime libraries",
+        "Increases control over the thread creation process",
+        "Reduces the programmer's burden of managing threads"
+      ],
+      "answers": [
+        "Helps solve the issue of program correctness as the number of threads increases",
+        "Thread creation and management are done by the compiler and runtime libraries",
+        "Reduces the programmer's burden of managing threads"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following operating systems use the One-to-One model?",
+      "options": [
+        "Linux",
+        "Windows NT/XP/2000",
+        "Solaris 9 and higher",
+        "Solaris Green Threads"
+      ],
+      "answers": [
+        "Linux",
+        "Windows NT/XP/2000",
+        "Solaris 9 and higher"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "執行緒取消（Thread Cancellation）的兩種方法中，哪一種會立即終止目標執行緒？",
+      "options": [
+        "自動取消（Automatic cancellation）",
+        "異步取消（Asynchronous cancellation）",
+        "協作取消（Cooperative cancellation）",
+        "延遲取消（Deferred cancellation）"
+      ],
+      "answers": [
+        "異步取消（Asynchronous cancellation）"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "In the Windows thread data structure, what blocks are contained in kernel space?",
+      "options": [
+        "KTHREAD",
+        "Thread ID",
+        "ETHREAD",
+        "TEB"
+      ],
+      "answers": [
+        "KTHREAD",
+        "ETHREAD"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "How is Thread-local storage (TLS) different from local variables?",
+      "options": [
+        "TLS is visible across multiple function calls",
+        "TLS is shared among all threads",
+        "Local variables are only visible within a single function call",
+        "Local variables are unique across different threads"
+      ],
+      "answers": [
+        "TLS is visible across multiple function calls",
+        "Local variables are only visible within a single function call"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Amdahl's Law 主要用來識別什麼樣的效能提升？",
+      "options": [
+        "增加額外核心所帶來的效能提升",
+        "增加記憶體所帶來的效能提升",
+        "優化程式碼所帶來的效能提升",
+        "減少 I/O 操作所帶來的效能提升"
+      ],
+      "answers": [
+        "增加額外核心所帶來的效能提升"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What company developed Grand Central Dispatch?",
+      "options": [
+        "Microsoft",
+        "IBM",
+        "Apple",
+        "Google"
+      ],
+      "answers": [
+        "Apple"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "在多執行緒環境中，處理信號的方式可以有哪幾種？",
+      "options": [
+        "將信號傳遞給程序中的每個執行緒",
+        "將信號傳遞給應用該信號的特定執行緒",
+        "指定一個特定執行緒來接收所有信號",
+        "將信號傳遞給程序中的某些特定執行緒"
+      ],
+      "answers": [
+        "將信號傳遞給程序中的每個執行緒",
+        "將信號傳遞給應用該信號的特定執行緒",
+        "指定一個特定執行緒來接收所有信號",
+        "將信號傳遞給程序中的某些特定執行緒"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "使用者層級執行緒（User-levelr threads）的管理主要由誰負責？",
+      "options": [
+        "使用者層級執行緒函式庫",
+        "核心（Kernel）",
+        "應用程式",
+        "硬體"
+      ],
+      "answers": [
+        "使用者層級執行緒函式庫"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What resources are shared by single-threaded processes and multithreaded processes?",
+      "options": [
+        "Files",
+        "Data",
+        "Stack",
+        "Program code"
+      ],
+      "answers": [
+        "Files",
+        "Data",
+        "Program code"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Among the benefits of multithreaded programming, which one is particularly relevant to user interfaces?",
+      "options": [
+        "Responsiveness",
+        "Resource sharing",
+        "Economy",
+        "Scalability"
+      ],
+      "answers": [
+        "Responsiveness"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the advantages of a multithreaded server architecture?",
+      "options": [
+        "The code is more difficult to understand",
+        "The server can service multiple client requests simultaneously",
+        "Thread creation is more lightweight than process creation",
+        "When one thread is blocked, other threads can continue to run"
+      ],
+      "answers": [
+        "The server can service multiple client requests simultaneously",
+        "Thread creation is more lightweight than process creation",
+        "When one thread is blocked, other threads can continue to run"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 5 章：執行緒與多執行緒",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which of the following is an advantage of multithreaded programming?",
+      "options": [
+        "Simplifies code and improves efficiency",
+        "Increases the overhead of process creation",
+        "Reduces resource sharing",
+        "Increases code complexity"
+      ],
+      "answers": [
+        "Simplifies code and improves efficiency"
+      ]
     }
   ]
 });

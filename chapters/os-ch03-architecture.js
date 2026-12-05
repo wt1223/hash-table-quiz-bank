@@ -2647,6 +2647,1337 @@ window.QUIZ_CHAPTERS.push({
         "Shell executes fork() to create process",
         "Executes exec() to load program into process"
       ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which device is not possible for the I/O operation to involve?",
+      "options": [
+        "keyboard",
+        "CPU",
+        "File",
+        "I/O devices"
+      ],
+      "answers": [
+        "CPU"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The program execution service in the operating system services allows the system to load programs into [__1__] .(英文小寫回答)",
+      "options": [],
+      "answers": [
+        "memory"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "在 UNIX 中， [__1__] 包含在系統呼叫介面之下以及實體硬體之上的一切。 (用英文小寫回答 字母間請流一個空白)",
+      "options": [],
+      "answers": [
+        "kernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "關於系統程式（System Programs）的分類，主要包含下列哪些領域？",
+      "options": [
+        "檔案管理與修改",
+        "狀態資訊與程式語言支援",
+        "程式載入與執行、通訊",
+        "處理器電路設計"
+      ],
+      "answers": [
+        "檔案管理與修改",
+        "狀態資訊與程式語言支援",
+        "程式載入與執行、通訊"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In an operating system, what is the function of the fork() system call?",
+      "options": [
+        "Split memory",
+        "Create process",
+        "Terminate process",
+        "Monitoring device"
+      ],
+      "answers": [
+        "Create process"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "MS-DOS 屬於 [__1__] 的作業系統。(英文小寫回答 字母間留一個空白)",
+      "options": [],
+      "answers": [
+        "single tasking"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "[__1__] 是一種小型程式碼，儲存在 ROM 或 EEPROM 中，用於定位核心並將其載入記憶體。(請用英文小寫回答，單字間留一空白)",
+      "options": [],
+      "answers": [
+        "bootstrap loader"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which of the following operating systems is a representative example of a microkernel?",
+      "options": [
+        "MS-DOS",
+        "Linux",
+        "Mach",
+        "Traditional UNIX"
+      ],
+      "answers": [
+        "Mach"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "哪些是 Windows 和 UNIX 系統都有的系統呼叫？",
+      "options": [
+        "裝置管理",
+        "檔案管理",
+        "通訊",
+        "程式控制"
+      ],
+      "answers": [
+        "裝置管理",
+        "檔案管理",
+        "通訊",
+        "程式控制"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "哪個程式用於根據硬體系統的特定配置來建置作業系統？",
+      "options": [
+        "SYSGEN",
+        "GRUB",
+        "Kernighan’s Law",
+        "DTrace"
+      ],
+      "answers": [
+        "SYSGEN"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "一個運行中的程式若需要進行檔案 manipulation 或網路傳輸，必須透過 [__1__] 系統向核心發出請求。(請用小寫英文回答字母間留一個空白)",
+      "options": [],
+      "answers": [
+        "system call"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "下列哪一種使用者介面是以文字行輸入為基礎的？",
+      "options": [
+        "Batch",
+        "CLI",
+        "GUI",
+        "Touchscreen"
+      ],
+      "answers": [
+        "CLI"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "System calls are usually written in the [__1__] language. (用英文小寫回答 字母間請流一個空白)",
+      "options": [],
+      "answers": [
+        "high level"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "大多數現代作業系統採用 [__1__] 方法來實現可動態載入的功能。(用英文小寫回答)",
+      "options": [],
+      "answers": [
+        "modular"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "作業系統提供的一組服務中，哪一組服務無助於使用者？",
+      "options": [
+        "Program execution",
+        "File system operations",
+        "power on",
+        "Communication"
+      ],
+      "answers": [
+        "power on"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "當應用程式發生致命錯誤崩潰時，系統產生的記憶體映像檔通常被稱為？",
+      "options": [
+        "損毀傾印",
+        "核心傾印",
+        "記錄檔",
+        "追蹤清單"
+      ],
+      "answers": [
+        "核心傾印"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "UNIX 的原始版本結構有限，它包含哪些部分？",
+      "options": [
+        "核心",
+        "虛擬機",
+        "載入器",
+        "系統程式"
+      ],
+      "answers": [
+        "核心",
+        "系統程式"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "下列哪些是作業系統提供的使用者介面類型？",
+      "options": [
+        "CLI",
+        "Voice UI",
+        "Touchscreen",
+        "GUI"
+      ],
+      "answers": [
+        "CLI",
+        "Touchscreen",
+        "GUI"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "When the system boots up, it starts executing from a fixed memory location, usually in the [__1__] .(用英文小寫回答)",
+      "options": [],
+      "answers": [
+        "firmware"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "下列哪一個核心結構將儘可能多的功能移至使用者空間，並透過訊息傳遞溝通？",
+      "options": [
+        "簡單結構",
+        "微核心",
+        "模組化核心",
+        "單體核心"
+      ],
+      "answers": [
+        "微核心"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the benefits of a microkernel system structure?",
+      "options": [
+        "Easier to port to new architectures",
+        "Easier to extend",
+        "Performance is better than monolithic kernels",
+        "More secure and reliable"
+      ],
+      "answers": [
+        "Easier to port to new architectures",
+        "Easier to extend",
+        "More secure and reliable"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "A programming interface to request kernel services is known as a [__1__] .(please answer in lowercase english with a space between answers)",
+      "options": [],
+      "answers": [
+        "system call"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "在 Unix/Linux 系統中，用來建立全新行程（Process）的系統呼叫是 [__1__] 。(請用小寫英文回答)",
+      "options": [],
+      "answers": [
+        "fork()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "現代系統最基礎、最核心，用來管理硬體與行程的作業系統主體程式稱為 [__1__] 。(請用小寫英文回答)",
+      "options": [],
+      "answers": [
+        "kernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "哪個方法將盡可能多的功能從核心移到使用者空間？",
+      "options": [
+        "Hybrid system",
+        "modularity",
+        "microkernel",
+        "Single layer"
+      ],
+      "answers": [
+        "microkernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "哪個作業系統的GUI介面被稱為「Aqua」？",
+      "options": [
+        "Linux",
+        "UNIX",
+        "Apple Mac OS X",
+        "Microsoft Windows"
+      ],
+      "answers": [
+        "Apple Mac OS X"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "下列哪些屬於作業系統提供的通訊模型機制？",
+      "options": [
+        "暫存器實體碰撞模型",
+        "網路封包搬移",
+        "訊息傳遞模型（Message passing）",
+        "共用記憶體模型（Shared memory）"
+      ],
+      "answers": [
+        "訊息傳遞模型（Message passing）",
+        "共用記憶體模型（Shared memory）"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "下列哪一個作業系統是歷史上微核心（Microkernel）架構的代表範例？",
+      "options": [
+        "Linux",
+        "MS-DOS",
+        "Mach",
+        "Traditional UNIX"
+      ],
+      "answers": [
+        "Mach"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "作業系統的哪一層結構被稱為 layer 0？",
+      "options": [
+        "應用程式層",
+        "核心（Kernel）",
+        "硬體層",
+        "CLI"
+      ],
+      "answers": [
+        "硬體層"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "以下哪一個是 UNIX 系統常用的 shell？",
+      "options": [
+        "Bash",
+        "Oracle",
+        "Zeta",
+        "Panda"
+      ],
+      "answers": [
+        "Bash"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which tool in Unix/Linux can be used to view system performance and running processes in real-time?",
+      "options": [
+        "GRUB",
+        "DTrace",
+        "SYSGEN",
+        "top"
+      ],
+      "answers": [
+        "top"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "在 UNIX 系統中，核心不提供哪種功能？",
+      "options": [
+        "記憶體管理",
+        "程式的撰寫",
+        "檔案系統",
+        "CPU 排程"
+      ],
+      "answers": [
+        "程式的撰寫"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "作業系統設計的一個重要原則是將政策(policy)與何者分開？",
+      "options": [
+        "user goals",
+        "language",
+        "hardware",
+        "mechanism"
+      ],
+      "answers": [
+        "mechanism"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "用來獲取特定硬體配置資訊以編譯客製化核心的系統生成程式簡稱為 [__1__] 。(請用小寫英文回答)",
+      "options": [],
+      "answers": [
+        "sysgen"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "在多使用者或網路化的電腦系統中，使用者可能希望控制其資訊的使用。這與作業系統的哪項服務相關？",
+      "options": [
+        "File system operations",
+        "Resource allocation",
+        "Communication",
+        "Protection and security"
+      ],
+      "answers": [
+        "Protection and security"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "幾乎所有作業系統都擁有哪種介面？",
+      "options": [
+        "觸控式介面（Touch UI）",
+        "圖形使用者介面（GUI）",
+        "指令列介面（CLI）",
+        "批次介面（Batch）"
+      ],
+      "answers": [
+        "指令列介面（CLI）"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which facilities are commonly provided by background services or daemons?",
+      "options": [
+        "Process scheduling",
+        "Error logging",
+        "Disk checking",
+        "Web browser frontend layout"
+      ],
+      "answers": [
+        "Process scheduling",
+        "Error logging",
+        "Disk checking"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "下列哪一項不是作業系統提供給使用者或程式的主要服務？",
+      "options": [
+        "硬體製造",
+        "使用者介面",
+        "錯誤偵測",
+        "程式執行"
+      ],
+      "answers": [
+        "硬體製造"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "使用者介面中，哪一種是以文字指令操作的？",
+      "options": [
+        "CLI",
+        "Voice UI",
+        "GUI",
+        "Touch Interface"
+      ],
+      "answers": [
+        "CLI"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "The underlying core of the Android system is:",
+      "options": [
+        "Windows NT",
+        "Linux",
+        "BSD",
+        "UNIX"
+      ],
+      "answers": [
+        "Linux"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "what is the name circled in this figure [__1__] ?",
+      "options": [],
+      "answers": [
+        "kernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "根據教材，傳遞參數給作業系統（核心）的三種通用方法包括下列哪些？",
+      "options": [
+        "透過記憶體中的區塊或表格傳遞",
+        "透過暫存器傳遞",
+        "透過網路封包傳遞",
+        "透過堆疊彈入彈出傳遞"
+      ],
+      "answers": [
+        "透過記憶體中的區塊或表格傳遞",
+        "透過暫存器傳遞",
+        "透過堆疊彈入彈出傳遞"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "下列哪些系統呼叫屬於「行程控制（Process Control）」的範疇？",
+      "options": [
+        "chmod()",
+        "fork()",
+        "exit()",
+        "CreateProcess()"
+      ],
+      "answers": [
+        "fork()",
+        "exit()",
+        "CreateProcess()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "當進行核心或系統效能調校（Performance Tuning）時，通常會採用哪些方法？",
+      "options": [
+        "檢視記錄檔或使用 top 工具",
+        "檢視活動的追蹤清單（Trace listings）",
+        "重新購買新顯示卡",
+        "進行分析（Profiling），定期對指令指標進行採樣"
+      ],
+      "answers": [
+        "檢視記錄檔或使用 top 工具",
+        "檢視活動的追蹤清單（Trace listings）",
+        "進行分析（Profiling），定期對指令指標進行採樣"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "MS-DOS 系統中，程式執行後會：",
+      "options": [
+        "在虛擬記憶體中執行",
+        "覆蓋整個記憶體空間",
+        "開啟新行程",
+        "使用背景程序執行"
+      ],
+      "answers": [
+        "覆蓋整個記憶體空間"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "相較於直接使用系統呼叫，使用 API 有哪些好處？",
+      "options": [
+        "程式設計師不需了解系統呼叫的實現方式",
+        "隱藏了大部分作業系統介面的細節",
+        "讓程式碼更有效率",
+        "增加了系統的安全性"
+      ],
+      "answers": [
+        "程式設計師不需了解系統呼叫的實現方式",
+        "隱藏了大部分作業系統介面的細節"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "When the operating system itself fails, the generated file containing kernel memory is called:",
+      "options": [
+        "Crash dump",
+        "System log",
+        "Core dump",
+        "Registry"
+      ],
+      "answers": [
+        "Crash dump"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The live instrumentation tool used in Solaris and macOS to trace system calls is [__1__] .(please answer in lowercase english)",
+      "options": [],
+      "answers": [
+        "dtrace"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "哪些是作業系統提供的功能？",
+      "options": [
+        "程式載入與執行",
+        "程式語言支援",
+        "檔案操作",
+        "狀態資訊"
+      ],
+      "answers": [
+        "程式載入與執行",
+        "程式語言支援",
+        "檔案操作",
+        "狀態資訊"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which statements accurately describe the multitasking program execution in FreeBSD/Unix?",
+      "options": [
+        "User login invokes user's choice of shell",
+        "Process exits must always return error code 100",
+        "Executes exec() to load program into process",
+        "Shell executes fork() to create process"
+      ],
+      "answers": [
+        "User login invokes user's choice of shell",
+        "Executes exec() to load program into process",
+        "Shell executes fork() to create process"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "用來獲取特定硬體組態資訊，以建構出客製化或最佳化核心的程式稱為什麼？",
+      "options": [
+        "Bootstrap",
+        "DTrace",
+        "SYSGEN",
+        "Compiler"
+      ],
+      "answers": [
+        "SYSGEN"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "對於每個錯誤類型，作業系統應該採取適當的行動來確保正確和 [__1__] 的運算。(英文小寫回答)",
+      "options": [],
+      "answers": [
+        "consistent"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "有哪些是作業系統中的系統程式？",
+      "options": [
+        "解譯器",
+        "除錯器",
+        "組譯器",
+        "編譯器"
+      ],
+      "answers": [
+        "解譯器",
+        "除錯器",
+        "組譯器",
+        "編譯器"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What does the \"Protection\" service is OS?",
+      "options": [
+        "Ensure user-friendly interface",
+        "Ensure that the program runs without errors",
+        "Ensure the physical security of the system",
+        "Ensure that all access to system resources is controlled"
+      ],
+      "answers": [
+        "Ensure that all access to system resources is controlled"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "關於作業系統服務中與資源共用（確保系統高效運行）相關的服務，包括下列哪些項目？",
+      "options": [
+        "統計",
+        "資源配置",
+        "保護與安全",
+        "程式執行"
+      ],
+      "answers": [
+        "統計",
+        "資源配置",
+        "保護與安全"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which of the following system calls is used to create a new process in Unix?",
+      "options": [
+        "chmod()",
+        "read()",
+        "fork()",
+        "exit()"
+      ],
+      "answers": [
+        "fork()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In MS-DOS, when a program is executed, it will:",
+      "options": [
+        "Execute in virtual memory",
+        "Use background program execution",
+        "Occupy entire memory space",
+        "Create new process"
+      ],
+      "answers": [
+        "Occupy entire memory space"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "The Android architecture stack includes which of the following components?",
+      "options": [
+        "Application Framework",
+        "Apple Cocoa Touch",
+        "Libraries (Webkit, SQLite)",
+        "Android Runtime & Modified Linux Kernel"
+      ],
+      "answers": [
+        "Application Framework",
+        "Libraries (Webkit, SQLite)",
+        "Android Runtime & Modified Linux Kernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the advantages of implementing an OS in high-level languages like C/C++?",
+      "options": [
+        "Easier to port to other hardware",
+        "Faster development speed",
+        "Execution speed is absolutely faster than pure assembly",
+        "Easier to understand and debug"
+      ],
+      "answers": [
+        "Easier to port to other hardware",
+        "Faster development speed",
+        "Easier to understand and debug"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "[__1__] is a small piece of code stored in ROM or EEPROM that is used to locate the kernel and load it into memory.(Please answer in lowercase English, leaving a space between each word)",
+      "options": [],
+      "answers": [
+        "bootstrap loader"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The small piece of code stored in ROM that locates the kernel and starts it is called [__1__] .(please answer in lowercase english with a space between answers)",
+      "options": [],
+      "answers": [
+        "bootstrap loader"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which operating system architecture moves most functionality out of the kernel?",
+      "options": [
+        "Monolithic",
+        "Hybrid",
+        "DOS",
+        "Microkernel"
+      ],
+      "answers": [
+        "Microkernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "作業系統設計中的「系統目標（System Goals）」通常包括下列哪些期望？",
+      "options": [
+        "介面華麗好玩",
+        "高效且無錯誤（Error-free）",
+        "具備彈性與可靠性",
+        "易於設計、實現與維護"
+      ],
+      "answers": [
+        "高效且無錯誤（Error-free）",
+        "具備彈性與可靠性",
+        "易於設計、實現與維護"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "能夠在生產系統上進行即時動態追蹤與動態檢測（Live Instrumentation）的進階工具為何？",
+      "options": [
+        "top",
+        "DTrace",
+        "Task Manager",
+        "GRUB"
+      ],
+      "answers": [
+        "DTrace"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The three most common APIs are the Win32 API for Windows, the POSIX API for POSIX systems, and the Java API for the [__1__] virtual machine. (用英文小寫回答)",
+      "options": [],
+      "answers": [
+        "java"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "關於 MS-DOS 系統結構，下列敘述何者正確？",
+      "options": [
+        "它屬於簡單結構且介面未良好分離",
+        "它使用微核心結構",
+        "它是多工系統",
+        "它有嚴格的層級保護"
+      ],
+      "answers": [
+        "它屬於簡單結構且介面未良好分離"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "當系統啟動時，會從一個固定的記憶體位置開始執行，該位置通常在 [__1__] 中。(用英文小寫回答)",
+      "options": [],
+      "answers": [
+        "firmware"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "下列哪些作業系統通常被歸類為「混合系統（Hybrid Systems）」？",
+      "options": [
+        "早期極簡的 MS-DOS",
+        "Windows (單體加微核心特性)",
+        "Apple macOS (Mach 核心加 BSD 部分)",
+        "Linux (單體加動態模組)"
+      ],
+      "answers": [
+        "Windows (單體加微核心特性)",
+        "Apple macOS (Mach 核心加 BSD 部分)",
+        "Linux (單體加動態模組)"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "當作業系統本身發生錯誤（核心損毀）時，所產生的記憶體映像檔稱為？",
+      "options": [
+        "系統記錄",
+        "損毀傾印",
+        "核心傾印",
+        "設定登錄"
+      ],
+      "answers": [
+        "損毀傾印"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "現代的作業系統通常是哪種設計模型的混合體？",
+      "options": [
+        "分層式",
+        "單層式",
+        "模組化",
+        "微核心"
+      ],
+      "answers": [
+        "分層式",
+        "模組化",
+        "微核心"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "哪種作業系統通常沒有同時包含 CLI 和 GUI 介面？",
+      "options": [
+        "Microsoft Windows",
+        "MS-DOS",
+        "Apple Mac OS X",
+        "Linux"
+      ],
+      "answers": [
+        "MS-DOS"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "系統呼叫通常與 [__1__] 語言編寫的程式有關。 (用英文小寫回答 字母間請流一個空白)",
+      "options": [],
+      "answers": [
+        "high level"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In the layered approach of an operating system structure, what does layer N represent?",
+      "options": [
+        "User interface",
+        "Kernel modules",
+        "Hardware",
+        "File system"
+      ],
+      "answers": [
+        "User interface"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "The macOS kernel combines Mach microkernel and BSD Unix parts. This architecture is called:",
+      "options": [
+        "Monolithic system",
+        "Hybrid system",
+        "Simple system",
+        "Pure microkernel system"
+      ],
+      "answers": [
+        "Hybrid system"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following are modules supported in modern modular kernels like Solaris?",
+      "options": [
+        "Scheduling classes",
+        "Physical hardware wires",
+        "File systems",
+        "Loadable system calls"
+      ],
+      "answers": [
+        "Scheduling classes",
+        "File systems",
+        "Loadable system calls"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "標準 C 語言函式庫中的 printf() 函數，在 Unix 系統底層是呼叫哪一個系統呼叫？",
+      "options": [
+        "fork()",
+        "read()",
+        "write()",
+        "open()"
+      ],
+      "answers": [
+        "write()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "作業系統的「保護與安全」服務包括哪些內容？",
+      "options": [
+        "控制對資訊的存取",
+        "確保所有對系統資源的存取都受到控制",
+        "透過使用者驗證來防禦外部人員",
+        "防止並行程序相互干擾"
+      ],
+      "answers": [
+        "控制對資訊的存取",
+        "確保所有對系統資源的存取都受到控制",
+        "透過使用者驗證來防禦外部人員",
+        "防止並行程序相互干擾"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "Operating system failure can generate a [__1__] file containing kernel memory.(please answer in lowercase english with a space between answers)",
+      "options": [],
+      "answers": [
+        "crash dump"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What is the name of the virtual machine that runs translated Java bytecode in Android?",
+      "options": [
+        "Mach",
+        "JVM",
+        "Dalvik virtual machine",
+        "Aqua"
+      ],
+      "answers": [
+        "Dalvik virtual machine"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which core design method dynamically loads core components at runtime with object-oriented features?",
+      "options": [
+        "Simple structure",
+        "Layered approach",
+        "Loadable kernel modules",
+        "Monolithic kernel"
+      ],
+      "answers": [
+        "Loadable kernel modules"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "微核心系統結構的好處有哪些？",
+      "options": [
+        "更容易移植到新的架構",
+        "核心模式下執行的程式碼較少，因此更可靠",
+        "效能較高",
+        "更容易擴展"
+      ],
+      "answers": [
+        "更容易移植到新的架構",
+        "核心模式下執行的程式碼較少，因此更可靠",
+        "更容易擴展"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which approach moves as much functionality as possible from the kernel to user space?",
+      "options": [
+        "microkernel",
+        "Single layer",
+        "Hybrid system",
+        "modularity"
+      ],
+      "answers": [
+        "microkernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which of the following is a communication mechanism that uses message passing?",
+      "options": [
+        "Memory-mapped I/O",
+        "Signal Bus",
+        "Shared Library",
+        "Message Passing"
+      ],
+      "answers": [
+        "Message Passing"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "OS的「保護」服務確保?",
+      "options": [
+        "確保系統的物理安全",
+        "確保程式執行沒有錯誤",
+        "確保使用者介面友好",
+        "確保所有對系統資源的存取都受到控制"
+      ],
+      "answers": [
+        "確保所有對系統資源的存取都受到控制"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following operating systems include both CLI and GUI interfaces?",
+      "options": [
+        "Microsoft Windows",
+        "Early pure MS-DOS",
+        "Apple Mac OS X",
+        "Linux"
+      ],
+      "answers": [
+        "Microsoft Windows",
+        "Apple Mac OS X",
+        "Linux"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "作業系統的哪項服務用於追蹤使用者使用了多少及哪種類型的電腦資源？",
+      "options": [
+        "Resource allocation",
+        "Device management",
+        "Account management",
+        "Error detection"
+      ],
+      "answers": [
+        "Account management"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 3 章：作業系統架構",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The UNIX kernel provides file system management, [__1__] , memory management, and other functions of Operation System.(Use uppercase for English acronyms; place a single space between letters.)",
+      "options": [],
+      "answers": [
+        "CPU scheduling"
+      ]
     }
   ]
 });

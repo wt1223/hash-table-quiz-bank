@@ -1281,6 +1281,433 @@ window.QUIZ_CHAPTERS.push({
       "answers": [
         "GPL"
       ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "CPU 執行程式時區分使用者模式與 [__1__] 模式 (請用小寫英文回答)。",
+      "options": [],
+      "answers": [
+        "kernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Process 管理包含哪些活動？",
+      "options": [
+        "Deadlock handling",
+        "Disk formating",
+        "Creating/deleting processes",
+        "Memory management"
+      ],
+      "answers": [
+        "Deadlock handling",
+        "Creating/deleting processes"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "下列哪種儲存媒介的速度最快？",
+      "options": [
+        "Hard disk",
+        "Registers",
+        "Cache",
+        "Main memory"
+      ],
+      "answers": [
+        "Registers"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the cloud computing service models?",
+      "options": [
+        "Hardware as a Service",
+        "IaaS",
+        "SaaS",
+        "FaaS"
+      ],
+      "answers": [
+        "IaaS",
+        "SaaS",
+        "FaaS"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The structure defined by the operating system for program execution is called a [__1__] (please answer in lowercase english).",
+      "options": [],
+      "answers": [
+        "process"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "虛擬機管理程式通常稱為？",
+      "options": [
+        "VMM",
+        "BIOS",
+        "Kernel",
+        "OS"
+      ],
+      "answers": [
+        "VMM"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "透過 [__1__] 的方式，作業系統可由慢速儲存裝置中提取資料到較快速的快取記憶體中。(請用英文小寫)",
+      "options": [],
+      "answers": [
+        "caching"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "中斷 (Interrupt) 的常見類型包含？",
+      "options": [
+        "Software interrupt (Trap/Exception)",
+        "Error-generated",
+        "Networkr-request generated",
+        "Timer interrupt"
+      ],
+      "answers": [
+        "Software interrupt (Trap/Exception)",
+        "Error-generated"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "電腦系統啟動時載入的程式稱為 [__1__] (請用小寫英文回答字母間留一個空白)。",
+      "options": [],
+      "answers": [
+        "bootstrap program"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "即時作業系統 (Real-time OS) 的核心特徵是？",
+      "options": [
+        "固定的時間限制",
+        "圖形化介面",
+        "多使用者",
+        "高效能"
+      ],
+      "answers": [
+        "固定的時間限制"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "保護 (Protection) 機制主要是用來？",
+      "options": [
+        "建立檔案",
+        "控制對系統資源的存取",
+        "管理網路流量",
+        "防禦外部攻擊"
+      ],
+      "answers": [
+        "控制對系統資源的存取"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "作業系統定義程式執行時的結構稱為 [__1__] (請用小寫英文回答)。",
+      "options": [],
+      "answers": [
+        "process"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "When executing programs, the CPU distinguishes between user mode and [__1__] mode (please answer in lowercase english).",
+      "options": [],
+      "answers": [
+        "kernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the cache management problems?",
+      "options": [
+        "Interrupt handling",
+        "Cache coherency",
+        "Cache size",
+        "Replacement policy"
+      ],
+      "answers": [
+        "Cache coherency",
+        "Cache size",
+        "Replacement policy"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "作業系統為了區分使用者程式與核心程式，提供了什麼來保障系統安全？",
+      "options": [
+        "Virtualization",
+        "Dual-mode operationClustering",
+        "Clustering",
+        "Multiprocessing"
+      ],
+      "answers": [
+        "Dual-mode operationClustering"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "作業系統為了將檔案映射到二級儲存體，通常會建立 [__1__] (請用小寫英文回答 字母間留一空白)。",
+      "options": [],
+      "answers": [
+        "file system"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "儲存裝置階層的特性包含？",
+      "options": [
+        "Capacity",
+        "Cost",
+        "Volatility",
+        "Speed"
+      ],
+      "answers": [
+        "Capacity",
+        "Cost",
+        "Volatility",
+        "Speed"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What is the program that runs at all times on the computer?",
+      "options": [
+        "Shell",
+        "Kernel",
+        "Driver",
+        "Application"
+      ],
+      "answers": [
+        "Kernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which linked list structure is suitable for cyclic resource management?",
+      "options": [
+        "Binary search tree",
+        "Circular linked list",
+        "Doubly linked list",
+        "Singly linked list"
+      ],
+      "answers": [
+        "Circular linked list"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "In virtualization technology, the software that provides virtualization services is called [__1__] (Please answer using lowercase English abbreviations).",
+      "options": [],
+      "answers": [
+        "vmm"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the goals of the operating system?",
+      "options": [
+        "Solve user problems",
+        "Use hardware efficiently",
+        "Make computer convenient",
+        "Execute user programs"
+      ],
+      "answers": [
+        "Solve user problems",
+        "Use hardware efficiently",
+        "Make computer convenient",
+        "Execute user programs"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "Through the method of [__1__] , the operating system can retrieve data from slow storage devices into faster cache memory. (Please use lowercase English letters)",
+      "options": [],
+      "answers": [
+        "caching"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "電腦系統中執行時最核心且永遠在運作的程式是？",
+      "options": [
+        "Driver",
+        "Application",
+        "Kernel",
+        "Shell"
+      ],
+      "answers": [
+        "Kernel"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What data structures are common in the kernel?",
+      "options": [
+        "Array",
+        "Doubly linked list",
+        "Binary search tree",
+        "Circular linked list"
+      ],
+      "answers": [
+        "Doubly linked list",
+        "Binary search tree",
+        "Circular linked list"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What does dual-mode operation use to distinguish modes?",
+      "options": [
+        "System calls",
+        "Privileged instructions",
+        "Mode bit",
+        "Interrupt vectors"
+      ],
+      "answers": [
+        "Privileged instructions",
+        "Mode bit"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "雲端運算的類型包含公共雲、私有雲以及 [__1__] 雲 (請用小寫英文回答)。",
+      "options": [],
+      "answers": [
+        "hybrid"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "When memory is insufficient, [__1__] allows the execution of processes not completely in memory (please answer in lowercase english with a space between letters).",
+      "options": [],
+      "answers": [
+        "virtual memory"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are storage management activities?",
+      "options": [
+        "Caching",
+        "File-system management",
+        "Mass-storage management",
+        "I/O subsystem management"
+      ],
+      "answers": [
+        "Caching",
+        "File-system management",
+        "Mass-storage management",
+        "I/O subsystem management"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 2 章：作業系統基礎",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What is the program that initializes the computer and loads the OS kernel called?",
+      "options": [
+        "Assembler",
+        "Compiler",
+        "Bootstrap program",
+        "Linker"
+      ],
+      "answers": [
+        "Bootstrap program"
+      ]
     }
   ]
 });

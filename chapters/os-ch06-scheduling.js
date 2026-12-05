@@ -5444,6 +5444,129 @@ window.QUIZ_CHAPTERS.push({
         "It can undo the efforts of a good scheduling algorithm in the guest",
         "It can affect the time-of-day clocks in guests"
       ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What is the core objective of CPU scheduling?",
+      "options": [
+        "Minimize code complexity",
+        "Maximize I/O wait time",
+        "Decrease CPU utilization",
+        "Maximize CPU utilization"
+      ],
+      "answers": [
+        "Maximize CPU utilization"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "Process Burst Time P1 20 P2 3 P3 7 Use Round Robin (RR) to schedule the above process. The following is the process of scheduling time from left to right (A to H represent the processed block H. There may be a schedule after the block, which is ignored because it is not in the question to be asked. Do not show) If TQ = 4, what is the order of A~H? Answer format: P0->P2->P4->P6->P5->P6 Format errors do not count [__1__]",
+      "options": [],
+      "answers": [
+        "P1->P2->P3->P1->P3->P1->P1->P1"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In priority scheduling, what is the solution to the problem of 'starvation'?",
+      "options": [
+        "Increasing the time quantum",
+        "Setting all priorities to be the same",
+        "Aging",
+        "Using Round Robin scheduling"
+      ],
+      "answers": [
+        "Aging"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "Hard real-time systems scheduling must guarantee that a task is completed within its [__1__] .(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "deadline"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "How is aging implemented in Multilevel Feedback Queue scheduling?",
+      "options": [
+        "By reducing the number of queues for a process",
+        "By increasing the waiting time",
+        "By giving each process a fixed time quantum",
+        "By allowing a process to move between queues"
+      ],
+      "answers": [
+        "By allowing a process to move between queues"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the characteristics of Windows scheduling?",
+      "options": [
+        "There is a queue for each priority level",
+        "It uses priority-based preemptive scheduling",
+        "It has a 32-level priority scheme",
+        "It can boost thread priorities"
+      ],
+      "answers": [
+        "There is a queue for each priority level",
+        "It uses priority-based preemptive scheduling",
+        "It has a 32-level priority scheme",
+        "It can boost thread priorities"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What methods can be used to estimate the length of the next CPU burst?",
+      "options": [
+        "Setting α=1 to only consider the last burst",
+        "Asking the user",
+        "Using exponential averaging of previous CPU bursts",
+        "Using a constant value"
+      ],
+      "answers": [
+        "Setting α=1 to only consider the last burst",
+        "Asking the user",
+        "Using exponential averaging of previous CPU bursts"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In scheduling algorithm evaluation, what method uses a predetermined workload to define the performance of each algorithm?",
+      "options": [
+        "Implementation",
+        "Simulations",
+        "Deterministic modeling",
+        "Queueing models"
+      ],
+      "answers": [
+        "Deterministic modeling"
+      ]
     }
   ]
 });

@@ -1883,6 +1883,373 @@ window.QUIZ_CHAPTERS.push({
       "answers": [
         "foreground"
       ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "以下哪些是作業系統中的佇列？",
+      "options": [
+        "作業佇列",
+        "交換佇列",
+        "就緒佇列",
+        "設備佇列"
+      ],
+      "answers": [
+        "作業佇列",
+        "就緒佇列",
+        "設備佇列"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "A [__1__] abstracts the procedure calls between processes in a networked system. (Please answer in lowercase English and leave a blank between words)",
+      "options": [],
+      "answers": [
+        "remote procedure call"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What is the main issue with the shared memory communication model?",
+      "options": [
+        "finding the server",
+        "synchronization",
+        "message passing",
+        "message capacity"
+      ],
+      "answers": [
+        "synchronization"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "A process is organized into several parts in memory, where the [__1__] contains temporary data such as function parameters, return addresses, and local variables. (Please answer using English abbreviations and uppercase letters.)",
+      "options": [],
+      "answers": [
+        "PCB"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In a process state diagram, what completes the transition from the \"ready\" state to the \"running\" state?",
+      "options": [
+        "event wait",
+        "interrupt",
+        "I/O completion",
+        "scheduler dispatch"
+      ],
+      "answers": [
+        "scheduler dispatch"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In UNIX systems, which system call is used to replace a process's memory space and load a new program?",
+      "options": [
+        "exec()",
+        "exit()",
+        "wait()",
+        "fork()"
+      ],
+      "answers": [
+        "exec()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which two IPC systems are based on message passing?",
+      "options": [
+        "Windows's LPC",
+        "Mach",
+        "Java's RMI",
+        "POSIX shared memory"
+      ],
+      "answers": [
+        "Windows's LPC",
+        "Mach"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following are multitasking limitations in the iOS mobile system?",
+      "options": [
+        "allows only one foreground process",
+        "background processes have no restrictions",
+        "allows multiple background processes",
+        "allows multiple foreground processes"
+      ],
+      "answers": [
+        "allows only one foreground process",
+        "allows multiple background processes"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which term is often used interchangeably with \"process\"?",
+      "options": [
+        "memory block",
+        "file",
+        "job",
+        "thread"
+      ],
+      "answers": [
+        "job"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the two models of communication between processes?",
+      "options": [
+        "pipes",
+        "message passing",
+        "shared memory",
+        "mailbox"
+      ],
+      "answers": [
+        "message passing",
+        "shared memory"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following are characteristics of Remote Procedure Calls (RPC)?",
+      "options": [
+        "uses stubs to locate the server and marshal parameters",
+        "abstracts procedure calls in a network system",
+        "requires a parent-child relationship",
+        "uses External Data Representation (XDR) format for data handling"
+      ],
+      "answers": [
+        "uses stubs to locate the server and marshal parameters",
+        "abstracts procedure calls in a network system",
+        "uses External Data Representation (XDR) format for data handling"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following are process execution options?",
+      "options": [
+        "parent and child execute concurrently",
+        "parent waits for the child process to terminate",
+        "the child process must also terminate when the parent process terminates",
+        "the child process can inherit the parent's state"
+      ],
+      "answers": [
+        "parent and child execute concurrently",
+        "parent waits for the child process to terminate"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In direct communication, is a link established automatically?",
+      "options": [
+        "No, it needs to be established manually",
+        "Only after a message is received",
+        "Yes, as long as processes explicitly name each other",
+        "Only after a message is sent"
+      ],
+      "answers": [
+        "Yes, as long as processes explicitly name each other"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "以下哪些是遠端程序呼叫（RPC）的特點？",
+      "options": [
+        "使用樁（stubs）來定位伺服器並封送參數",
+        "使用外部資料表示法（XDL）格式處理資料",
+        "抽象化了網路系統中的程序呼叫",
+        "需要親屬關係"
+      ],
+      "answers": [
+        "使用樁（stubs）來定位伺服器並封送參數",
+        "使用外部資料表示法（XDL）格式處理資料",
+        "抽象化了網路系統中的程序呼叫"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What are the possible resource-sharing options when a parent process creates a child process?",
+      "options": [
+        "parent and child share all resources",
+        "child process shares a subset of the parent's resources",
+        "parent transfers all resources to the child process",
+        "parent and child do not share resources"
+      ],
+      "answers": [
+        "parent and child share all resources",
+        "child process shares a subset of the parent's resources",
+        "parent and child do not share resources"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In a process state diagram, what causes a transition from \"running\" to \"waiting\"?",
+      "options": [
+        "I/O or event wait",
+        "Scheduler dispatch",
+        "An interrupt",
+        "I/O or event completion"
+      ],
+      "answers": [
+        "I/O or event wait"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "If a child process remains after its parent process has terminated without the parent calling wait(), the child becomes an [__1__] process. (Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "orphan"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The process control block (PCB) contains information associated with each process, also known as the [__1__] .(Please answer in lowercase English and leave a blank between words)",
+      "options": [],
+      "answers": [
+        "process control block"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The long-term scheduler controls the degree of [__1__] , which refers to the number of processes existing in memory at the same time. (Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "multiprogramming"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "After a process completes its last statement, what system call does it use to request the operating system to delete it?",
+      "options": [
+        "exit()",
+        "exec()",
+        "fork()",
+        "abort()"
+      ],
+      "answers": [
+        "exit()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "UNIX系統中，哪一個系統呼叫用來替換程序的記憶體空間，載入一個新程式？",
+      "options": [
+        "fork()",
+        "exit()",
+        "exec()",
+        "wait()"
+      ],
+      "answers": [
+        "exec()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "以下哪些是命名管道（Named Pipes）的特性？",
+      "options": [
+        "單向通訊",
+        "雙向通訊",
+        "不需要有父行程與子行程關係",
+        "需要有父行程與子行程關係"
+      ],
+      "answers": [
+        "雙向通訊",
+        "不需要有父行程與子行程關係"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What is the time for a context switch considered?",
+      "options": [
+        "overhead for the system",
+        "effective time for the process",
+        "normal system operation",
+        "useful work for the system"
+      ],
+      "answers": [
+        "overhead for the system"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 4 章：程序與 IPC",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "In the Mach IPC system, the message passing system calls include msg_send(), msg_receive(), and [__1__] .(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "msg_rpc()"
+      ]
     }
   ]
 });

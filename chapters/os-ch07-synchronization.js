@@ -4203,6 +4203,605 @@ window.QUIZ_CHAPTERS.push({
       "answers": [
         "openmp"
       ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "Starvation refers to a process being indefinitely [__1__] .(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "blocking"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which mechanisms are used for synchronization in Java?",
+      "options": [
+        "The Semaphore class",
+        "The ReentrantLock class",
+        "The synchronized keyword",
+        "Transactional memory"
+      ],
+      "answers": [
+        "The Semaphore class",
+        "The ReentrantLock class",
+        "The synchronized keyword"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "下列哪項不屬於操作系統的經典同步問題？",
+      "options": [
+        "讀者-寫者問題",
+        "銀行家演算法",
+        "哲學家進餐問題",
+        "生產者-消費者問題"
+      ],
+      "answers": [
+        "銀行家演算法"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Regarding semaphores without busy waiting, which of the following statements are correct?",
+      "options": [
+        "The block() operation places the process on the waiting queue",
+        "The wakeup() operation moves a process from the waiting queue to the ready queue",
+        "The value of S->value can be less than 0",
+        "It has an associated waiting queue"
+      ],
+      "answers": [
+        "The block() operation places the process on the waiting queue",
+        "The wakeup() operation moves a process from the waiting queue to the ready queue",
+        "The value of S->value can be less than 0",
+        "It has an associated waiting queue"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following synchronization mechanisms are implemented using atomic hardware instructions?",
+      "options": [
+        "Semaphore",
+        "Compare-and-Swap",
+        "Mutex Lock",
+        "Test-and-Set"
+      ],
+      "answers": [
+        "Compare-and-Swap",
+        "Mutex Lock",
+        "Test-and-Set"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What problem do Solaris synchronization mechanisms, such as adaptive mutexes, primarily aim to solve?",
+      "options": [
+        "Performance and efficiency",
+        "Busy waiting",
+        "Memory management",
+        "Code complexity"
+      ],
+      "answers": [
+        "Performance and efficiency"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "哪種同步工具提供了 wait() 和 signal() 兩個原子操作？",
+      "options": [
+        "Mutex Lock",
+        "Spinlock",
+        "Semaphore",
+        "Monitor"
+      ],
+      "answers": [
+        "Semaphore"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The acquire() and release() operations must be [__1__] to avoid race conditions.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "atomic"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "[__1__] 要求，一個程序請求進入其臨界區後，在該請求被授予之前，其他程序被允許進入其臨界區的次數必須有一個界限。(Please answer in lowercase English, leaving a space between each word)",
+      "options": [],
+      "answers": [
+        "bounded waiting"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In Java, which keyword can be used to ensure the atomicity of a method or code block?",
+      "options": [
+        "atomic",
+        "volatile",
+        "synchronized",
+        "transient"
+      ],
+      "answers": [
+        "synchronized"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "在一個搶佔式核心（preemptive kernel）中，哪些情況可能導致程序被搶佔？",
+      "options": [
+        "當它等待事件完成時",
+        "當它從核心模式切換到用戶模式",
+        "當它從用戶模式切換到核心模式",
+        "當中斷發生時"
+      ],
+      "answers": [
+        "當它從用戶模式切換到核心模式",
+        "當中斷發生時"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Solaris 作業系統中的自適應互斥鎖（adaptive mutex）在什麼情況下會從忙碌等待轉換為阻塞？",
+      "options": [
+        "鎖被短暫持有",
+        "鎖被另一個CPU上的執行緒持有",
+        "鎖被非運行狀態的執行緒持有",
+        "鎖沒有被持有"
+      ],
+      "answers": [
+        "鎖被非運行狀態的執行緒持有"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "當一個程序在臨界區內執行時，沒有其他程序可以進入其臨界區。這描述了哪一個解決臨界區問題的要求？",
+      "options": [
+        "互斥",
+        "進度",
+        "原子性",
+        "有限等待"
+      ],
+      "answers": [
+        "互斥"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "許多系統提供對實現臨界區程式碼的硬體 [__1__] 。(請用小寫英文回答)",
+      "options": [],
+      "answers": [
+        "support"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Regarding a Semaphore, which of the following statements are correct?",
+      "options": [
+        "It is a high-level abstraction",
+        "Its operations are atomic",
+        "It is an integer variable",
+        "It can solve various synchronization problems"
+      ],
+      "answers": [
+        "Its operations are atomic",
+        "It is an integer variable",
+        "It can solve various synchronization problems"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following are synchronization mechanisms belonging to the operating system kernel?",
+      "options": [
+        "Condition variables",
+        "Spinlocks",
+        "Semaphores",
+        "Mutexes"
+      ],
+      "answers": [
+        "Condition variables",
+        "Spinlocks",
+        "Semaphores",
+        "Mutexes"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which hardware instruction can atomically test a memory word and set its value?",
+      "options": [
+        "wait()",
+        "compare_and_swap()",
+        "test_and_set()",
+        "signal()"
+      ],
+      "answers": [
+        "test_and_set()"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "When a process invokes the x.wait() operation, it is suspended until another process invokes x. [__1__] .(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "signal"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "In the bounded-buffer problem, wait(empty) and wait(mutex) are both used in the [__1__] process.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "producer"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "哪一個是哲學家進餐問題的解決方案之一？",
+      "options": [
+        "使用一個信號量",
+        "使用自旋鎖",
+        "使用一個監視器",
+        "禁用中斷"
+      ],
+      "answers": [
+        "使用一個監視器"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In the Readers-Writers problem, multiple readers can access the shared dataset at the same time, but how about a writer?",
+      "options": [
+        "Can only access when there are no readers or writers",
+        "Has priority over readers",
+        "Can access at any time",
+        "Must compete with other readers"
+      ],
+      "answers": [
+        "Can only access when there are no readers or writers"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "A monitor is a high-level abstraction that is an [__1__] data type, and its internal variables are only accessible by code within the monitor.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "abstract"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "A simple semaphore solution to the Dining Philosophers Problem can lead to a [__1__] .(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "deadlock"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What problems can the solution to the Readers-Writers Problem have?",
+      "options": [
+        "Starvation",
+        "Livelock",
+        "Deadlock",
+        "Priority inversion"
+      ],
+      "answers": [
+        "Starvation",
+        "Deadlock"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The [__1__] requirement states that a bound must exist on the number of times that other processes are allowed to enter their critical sections after a process has made a request to enter its critical section and before that request is granted.(請用小寫英文回答 字母間留一個空白)",
+      "options": [],
+      "answers": [
+        "bounded waiting"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "當一個程序從等待佇列中被喚醒時，它會被放入哪一個佇列？",
+      "options": [
+        "阻塞佇列",
+        "就緒佇列",
+        "運行佇列",
+        "終止佇列"
+      ],
+      "answers": [
+        "就緒佇列"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "臨界區（Critical-section）是指程序中哪一部分的程式碼？",
+      "options": [
+        "呼叫系統服務的區段",
+        "執行I/O操作的區段",
+        "產生新行程的區段",
+        "改變共享變數的區段"
+      ],
+      "answers": [
+        "改變共享變數的區段"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "In Linux, a [__1__] is a hybrid synchronization mechanism that provides efficient mutex between user space and the kernel.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "futex"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "監視器是一種高階抽象概念，它是一個 [__1__] 資料型別，其內部變數只能被監視器內的程式碼存取。(請用小寫英文回答)",
+      "options": [],
+      "answers": [
+        "abstract"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In the Solaris operating system, when does an adaptive mutex switch from busy waiting to blocking?",
+      "options": [
+        "When the lock is held by a non-run-state thread",
+        "When the lock is held by a thread on another CPU",
+        "When the lock is held for a short period",
+        "When the lock is not held"
+      ],
+      "answers": [
+        "When the lock is held by a non-run-state thread"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which locking mechanisms are implemented using atomic hardware instructions?",
+      "options": [
+        "Read-write locks",
+        "Spinlocks",
+        "Mutexes",
+        "Semaphores"
+      ],
+      "answers": [
+        "Spinlocks",
+        "Mutexes"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "In the Bounded-Buffer Problem, the wait() operation is used for which semaphores?",
+      "options": [
+        "empty",
+        "full",
+        "mutex",
+        "synch"
+      ],
+      "answers": [
+        "empty",
+        "mutex"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "When a process is woken up from a waiting queue, which queue is it placed in?",
+      "options": [
+        "The terminated queue",
+        "The blocked queue",
+        "The running queue",
+        "The ready queue"
+      ],
+      "answers": [
+        "The ready queue"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "在Reader-Writer問題中，允許多個Reader同時存取共享資料集，但Writer則如何？",
+      "options": [
+        "必須與其他讀者競爭",
+        "優先於讀者存取",
+        "只能在沒有讀者或寫者時存取",
+        "隨時可以存取"
+      ],
+      "answers": [
+        "只能在沒有讀者或寫者時存取"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In the Dining Philosophers Problem, what is the shared dataset?",
+      "options": [
+        "Forks",
+        "Knives",
+        "Bread",
+        "Rice"
+      ],
+      "answers": [
+        "Rice"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "The Dining-Philosophers Problem is a classic synchronization problem used to test what?",
+      "options": [
+        "Message passing mechanisms",
+        "New synchronization schemes",
+        "Resource allocation algorithms",
+        "Locking performance"
+      ],
+      "answers": [
+        "New synchronization schemes"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which of the following synchronization tools is a busy-waiting lock mechanism?",
+      "options": [
+        "Mutex Lock",
+        "Monitor",
+        "Condition Variable",
+        "Semaphore with waiting queue"
+      ],
+      "answers": [
+        "Mutex Lock"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "The sequence of read-write operations in transactional memory are performed [__1__] .(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "atomically"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "下列哪種機制確保只有一個程序可以同時在監視器（monitor）內活躍？",
+      "options": [
+        "抽象資料型別",
+        "互斥鎖",
+        "訊號量",
+        "條件變數"
+      ],
+      "answers": [
+        "互斥鎖"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 7 章：程序同步",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Regarding functional programming languages, which of the following statements are correct?",
+      "options": [
+        "Variables are immutable",
+        "Erlang and Scala are examples of such languages",
+        "They can avoid data races",
+        "They do not maintain state"
+      ],
+      "answers": [
+        "Variables are immutable",
+        "Erlang and Scala are examples of such languages",
+        "They can avoid data races",
+        "They do not maintain state"
+      ]
     }
   ]
 });

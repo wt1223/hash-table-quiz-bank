@@ -3613,6 +3613,359 @@ window.QUIZ_CHAPTERS.push({
       "answers": [
         "dining-philosophers"
       ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "為了打破死結,一種方法是通過 [__1__] 來終止一個或多個進程。(請用小寫英文回答)",
+      "options": [],
+      "answers": [
+        "preemption"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "[__1__] is a method of deadlock avoidance that ensures the system will not enter an unsafe state by carefully allocating resources.(Please answer in lowercase English, leaving a space between each word)",
+      "options": [],
+      "answers": [
+        "banker's algorithm"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following are advantages of deadlock handling methods?",
+      "options": [
+        "Deadlock prevention: simple to implement",
+        "Deadlock detection and recovery: practical and no prior information needed",
+        "Deadlock avoidance: can handle multiple resource instances",
+        "Deadlock avoidance: high resource utilization"
+      ],
+      "answers": [
+        "Deadlock detection and recovery: practical and no prior information needed",
+        "Deadlock avoidance: can handle multiple resource instances",
+        "Deadlock avoidance: high resource utilization"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "In the \"process termination\" strategy for deadlock recovery which type of process is usually prioritized for termination?",
+      "options": [
+        "The process that started most recently",
+        "The process that started first",
+        "The process that has the most overhead",
+        "The process that consumes the most resources"
+      ],
+      "answers": [
+        "The process that has the most overhead"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "死結偵測（Deadlock Detection）的缺點是什麼？",
+      "options": [
+        "可能導致不必要的程序終止",
+        "可能會有較高的系統開銷",
+        "需要預先知道所有程序的最大資源需求",
+        "無法解決死結問題"
+      ],
+      "answers": [
+        "可能會有較高的系統開銷"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "資源分配圖中，哪些條件可以指示潛在的死結？",
+      "options": [
+        "沒有任何邊從程序指向資源",
+        "圖中存在循環",
+        "圖中沒有循環",
+        "圖中存在多個循環"
+      ],
+      "answers": [
+        "圖中存在循環",
+        "圖中存在多個循環"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "In deadlock recovery which of the following strategies might lead to starvation?",
+      "options": [
+        "Process termination",
+        "Resource preemption",
+        "Resource release",
+        "Rollback"
+      ],
+      "answers": [
+        "Process termination",
+        "Resource preemption",
+        "Rollback"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "In deadlock recovery , [__1__] is the strategy of selecting and aborting one or more deadlocked processes to break the deadlock.(Please answer in lowercase English, leaving a space between each word)",
+      "options": [],
+      "answers": [
+        "process termination"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "循環等待（Circular Wait）條件的定義是什麼？",
+      "options": [
+        "一個程序集合{P0, P1, ..., Pn}，其中P0等待P1佔用的資源",
+        "一個程序請求多個資源",
+        "一個程序集合{P0, P1, ..., Pn}，其中P0等待P1佔用的資源，P1等待P2佔用的資源，...，Pn-1等待Pn佔用的資源，Pn等待P0佔用的資源",
+        "一個程序被一個以上程序佔用"
+      ],
+      "answers": [
+        "一個程序集合{P0, P1, ..., Pn}，其中P0等待P1佔用的資源，P1等待P2佔用的資源，...，Pn-1等待Pn佔用的資源，Pn等待P0佔用的資源"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "以下哪一項不是死結恢復的方法？",
+      "options": [
+        "獲取更多資源",
+        "全部程序終止",
+        "部分程序終止",
+        "釋放搶佔資源"
+      ],
+      "answers": [
+        "獲取更多資源"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "死結（Deadlock）發生的四個必要條件包括哪些？",
+      "options": [
+        "資源分配圖,資源請求圖",
+        "互斥,佔用與等待",
+        "安全狀態,不安全狀態",
+        "無搶佔,循環等待"
+      ],
+      "answers": [
+        "互斥,佔用與等待",
+        "無搶佔,循環等待"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "When a deadlock detection algorithm finds a deadlock which of the following can be used as subsequent recovery steps?",
+      "options": [
+        "Restarting the system",
+        "Resource preemption",
+        "Process termination",
+        "Ignoring the deadlock"
+      ],
+      "answers": [
+        "Resource preemption",
+        "Process termination"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "[__1__] 是死結避免演算法的一種，專門用於處理每種資源類型只有單一實例的情況。(請用小寫英文回答 需要做字母連接的兩個文字用 - ,單字間留一個空白)",
+      "options": [],
+      "answers": [
+        "resource-allocation graph algorithm"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "What is a disadvantage of Deadlock Detection?",
+      "options": [
+        "It may lead to unnecessary process terminations",
+        "It cannot solve the deadlock problem",
+        "It requires prior knowledge of maximum resource needs",
+        "It can have a high system overhead"
+      ],
+      "answers": [
+        "It can have a high system overhead"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "To prevent deadlocks the [__1__] condition can be broken by requiring a process to request all its resources before it starts.(Please answer in lowercase English, leaving a space between each word)",
+      "options": [],
+      "answers": [
+        "hold and wait"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "[__1__] is a part of the deadlock detection algorithm that runs periodically to check for deadlocks in the system.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "detection"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which type of resources does the Mutual Exclusion condition apply to?",
+      "options": [
+        "Reusable resources",
+        "Non-shared resources",
+        "Shared resources",
+        "Preemptable resources"
+      ],
+      "answers": [
+        "Non-shared resources"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "Deadlock [__1__] is a method that allows a system to enter an unsafe state when a deadlock occurs and handles it afterwards.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "detection"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "死結預防的一個缺點是可能會導致低 [__1__] 。(請用小寫英文回答 單字間留一個空白)",
+      "options": [],
+      "answers": [
+        "resource utilization"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following are preemptable resources?",
+      "options": [
+        "Printer",
+        "CPU",
+        "Memory",
+        "File"
+      ],
+      "answers": [
+        "CPU",
+        "Memory"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "In deadlock recovery which factors might influence the choice of a victim process to terminate?",
+      "options": [
+        "Process priority",
+        "Time the process has been running",
+        "Overhead of terminating the process",
+        "Number of resources the process has used"
+      ],
+      "answers": [
+        "Process priority",
+        "Time the process has been running",
+        "Overhead of terminating the process",
+        "Number of resources the process has used"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "死結避免(Deadlock Avoidance)演算法可以確保系統不會進入 [__1__] 狀態。(請用小寫英文回答)",
+      "options": [],
+      "answers": [
+        "unsafe"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which deadlock recovery method involves aborting one or more deadlocked processes to break the cycle?",
+      "options": [
+        "Resource release",
+        "Resource termination",
+        "Process termination",
+        "Resource preemption"
+      ],
+      "answers": [
+        "Process termination"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What elements does a Resource-Allocation Graph include?",
+      "options": [
+        "Request edges",
+        "Process nodes",
+        "Assignment edges",
+        "Resource nodes"
+      ],
+      "answers": [
+        "Request edges",
+        "Process nodes",
+        "Assignment edges",
+        "Resource nodes"
+      ]
     }
   ]
 });
