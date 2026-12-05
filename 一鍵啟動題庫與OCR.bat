@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title 雜湊表題庫與本地 OCR 伺服器
+title 多課程題庫與本地 OCR 伺服器
 
 set "QUIZ_HTML=%~dp0index.html"
 set "OCR_SERVER=%~dp0..\screenshot-ocr\local-server\server.py"
@@ -72,15 +72,23 @@ if errorlevel 1 (
 )
 
 set "QUIZ_WEB_URL=https://wt1223.github.io/hash-table-quiz-bank/"
-echo 正在開啟題庫網頁：%QUIZ_WEB_URL%
-echo （若無網路，亦可開啟本地備用網址：http://127.0.0.1:8765/）
-start "" "%QUIZ_WEB_URL%"
+"%PYTHON_EXE%" -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=1.2)" >nul 2>&1
+if not errorlevel 1 (
+    echo [提示] 本地 RapidOCR 伺服器（http://127.0.0.1:8765）已在執行中。
+    echo 正在直接開啟題庫網頁：%QUIZ_WEB_URL%
+    start "" "%QUIZ_WEB_URL%"
+    timeout /t 2 /nobreak >nul
+    exit /b 0
+)
 
 echo 正在啟動 RapidOCR（PP-OCRv5）本地辨識伺服器...
 echo 使用 Python：%PYTHON_EXE%
+echo 伺服器就緒後（約 3 秒）將自動開啟題庫網頁：%QUIZ_WEB_URL%
+echo （若無網路，亦可開啟本地備用網址：http://127.0.0.1:8765/）
 echo （使用截圖查題期間請保持此視窗開啟，可縮小至工作列）
 echo.
 
+start "" /b "%PYTHON_EXE%" -c "import time, webbrowser; time.sleep(3); webbrowser.open('https://wt1223.github.io/hash-table-quiz-bank/')"
 "%PYTHON_EXE%" "%OCR_SERVER%"
 
 echo.
