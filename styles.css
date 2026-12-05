@@ -1873,6 +1873,127 @@ body.is-admin-logged-in .admin-only-action {
   gap: 6px;
 }
 
+/* HTML 批次查題彈窗樣式 */
+.batch-lookup-dialog {
+  width: min(860px, calc(100vw - 28px));
+}
+
+.batch-lookup-text-fallback {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.batch-lookup-text-fallback summary {
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}
+
+.batch-lookup-text-body {
+  margin-top: 8px;
+}
+
+.batch-lookup-list {
+  max-height: 410px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 2px;
+}
+
+.batch-lookup-item {
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.batch-lookup-item.is-missing {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+
+.batch-lookup-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.lookup-similar-ref {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.lookup-answer-box {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lookup-answer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.lookup-letter-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--success-solid);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.lookup-answer-text {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--success);
+  word-break: break-word;
+}
+
+.lookup-empty-ans {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.lookup-empty-ans.is-pending {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+}
+
+.lookup-empty-ans.is-missing {
+  background: var(--surface);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
 @media (max-width: 520px) {
   .backup-status-grid {
     grid-template-columns: 1fr;

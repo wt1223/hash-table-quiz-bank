@@ -23,6 +23,7 @@
       </div>
       <div class="header-actions">
         <button id="cloudAuthBtn" class="btn" type="button" title="登入 Google 帳號以啟用雲端即時寫入同步">☁️ 雲端：連線中...</button>
+        <button id="openBatchLookupBtn" class="btn" type="button" title="上傳或拖放測驗 HTML／貼上多題文字，逐題對照官方解答">📋 批次查題</button>
         <button id="openManageBtn" class="btn btn-primary" type="button">＋ 新增／匯入題目</button>
         <button id="toggleQuizBtn" class="btn" type="button" aria-pressed="false">隱藏答案（測驗模式）</button>
         <button id="toggleThemeBtn" class="btn" type="button" aria-label="切換顯示主題">主題：跟隨系統</button>
@@ -36,7 +37,8 @@
         <input
           id="searchInput"
           type="search"
-          placeholder="輸入關鍵字搜尋，或直接 Ctrl+V 貼上題目截圖辨識查題..."
+          placeholder="搜尋關鍵字（支援 OR / |、-排除詞、&quot;片語&quot;、中英縮寫），或 Ctrl+V 貼圖查題..."
+          title="進階語法範例：線性 | 二次 -陣列、cas、&quot;race condition&quot;"
           autocomplete="off"
         />
         <div class="search-inline-actions">
@@ -425,6 +427,64 @@
     </section>
   </dialog>
 
+  <!-- HTML 批次查題彈窗（不混入題庫管理，逐題對照解答與反查本卷選項代號） -->
+  <dialog id="batchLookupDialog" class="batch-lookup-dialog" closedby="any" aria-labelledby="batchLookupTitle">
+    <div class="dialog-header">
+      <h2 id="batchLookupTitle">📋 HTML 批次查題（逐題對照官方正解）</h2>
+      <button id="closeBatchLookupBtn" class="btn btn-sm" type="button" aria-label="關閉批次查題視窗">✕</button>
+    </div>
+
+    <div class="hint-box">
+      <strong>拖放或選取「獵妖與修練」測驗頁（<code>*.html</code>）即可整份一次對答案：</strong>
+      <ul>
+        <li>自動排除 <code>#sys-v-node</code> 誘餌與 <code>v_user_answer</code> 防作弊題，依原卷順序逐題顯示官方正解。</li>
+        <li>選擇題會自動對照這份測驗卷打亂後的選項順序，直接標出<strong>本卷對應代號（A～F）</strong>。</li>
+      </ul>
+    </div>
+
+    <div id="batchLookupDropZone" class="html-dropzone" tabindex="0" aria-label="拖放或選取測驗 HTML 檔案進行批次查題">
+      <div class="html-dropzone-icon" aria-hidden="true">📋</div>
+      <p class="html-dropzone-title">將測驗 HTML 檔拖放到這裡，或點擊選檔一次對整份考卷</p>
+      <p class="html-dropzone-sub">支援多選 <code>.html</code> 檔；預設僅查答案，不會自動改動題庫</p>
+      <div class="html-dropzone-actions">
+        <button id="batchLookupFileBtn" class="btn btn-sm btn-primary" type="button">📄 選擇測驗 HTML 檔</button>
+      </div>
+      <input id="batchLookupFileInput" type="file" accept=".html,.htm,text/html" multiple hidden />
+    </div>
+
+    <details class="batch-lookup-text-fallback">
+      <summary>備用：沒有 HTML 檔？展開貼上多題純文字進行批次查題</summary>
+      <div class="batch-lookup-text-body">
+        <textarea
+          id="batchLookupTextarea"
+          class="field-textarea"
+          style="min-height: 110px;"
+          placeholder="貼上多題文字（含 A. B. C. 選項或題號 1. 2. 皆可）..."
+        ></textarea>
+        <div class="dialog-footer" style="margin-top: 8px;">
+          <button id="runTextBatchLookupBtn" class="btn btn-sm btn-primary" type="button">解析純文字並批次查題</button>
+        </div>
+      </div>
+    </details>
+
+    <div id="batchLookupResultSection" class="html-preview-section" hidden>
+      <div id="batchLookupStats" class="html-stat-chips"></div>
+      <div class="html-preview-toolbar">
+        <select id="batchLookupFilter" class="field-select html-preview-filter" aria-label="篩選批次查題結果">
+          <option value="all">全部顯示</option>
+          <option value="matched">僅看已命中正解</option>
+          <option value="unmatched">僅看未收錄與待補答案</option>
+        </select>
+        <div class="html-preview-bulk-actions">
+          <button id="copyAllLookupAnsBtn" class="btn btn-sm" type="button">📋 複製全部答案</button>
+          <button id="importMissingLookupBtn" class="btn btn-sm btn-primary" type="button" hidden>＋ 收錄未命中新題</button>
+          <button id="clearBatchLookupBtn" class="btn btn-sm" type="button">清空重查</button>
+        </div>
+      </div>
+      <div id="batchLookupList" class="batch-lookup-list" role="region" aria-label="批次查題對照結果"></div>
+    </div>
+  </dialog>
+
   <!-- 雲端管理驗證彈窗（支援管理密碼與 Google 登入） -->
   <dialog id="cloudAuthDialog" class="manage-dialog" aria-labelledby="cloudAuthDialogTitle" style="max-width: 460px;">
     <div class="dialog-header">
@@ -579,6 +639,21 @@
     const restoreDefaultBtn = document.getElementById("restoreDefaultBtn");
     const backupStatusCard = document.getElementById("backupStatusCard");
     const chapterManagerList = document.getElementById("chapterManagerList");
+    const openBatchLookupBtn = document.getElementById("openBatchLookupBtn");
+    const batchLookupDialog = document.getElementById("batchLookupDialog");
+    const closeBatchLookupBtn = document.getElementById("closeBatchLookupBtn");
+    const batchLookupDropZone = document.getElementById("batchLookupDropZone");
+    const batchLookupFileBtn = document.getElementById("batchLookupFileBtn");
+    const batchLookupFileInput = document.getElementById("batchLookupFileInput");
+    const batchLookupTextarea = document.getElementById("batchLookupTextarea");
+    const runTextBatchLookupBtn = document.getElementById("runTextBatchLookupBtn");
+    const batchLookupResultSection = document.getElementById("batchLookupResultSection");
+    const batchLookupStats = document.getElementById("batchLookupStats");
+    const batchLookupFilter = document.getElementById("batchLookupFilter");
+    const copyAllLookupAnsBtn = document.getElementById("copyAllLookupAnsBtn");
+    const importMissingLookupBtn = document.getElementById("importMissingLookupBtn");
+    const clearBatchLookupBtn = document.getElementById("clearBatchLookupBtn");
+    const batchLookupList = document.getElementById("batchLookupList");
     const courseSuggestions = document.getElementById("courseSuggestions");
     const chapterSuggestions = document.getElementById("chapterSuggestions");
     const toastEl = document.getElementById("toast");
@@ -1593,8 +1668,71 @@
       }
     }
 
+    // 全半形、上下標（NFKC）與繁體異體字正規化
+    function normalizeSearchText(str) {
+      return String(str || "")
+        .normalize("NFKC")
+        .replace(/羣/g, "群")
+        .replace(/佈/g, "布")
+        .replace(/爲/g, "為")
+        .replace(/裏/g, "裡")
+        .replace(/臺/g, "台")
+        .toLowerCase();
+    }
+
+    function toCompactSearchText(str) {
+      return normalizeSearchText(str).replace(/[\s\u3000_]+/g, "");
+    }
+
+    const SEARCH_SYNONYM_GROUPS = [
+      ["cas", "compare_and_swap", "compare and swap", "比較並交換"],
+      ["tas", "test_and_set", "test and set", "測試並設定"],
+      ["cs", "critical section", "臨界區間"],
+      ["rag", "resource allocation graph", "資源配置圖"],
+      ["deadlock", "死結"],
+      ["starvation", "飢餓"],
+      ["livelock", "活結"],
+      ["mutex", "互斥鎖", "互斥"],
+      ["semaphore", "號誌"],
+      ["monitor", "管程"],
+      ["hash", "雜湊"],
+      ["chaining", "鏈結法"],
+      ["open addressing", "開放定址法", "開放定址"],
+      ["probing", "探測"],
+      ["linear", "線性"],
+      ["quadratic", "二次"],
+      ["double hashing", "雙重雜湊", "雙重探測"],
+      ["banker", "banker's", "銀行家"],
+      ["busy wait", "busy waiting", "忙碌等待"],
+      ["race condition", "競爭條件"],
+      ["priority inversion", "優先權反轉"],
+      ["dining", "philosopher", "philosophers", "哲學家"],
+      ["safe state", "安全狀態"],
+      ["unsafe state", "不安全狀態"],
+      ["preemption", "搶佔", "搶占"],
+      ["circular wait", "循環等待"],
+      ["hold and wait", "持有並等待"],
+      ["mutual exclusion", "互斥"]
+    ];
+
+    const SEARCH_SYNONYM_MAP = (() => {
+      const map = new Map();
+      for (const group of SEARCH_SYNONYM_GROUPS) {
+        const normGroup = [...new Set(group.map((g) => normalizeSearchText(g)))];
+        for (const term of normGroup) {
+          const prev = map.get(term) || [];
+          map.set(term, [...new Set([...prev, ...normGroup])]);
+        }
+      }
+      return map;
+    })();
+
+    function expandSearchSynonyms(normTerm) {
+      return SEARCH_SYNONYM_MAP.get(normTerm) || [normTerm];
+    }
+
     function buildSearchText(item) {
-      return [
+      const raw = [
         `第${item.id}題`,
         `#${item.id}`,
         normalizeCourseName(item.course),
@@ -1606,9 +1744,11 @@
         item.blanks || "",
         ...(item.options || []),
         ...(item.answers || [])
-      ]
-        .join(" ")
-        .toLowerCase();
+      ].join(" ");
+      return {
+        text: normalizeSearchText(raw),
+        compact: toCompactSearchText(raw)
+      };
     }
 
     function hasEditDistanceOne(a, b) {
@@ -1646,6 +1786,108 @@
       const normText = normalizeForSimilarity(text);
       if (normTerm.length < 2) return false;
       return bigramRecall(normTerm, normText) >= 0.5;
+    }
+
+    // 解析進階搜尋語法：支援大寫 OR / |、-排除詞、"精準片語"
+    function parseSearchQuery(rawQuery) {
+      const raw = String(rawQuery || "").trim();
+      if (!raw) {
+        return { orBranches: [], hasAdvancedSyntax: false, highlightTerms: [] };
+      }
+
+      const tokens = [];
+      const tokenRe = /-?"([^"]+)"|\||[^\s|]+/g;
+      let m;
+      while ((m = tokenRe.exec(raw))) {
+        if (m[1] !== undefined) {
+          const isExclude = m[0].startsWith("-");
+          const phrase = normalizeSearchText(m[1]).trim();
+          if (phrase) tokens.push({ kind: "phrase", exclude: isExclude, norm: phrase });
+        } else if (m[0] === "|" || m[0] === "OR") {
+          tokens.push({ kind: "or" });
+        } else {
+          const val = m[0];
+          if (val.startsWith("-") && val.length >= 2) {
+            const norm = normalizeSearchText(val.slice(1));
+            if (norm) tokens.push({ kind: "term", exclude: true, norm });
+          } else {
+            const norm = normalizeSearchText(val);
+            if (norm) tokens.push({ kind: "term", exclude: false, norm });
+          }
+        }
+      }
+
+      const orBranches = [];
+      let curBranch = { include: [], exclude: [] };
+      let hasOr = false;
+      let hasExclude = false;
+      let hasPhrase = false;
+
+      for (const tok of tokens) {
+        if (tok.kind === "or") {
+          hasOr = true;
+          if (curBranch.include.length > 0 || curBranch.exclude.length > 0) {
+            orBranches.push(curBranch);
+            curBranch = { include: [], exclude: [] };
+          }
+          continue;
+        }
+        if (tok.kind === "phrase") hasPhrase = true;
+        if (tok.exclude) {
+          hasExclude = true;
+          curBranch.exclude.push(tok);
+        } else {
+          curBranch.include.push(tok);
+        }
+      }
+      if (curBranch.include.length > 0 || curBranch.exclude.length > 0) {
+        orBranches.push(curBranch);
+      }
+
+      const highlightSet = new Set();
+      for (const branch of orBranches) {
+        for (const tok of branch.include) {
+          if (tok.kind === "phrase") {
+            highlightSet.add(tok.norm);
+          } else {
+            for (const syn of expandSearchSynonyms(tok.norm)) {
+              highlightSet.add(syn);
+            }
+          }
+        }
+      }
+
+      return {
+        orBranches,
+        hasAdvancedSyntax: hasOr || hasExclude || hasPhrase,
+        highlightTerms: [...highlightSet]
+      };
+    }
+
+    function termMatchesSearchDoc(token, searchDoc, useFuzzy = false) {
+      if (token.kind === "phrase") {
+        if (searchDoc.text.includes(token.norm)) return true;
+        const compactPhrase = toCompactSearchText(token.norm);
+        return compactPhrase.length >= 3 && searchDoc.compact.includes(compactPhrase);
+      }
+      const candidates = expandSearchSynonyms(token.norm);
+      for (const cand of candidates) {
+        if (searchDoc.text.includes(cand)) return true;
+        const compactCand = toCompactSearchText(cand);
+        if (compactCand.length >= 3 && searchDoc.compact.includes(compactCand)) return true;
+        if (useFuzzy && fuzzyTermMatchesText(cand, searchDoc.text)) return true;
+      }
+      return false;
+    }
+
+    function matchesParsedQuery(parsed, searchDoc, useFuzzy = false) {
+      if (!parsed.orBranches.length) return true;
+      return parsed.orBranches.some((branch) => {
+        const incOk = branch.include.every((tok) => termMatchesSearchDoc(tok, searchDoc, useFuzzy));
+        if (!incOk) return false;
+        const excOk = branch.exclude.every((tok) => !termMatchesSearchDoc(tok, searchDoc, false));
+        return excOk;
+      });
     }
 
     function matchesBaseFilters(item) {
@@ -1687,31 +1929,34 @@
 
       const rawQuery = searchInput.value.trim();
       clearBtn.hidden = rawQuery.length === 0 && !ocrScoreMap;
-      const terms = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
-      const lowerTerms = terms.map((t) => t.toLowerCase());
-      const useOcrMode = lowerTerms.length === 0 && ocrScoreMap instanceof Map;
+      const parsedQuery = parseSearchQuery(rawQuery);
+      const hasQuery = parsedQuery.orBranches.length > 0;
+      const useOcrMode = !hasQuery && ocrScoreMap instanceof Map;
 
       const baseMatched = questions.filter((item) => matchesBaseFilters(item));
       let usedFuzzySearch = false;
       let usedSmartSearch = false;
       let activeScoreMap = useOcrMode ? ocrScoreMap : null;
-      let activeHighlightTerms = useOcrMode ? ocrHighlightTerms : terms;
+      let activeHighlightTerms = useOcrMode ? ocrHighlightTerms : parsedQuery.highlightTerms;
 
-      let filtered = baseMatched.filter((item) => {
-        if (useOcrMode) return ocrScoreMap.has(item.id);
-        if (lowerTerms.length === 0) return true;
-        return lowerTerms.every((term) => buildSearchText(item).includes(term));
-      });
+      const baseWithDocs = !useOcrMode && hasQuery
+        ? baseMatched.map((item) => ({ item, doc: buildSearchText(item) }))
+        : null;
 
-      if (!useOcrMode && lowerTerms.length > 0 && filtered.length === 0) {
-        filtered = baseMatched.filter((item) => {
-          const text = buildSearchText(item);
-          return lowerTerms.every((term) => fuzzyTermMatchesText(term, text));
-        });
+      let filtered = useOcrMode
+        ? baseMatched.filter((item) => ocrScoreMap.has(item.id))
+        : hasQuery
+          ? baseWithDocs.filter((entry) => matchesParsedQuery(parsedQuery, entry.doc, false)).map((entry) => entry.item)
+          : [...baseMatched];
+
+      if (!useOcrMode && hasQuery && filtered.length === 0) {
+        filtered = baseWithDocs
+          .filter((entry) => matchesParsedQuery(parsedQuery, entry.doc, true))
+          .map((entry) => entry.item);
         usedFuzzySearch = filtered.length > 0;
       }
 
-      if (!useOcrMode && lowerTerms.length > 0 && filtered.length === 0 && rawQuery.length >= 16) {
+      if (!useOcrMode && hasQuery && filtered.length === 0 && !parsedQuery.hasAdvancedSyntax && rawQuery.length >= 16) {
         const smartMatch = computeSmartMatchScores(rawQuery);
         if (smartMatch.scored.length > 0) {
           usedSmartSearch = true;
@@ -1797,7 +2042,7 @@
         const isCourseEmpty =
           currentCourse !== "all" &&
           !isMatchMode &&
-          lowerTerms.length === 0 &&
+          !hasQuery &&
           questions.every((q) => normalizeCourseName(q.course) !== currentCourse);
         questionList.innerHTML = `
           <div class="empty-state">
@@ -1983,7 +2228,7 @@
         })
         .join("");
 
-      applySearchHighlights(questionList, isMatchMode ? activeHighlightTerms : terms);
+      applySearchHighlights(questionList, activeHighlightTerms);
     }
 
     // 切換視窗分頁
@@ -2724,6 +2969,256 @@
       manageDialog.close();
       showToast(`HTML 匯入完成！新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複`);
     });
+
+    // =========================================================================
+    // HTML / 純文字批次查題（逐題對照官方解答＋反查本卷選項代號）
+    // =========================================================================
+    let batchLookupResults = [];
+    let batchLookupSourceItems = [];
+    let batchLookupSourceLabel = "";
+
+    function mapAnswersToExamLetters(examOptions = [], officialAnswers = []) {
+      if (!examOptions.length || !officialAnswers.length) return [];
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const ansSet = new Set(officialAnswers.map((a) => toCompactSearchText(a)).filter(Boolean));
+      const matchedLetters = [];
+      examOptions.forEach((opt, idx) => {
+        if (ansSet.has(toCompactSearchText(opt))) {
+          matchedLetters.push(letters[idx] || String(idx + 1));
+        }
+      });
+      return matchedLetters;
+    }
+
+    function lookupSingleExamQuestion(examItem, index) {
+      const exact = questions.find((q) => isSameQuestion(q, examItem));
+      let matched = exact || null;
+      let status = "";
+      let score = exact ? 100 : 0;
+
+      if (exact) {
+        status = exact.answers && exact.answers.length > 0 ? "exact" : "pending";
+      } else {
+        const queryText = [
+          examItem.question || "",
+          examItem.blanks || "",
+          ...(examItem.options || [])
+        ]
+          .filter(Boolean)
+          .join("\n");
+        let best = null;
+        let bestScore = 0;
+        for (const q of questions) {
+          const s = scoreOcrMatch(queryText, q);
+          if (s > bestScore) {
+            bestScore = s;
+            best = q;
+          }
+        }
+        score = bestScore;
+        if (best && bestScore >= 55) {
+          matched = best;
+          status = best.answers && best.answers.length > 0 ? "similar" : "pending";
+        } else {
+          matched = null;
+          status = "missing";
+        }
+      }
+
+      const officialAnswers = matched ? compactFillAnswers(matched) : [];
+      const examLetters = mapAnswersToExamLetters(examItem.options || [], officialAnswers);
+      return {
+        index,
+        examItem,
+        matched,
+        status,
+        score,
+        officialAnswers,
+        examLetters
+      };
+    }
+
+    function formatSingleLookupCopyText(entry) {
+      if (!entry.officialAnswers.length) return "（尚未收錄解答）";
+      if (entry.examLetters.length > 0) {
+        return `${entry.examLetters.join("、")}（${entry.officialAnswers.join(" / ")}）`;
+      }
+      return entry.officialAnswers.join(" / ");
+    }
+
+    function renderBatchLookupResults() {
+      if (!batchLookupResultSection) return;
+      if (batchLookupResults.length === 0) {
+        batchLookupResultSection.hidden = true;
+        batchLookupList.innerHTML = "";
+        return;
+      }
+
+      batchLookupResultSection.hidden = false;
+      const counts = { exact: 0, similar: 0, pending: 0, missing: 0 };
+      for (const r of batchLookupResults) counts[r.status]++;
+
+      batchLookupStats.innerHTML = `
+        <span class="html-stat-chip is-dup">${escapeHtml(batchLookupSourceLabel || "批次查題")}：共 ${batchLookupResults.length} 題</span>
+        <span class="html-stat-chip is-new">精準命中 ${counts.exact} 題</span>
+        ${counts.similar > 0 ? `<span class="html-stat-chip is-merge">相似匹配 ${counts.similar} 題</span>` : ""}
+        ${counts.pending > 0 ? `<span class="html-stat-chip is-warn">待補答案 ${counts.pending} 題</span>` : ""}
+        ${counts.missing > 0 ? `<span class="html-stat-chip is-warn">未收錄 ${counts.missing} 題</span>` : ""}
+      `;
+
+      if (importMissingLookupBtn) {
+        importMissingLookupBtn.hidden = counts.missing === 0;
+        if (counts.missing > 0) {
+          importMissingLookupBtn.textContent = `＋ 收錄未命中新題 (${counts.missing} 題，答案留空)`;
+        }
+      }
+
+      const filterVal = batchLookupFilter.value;
+      const visible = batchLookupResults.filter((r) => {
+        if (filterVal === "matched") return r.status === "exact" || r.status === "similar";
+        if (filterVal === "unmatched") return r.status === "missing" || r.status === "pending";
+        return true;
+      });
+
+      if (visible.length === 0) {
+        batchLookupList.innerHTML = `<div class="html-preview-empty">目前篩選條件下無符合題目</div>`;
+        return;
+      }
+
+      batchLookupList.innerHTML = visible
+        .map((r) => {
+          const statusBadge =
+            r.status === "exact"
+              ? `<span class="html-badge is-new">精準命中</span>`
+              : r.status === "similar"
+                ? `<span class="html-badge is-merge">相似匹配 ${r.score}%</span>`
+                : r.status === "pending"
+                  ? `<span class="html-badge is-pending">題庫待補答案</span>`
+                  : `<span class="html-badge is-warn">未收錄</span>`;
+          const typeBadge = `<span class="html-badge is-type">${escapeHtml(r.examItem.type || "單選題")}</span>`;
+
+          let answerBlockHtml = "";
+          if (r.officialAnswers.length > 0) {
+            const letterPillHtml =
+              r.examLetters.length > 0
+                ? `<span class="lookup-letter-pill">本卷選 ${escapeHtml(r.examLetters.join("、"))}</span>`
+                : "";
+            answerBlockHtml = `
+              <div class="lookup-answer-box">
+                <div class="lookup-answer-main">
+                  ${letterPillHtml}
+                  <span class="lookup-answer-text">${escapeHtml(r.officialAnswers.join(" / "))}</span>
+                </div>
+                <button class="copy-btn copy-btn-sm" type="button" data-action="copy-lookup-one" data-idx="${r.index}">複製</button>
+              </div>
+            `;
+          } else if (r.status === "pending") {
+            answerBlockHtml = `<div class="lookup-empty-ans is-pending">題庫已收錄（#${r.matched.id}），但尚未附官方解答</div>`;
+          } else {
+            answerBlockHtml = `<div class="lookup-empty-ans is-missing">題庫尚未收錄此題，可點擊上方「收錄未命中新題」先留空收錄</div>`;
+          }
+
+          const similarRefHtml =
+            r.status === "similar" && r.matched
+              ? `<div class="lookup-similar-ref">比對到題庫 #${r.matched.id}：${escapeHtml(String(r.matched.question || "").slice(0, 90))}</div>`
+              : "";
+          const blanksHtml = r.examItem.blanks
+            ? `<div class="html-preview-meta">填空欄位：${escapeHtml(r.examItem.blanks)}</div>`
+            : "";
+
+          return `
+            <article class="batch-lookup-item ${r.status === "missing" ? "is-missing" : ""}">
+              <div class="batch-lookup-item-head">
+                <div class="html-preview-badges">
+                  <span class="badge badge-id">第 ${r.index + 1} 題</span>
+                  ${statusBadge}
+                  ${typeBadge}
+                  ${r.matched ? `<span class="card-breadcrumb">題庫 #${r.matched.id}</span>` : ""}
+                </div>
+              </div>
+              <div class="html-preview-question">${escapeHtml(r.examItem.question)}</div>
+              ${blanksHtml}
+              ${similarRefHtml}
+              ${answerBlockHtml}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function executeBatchLookupOnItems(items, label) {
+      batchLookupSourceItems = items;
+      batchLookupSourceLabel = label;
+      batchLookupResults = items.map((item, idx) => lookupSingleExamQuestion(item, idx));
+      renderBatchLookupResults();
+    }
+
+    async function runHtmlBatchLookup(fileList) {
+      const htmlFiles = [...(fileList || [])].filter((f) => /\.html?$/i.test(f.name));
+      if (htmlFiles.length === 0) {
+        showToast("請選擇測驗 .html / .htm 檔案");
+        return;
+      }
+
+      const parser = new DOMParser();
+      const parsedAll = [];
+      const names = [];
+      for (const file of htmlFiles) {
+        const content = await file.text();
+        const doc = parser.parseFromString(content, "text/html");
+        const items = parseQuizPageDoc(doc, file.name);
+        if (items.length > 0) {
+          parsedAll.push(...items);
+          names.push(file.name);
+        }
+      }
+
+      if (parsedAll.length === 0) {
+        showToast("未在所選 HTML 檔中偵測到「獵妖與修練」測驗題目區塊");
+        return;
+      }
+
+      const label = names.length === 1 ? names[0] : `${names.length} 份 HTML`;
+      executeBatchLookupOnItems(parsedAll, label);
+      showToast(`已解析 ${parsedAll.length} 題並完成對照`);
+    }
+
+    function parseFallbackTextLookupItems(rawText) {
+      const parsedOpts = parseOptionsFormat(rawText);
+      if (parsedOpts.length > 0) return parsedOpts;
+
+      const text = cleanNoiseLines(rawText).trim();
+      if (!text) return [];
+      const chunks = text
+        .split(/\n(?=(?:妖獸\s*\d+|Beast\s*\d+|\d+\s*[.、．)]))/i)
+        .map((c) => c.trim())
+        .filter(Boolean);
+      const list = chunks.length > 1 ? chunks : text.split(/\n{2,}/).map((c) => c.trim()).filter(Boolean);
+      return list
+        .map((chunk) => {
+          const cleaned = extractBlanksAndCleanQuestion(cleanQuestionTitle(chunk));
+          if (!cleaned.question) return null;
+          return {
+            type: detectType(cleaned.question, [], []),
+            isArrayProbe: Boolean(cleaned.blanks),
+            question: cleaned.question,
+            blanks: cleaned.blanks,
+            options: [],
+            answers: []
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function resetBatchLookupState() {
+      batchLookupResults = [];
+      batchLookupSourceItems = [];
+      batchLookupSourceLabel = "";
+      batchLookupFileInput.value = "";
+      batchLookupTextarea.value = "";
+      batchLookupFilter.value = "all";
+      renderBatchLookupResults();
+    }
 
     // 單題新增／編輯送出
     singleForm.addEventListener("submit", (e) => {
@@ -3876,7 +4371,7 @@
 
     // 支援在題庫頁面直接 Ctrl+V 貼上截圖查題
     window.addEventListener("paste", (e) => {
-      if (manageDialog.open) return;
+      if (manageDialog.open || batchLookupDialog.open) return;
       const items = e.clipboardData?.items;
       if (!items) return;
       for (const item of items) {
@@ -4108,8 +4603,110 @@
       setScheme(THEME_CYCLE[nextIdx]);
     });
 
+    openBatchLookupBtn?.addEventListener("click", () => {
+      batchLookupDialog.showModal();
+    });
+    closeBatchLookupBtn?.addEventListener("click", () => batchLookupDialog.close());
+    batchLookupFileBtn?.addEventListener("click", () => batchLookupFileInput.click());
+    batchLookupFileInput?.addEventListener("change", (e) => {
+      if (e.target.files?.length) runHtmlBatchLookup(e.target.files);
+      batchLookupFileInput.value = "";
+    });
+    batchLookupDropZone?.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      batchLookupDropZone.classList.add("is-dragover");
+    });
+    batchLookupDropZone?.addEventListener("dragleave", (e) => {
+      if (!batchLookupDropZone.contains(e.relatedTarget)) {
+        batchLookupDropZone.classList.remove("is-dragover");
+      }
+    });
+    batchLookupDropZone?.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      batchLookupDropZone.classList.remove("is-dragover");
+      const files = await collectHtmlFilesFromDrop(e.dataTransfer);
+      runHtmlBatchLookup(files);
+    });
+    runTextBatchLookupBtn?.addEventListener("click", () => {
+      const raw = batchLookupTextarea.value.trim();
+      if (!raw) {
+        showToast("請先貼上題目文字");
+        return;
+      }
+      const items = parseFallbackTextLookupItems(raw);
+      if (items.length === 0) {
+        showToast("無法解析純文字題目，請檢查格式");
+        return;
+      }
+      executeBatchLookupOnItems(items, "純文字貼上");
+      showToast(`已解析 ${items.length} 題並完成對照`);
+    });
+    batchLookupFilter?.addEventListener("change", renderBatchLookupResults);
+    clearBatchLookupBtn?.addEventListener("click", () => {
+      resetBatchLookupState();
+      showToast("已清空批次查題結果");
+    });
+    copyAllLookupAnsBtn?.addEventListener("click", async () => {
+      if (batchLookupResults.length === 0) return;
+      const lines = batchLookupResults.map(
+        (r) => `${r.index + 1}. ${formatSingleLookupCopyText(r)}`
+      );
+      try {
+        await navigator.clipboard?.writeText(lines.join("\n"));
+        showToast(`已複製全部 ${lines.length} 題答案摘要`);
+      } catch {
+        showToast("無法寫入剪貼簿，請手動複製");
+      }
+    });
+    importMissingLookupBtn?.addEventListener("click", () => {
+      const missingEntries = batchLookupResults.filter((r) => r.status === "missing");
+      if (missingEntries.length === 0) return;
+      const defaultCourse = currentCourse !== "all" ? currentCourse : DEFAULT_COURSE_NAME;
+      const defaultChapter = currentChapter !== "all" ? currentChapter : DEFAULT_CHAPTER_NAME;
+      const inputCourse = window.prompt(
+        `即將收錄 ${missingEntries.length} 題未命中新題（answers 欄位將一律留空 []）。\n請輸入所屬課程名稱：`,
+        defaultCourse
+      );
+      if (inputCourse === null) return;
+      const inputChapter = window.prompt("請輸入所屬章節名稱：", defaultChapter);
+      if (inputChapter === null) return;
+
+      const targetCourse = normalizeCourseName(inputCourse);
+      const targetChapter = normalizeChapterName(inputChapter);
+      const toImport = missingEntries.map((r) => ({
+        course: targetCourse,
+        chapter: targetChapter,
+        type: r.examItem.type || detectType(r.examItem.question, r.examItem.options || [], []),
+        isArrayProbe: Boolean(r.examItem.isArrayProbe),
+        question: r.examItem.question,
+        blanks: r.examItem.blanks || "",
+        options: r.examItem.options || [],
+        answers: []
+      }));
+      const { added, skipped } = mergeIncomingQuestions(toImport);
+      executeBatchLookupOnItems(batchLookupSourceItems, batchLookupSourceLabel);
+      showToast(`已收錄 ${added} 題新題至「${targetCourse} › ${targetChapter}」（答案留空${skipped > 0 ? `，略過 ${skipped} 題重複` : ""}）`);
+    });
+    batchLookupList?.addEventListener("click", async (e) => {
+      const btn = e.target.closest('[data-action="copy-lookup-one"]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const entry = batchLookupResults.find((r) => r.index === idx);
+      if (!entry) return;
+      try {
+        await navigator.clipboard?.writeText(formatSingleLookupCopyText(entry));
+        const original = btn.textContent;
+        btn.textContent = "已複製 ✓";
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1200);
+      } catch {
+        showToast("無法寫入剪貼簿");
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
-      if (manageDialog.open || document.getElementById("cloudAuthDialog")?.open) return;
+      if (manageDialog.open || batchLookupDialog.open || document.getElementById("cloudAuthDialog")?.open) return;
       const tag = document.activeElement?.tagName;
       const isEditingField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
       if (e.key === "/" && !isEditingField) {
