@@ -332,19 +332,24 @@ cloudGoogleLoginBtn?.addEventListener("click", async () => {
     bridge?.showToast?.("雲端服務尚未連線，目前為僅本機模式");
     return;
   }
+  if (cloudGoogleLoginBtn.disabled) return;
+  cloudGoogleLoginBtn.disabled = true;
   try {
     const provider = new GoogleAuthProvider();
     await signInWithPopup(auth, provider);
     cloudAuthDialog?.close();
     bridge?.showToast?.("登入成功，已啟用雲端即時同步");
   } catch (err) {
-    if (err?.code === "auth/popup-closed-by-user") {
+    const code = err?.code || "";
+    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
       bridge?.showToast?.("已取消登入");
-    } else if (err?.code === "auth/unauthorized-domain") {
+    } else if (code === "auth/unauthorized-domain") {
       bridge?.showToast?.("網域尚未授權，請於 Firebase Authentication 新增此網域");
     } else {
       bridge?.showToast?.(`登入失敗：${err?.message || "請稍後重試"}`);
     }
+  } finally {
+    cloudGoogleLoginBtn.disabled = false;
   }
 });
 

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- 宣告支援淺色與深色模式，並於渲染前同步套用已儲存的偏好以防止 FOUC -->
   <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <script>
     try {
       document.querySelector('meta[name="color-scheme"]').content =
@@ -211,14 +213,14 @@
     </div>
 
     <div class="tabs" role="tablist" aria-label="新增方式">
-      <button class="pill" type="button" role="tab" data-tab="batch" aria-pressed="true">批次貼上（自動辨識與合併）</button>
-      <button class="pill" type="button" role="tab" data-tab="html" aria-pressed="false">HTML 檔案匯入</button>
-      <button class="pill" type="button" role="tab" data-tab="single" aria-pressed="false">單題新增／編輯</button>
-      <button class="pill" type="button" role="tab" data-tab="backup" aria-pressed="false">查重與備份</button>
+      <button class="pill" type="button" role="tab" data-tab="batch" aria-selected="true" aria-controls="tabBatch">批次貼上（自動辨識與合併）</button>
+      <button class="pill" type="button" role="tab" data-tab="html" aria-selected="false" aria-controls="tabHtml">HTML 檔案匯入</button>
+      <button class="pill" type="button" role="tab" data-tab="single" aria-selected="false" aria-controls="tabSingle">單題新增／編輯</button>
+      <button class="pill" type="button" role="tab" data-tab="backup" aria-selected="false" aria-controls="tabBackup">查重與備份</button>
     </div>
 
     <!-- 分頁 1：批次貼上（支援「題目+選項」與「題目+正確答案」雙格式自動合併） -->
-    <section id="tabBatch" class="tab-panel">
+    <section id="tabBatch" class="tab-panel" role="tabpanel">
       <div class="hint-box">
         <strong>自動支援兩種貼上格式，且會依題幹自動「智慧合併」：</strong>
         <ul>
@@ -276,7 +278,7 @@
     </section>
 
     <!-- 分頁 2：獵妖與修練 HTML 檔案匯入 -->
-    <section id="tabHtml" class="tab-panel" hidden>
+    <section id="tabHtml" class="tab-panel" role="tabpanel" hidden>
       <div class="hint-box">
         <strong>直接匯入「獵妖與修練」測驗頁（<code>*.html</code>）與 <code>結果.html</code>：</strong>
         <ul>
@@ -349,7 +351,7 @@
     </section>
 
     <!-- 分頁 2：單題新增／編輯 -->
-    <section id="tabSingle" class="tab-panel" hidden>
+    <section id="tabSingle" class="tab-panel" role="tabpanel" hidden>
       <form id="singleForm">
         <div class="field-group">
           <label for="singleCourse" class="field-label">所屬課程</label>
@@ -401,7 +403,7 @@
     </section>
 
     <!-- 分頁 3：備份與還原 -->
-    <section id="tabBackup" class="tab-panel" hidden>
+    <section id="tabBackup" class="tab-panel" role="tabpanel" hidden>
       <div class="hint-box">
         新增與修改的題目都會自動儲存在此瀏覽器的 <code>localStorage</code>。若要換電腦使用或做長期備份，可下載 JSON 檔保存。
       </div>
@@ -486,7 +488,7 @@
   </dialog>
 
   <!-- 雲端管理驗證彈窗（支援管理密碼與 Google 登入） -->
-  <dialog id="cloudAuthDialog" class="manage-dialog" aria-labelledby="cloudAuthDialogTitle" style="max-width: 460px;">
+  <dialog id="cloudAuthDialog" class="manage-dialog" closedby="any" aria-labelledby="cloudAuthDialogTitle" style="max-width: 460px;">
     <div class="dialog-header">
       <h2 id="cloudAuthDialogTitle">雲端即時同步・管理驗證</h2>
       <button id="closeCloudAuthBtn" class="btn btn-sm" type="button">✕ 關閉</button>
@@ -2235,7 +2237,7 @@
     // 切換視窗分頁
     function switchTab(tabName) {
       manageDialog.querySelectorAll('[role="tab"]').forEach((t) => {
-        t.setAttribute("aria-pressed", String(t.dataset.tab === tabName));
+        t.setAttribute("aria-selected", String(t.dataset.tab === tabName));
       });
       document.getElementById("tabBatch").hidden = tabName !== "batch";
       document.getElementById("tabHtml").hidden = tabName !== "html";
