@@ -1411,6 +1411,268 @@ window.QUIZ_CHAPTERS.push({
         "當程序請求新資源時，它必須釋放其當前持有的所有資源",
         "允許程序隨時中斷並釋放資源"
       ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "以下哪些資源是可搶佔資源？",
+      "options": [
+        "CPU",
+        "印表機",
+        "檔案",
+        "記憶體"
+      ],
+      "answers": [
+        "CPU",
+        "記憶體"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "當死結偵測演算法發現一個死結時，以下哪些方法可以作為後續的恢復步驟？",
+      "options": [
+        "資源搶佔",
+        "重新啟動系統",
+        "忽略死結",
+        "程序終止"
+      ],
+      "answers": [
+        "程序終止",
+        "資源搶佔"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "[__1__] is another method in Deadlock Prevention to break the Hold and Wait condition requiring a process to release all its current resources when requesting a new one.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "release"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "Which of the following deadlock handling methods allows the system to enter an unsafe state when a deadlock occurs?",
+      "options": [
+        "Deadlock detection and recovery",
+        "None of the above",
+        "Deadlock prevention",
+        "Deadlock avoidance"
+      ],
+      "answers": [
+        "Deadlock detection and recovery"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "如果一個系統無法找到一個安全序列，其狀態是[__1__]。(請用小寫英文回答)",
+      "options": [],
+      "answers": [
+        "unsafe"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "When a process terminates which resources are released?",
+      "options": [
+        "Resources it has already released",
+        "Resources it requested but did not get",
+        "All resources it currently holds",
+        "Resources it may need in the future"
+      ],
+      "answers": [
+        "All resources it currently holds"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "The Banker's Algorithm belongs to which deadlock handling method?",
+      "options": [
+        "Prevention",
+        "Avoidance",
+        "Detection",
+        "Recovery"
+      ],
+      "answers": [
+        "Avoidance"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "One method of deadlock recovery is [__1__] which involves forcibly taking resources away from deadlocked processes.(Please answer in lowercase English, leaving a space between each word)",
+      "options": [],
+      "answers": [
+        "resource preemption"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "Which of the following are deadlock avoidance algorithms?",
+      "options": [
+        "Banker's algorithm, Resource-allocation graph algorithm",
+        "All of the above",
+        "Banker's algorithm, Wait-for graph algorithm",
+        "Wait-for graph algorithm, Resource-allocation graph algorithm"
+      ],
+      "answers": [
+        "Banker's algorithm, Resource-allocation graph algorithm",
+        "Wait-for graph algorithm, Resource-allocation graph algorithm"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "What data structures are needed for the Banker's algorithm to operate?",
+      "options": [
+        "Requested resources",
+        "Available resources",
+        "Allocated resources",
+        "Maximum needs"
+      ],
+      "answers": [
+        "Available resources",
+        "Maximum needs",
+        "Allocated resources",
+        "Requested resources"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "為了實施佔用與等待（Hold and Wait）的死結預防，以下哪一項是不可能的策略？",
+      "options": [
+        "要求程序在啟動前釋放所有需要的資源",
+        "做到資源全拿或全不拿",
+        "在程序請求資源時，釋放它當前持有的所有資源",
+        "要求程序在啟動前請求所有需要的資源"
+      ],
+      "answers": [
+        "要求程序在啟動前釋放所有需要的資源"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "In the Safety Algorithm of the Banker's algorithm it is necessary to check if the [__1__] resources are sufficient to satisfy any process's \"Need\".(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "available"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "單選題",
+      "isArrayProbe": false,
+      "question": "以下哪一個條件在死結預防中是最難解決的？",
+      "options": [
+        "循環等待",
+        "佔用與等待",
+        "無搶佔",
+        "互斥"
+      ],
+      "answers": [
+        "互斥"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "If a resource-allocation graph contains a cycle a potential for deadlock exists. When there is only one instance of each resource type the existence of a cycle means that [__1__] has occurred.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "deadlock"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "以下哪些是死結預防（Deadlock Prevention）的實作方法？",
+      "options": [
+        "實施一個嚴格的資源排序",
+        "要求所有資源都可分享",
+        "使用一個單一的互斥鎖來保護所有資源",
+        "要求程序一次請求所有資源或不請求任何資源"
+      ],
+      "answers": [
+        "要求程序一次請求所有資源或不請求任何資源",
+        "實施一個嚴格的資源排序"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "多選題",
+      "isArrayProbe": false,
+      "question": "死結偵測演算法在什麼時候運行？",
+      "options": [
+        "當系統處於安全狀態時",
+        "當資源請求失敗時",
+        "當系統負載達到某個閾值時",
+        "定期運行"
+      ],
+      "answers": [
+        "定期運行",
+        "當資源請求失敗時",
+        "當系統負載達到某個閾值時"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "為了防止死結，[__1__]條件可以被打破，方法是要求程序在啟動前請求所有其所需的資源。(請用小寫英文回答 單字間留一個空白)",
+      "options": [],
+      "answers": [
+        "hold and wait"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 8 章：死結",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "Deadlock avoidance algorithms can ensure that the system does not enter an [__1__] state.(Please answer in lowercase English)",
+      "options": [],
+      "answers": [
+        "unsafe"
+      ]
     }
   ]
 });
