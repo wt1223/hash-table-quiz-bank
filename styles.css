@@ -83,7 +83,7 @@
   --purple-border: var(--purple-border-light);
   --highlight-bg: var(--highlight-bg-light);
   --highlight-text: var(--highlight-text-light);
-  --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.04);
   --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
   --radius: 14px;
   --success-solid: #15803d;
@@ -123,7 +123,7 @@
     --purple-border: var(--purple-border-dark);
     --highlight-bg: var(--highlight-bg-dark);
     --highlight-text: var(--highlight-text-dark);
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.22);
     --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.45);
     --success-solid: #16a34a;
     --primary-solid: #3b82f6;
@@ -262,6 +262,12 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
   background-color: var(--bg);
+  background-image: radial-gradient(
+    ellipse 85% 300px at 50% -110px,
+    color-mix(in srgb, var(--primary) 13%, transparent),
+    transparent 72%
+  );
+  background-repeat: no-repeat;
   color: var(--text);
   line-height: 1.6;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -289,7 +295,7 @@ mark {
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 12px 16px 64px;
+  padding: 18px 18px 72px;
 }
 
 .header {
@@ -298,14 +304,19 @@ mark {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 
 .course-tabs {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 12px;
-  border-bottom: 2px solid var(--border);
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 14px;
+  background: color-mix(in srgb, var(--border) 42%, var(--surface-subtle));
+  border: 1px solid var(--border);
+  border-radius: 13px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -318,24 +329,32 @@ mark {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 20px;
-  border: none;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  border-radius: 10px 10px 0 0;
+  border-radius: 9px;
   touch-action: manipulation;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.course-tab::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .course-tab:hover {
   color: var(--text);
-  background: var(--primary-soft);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
 .course-tab:focus-visible {
@@ -344,18 +363,26 @@ mark {
 }
 
 .course-tab[aria-selected="true"] {
+  background: var(--surface);
   color: var(--primary);
-  border-bottom-color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 26%, var(--border));
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.course-tab[aria-selected="true"]::before {
+  background: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .course-tab-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1px 8px;
+  padding: 1px 7px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   color: var(--text-muted);
@@ -367,10 +394,36 @@ mark {
   color: var(--primary);
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary-solid) 28%, transparent);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.brand-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 11px;
+}
+
 .title-group h1 {
   margin: 0;
   font-size: clamp(1.25rem, 2.3vw, 1.55rem);
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .title-group p {
@@ -402,7 +455,8 @@ mark {
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
 .btn:hover {
@@ -410,10 +464,19 @@ mark {
   color: var(--primary);
 }
 
+.btn:active {
+  transform: translateY(0.5px);
+}
+
 .btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: linear-gradient(
+    180deg,
+    var(--primary-solid),
+    color-mix(in srgb, var(--primary-solid) 88%, #000000)
+  );
+  border-color: var(--primary-solid);
   color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 4px 12px color-mix(in srgb, var(--primary-solid) 24%, transparent);
 }
 
 .btn-primary:hover {
@@ -452,26 +515,27 @@ mark {
   z-index: 20;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
+  border-radius: 16px;
+  padding: 12px 14px;
   box-shadow: var(--shadow);
-  margin-bottom: 12px;
-  transition: padding 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  margin-bottom: 14px;
+  transition: padding 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .search-panel.is-compact {
-  padding: 8px 12px;
+  padding: 9px 12px;
 }
 
 .search-panel.is-scrolled {
-  padding: 7px 10px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  padding: 8px 12px;
+  border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
 @supports (backdrop-filter: blur(8px)) {
   .search-panel.is-scrolled {
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    backdrop-filter: blur(12px) saturate(140%);
   }
 }
 
@@ -759,10 +823,10 @@ body.layout-single .question-list {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 13px;
+  border-radius: 15px;
   padding: var(--card-pad);
   box-shadow: var(--shadow);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease;
 }
 
 /* 僅對首屏以下卡片套用 content-visibility: auto */
@@ -773,7 +837,8 @@ body.layout-single .question-list {
 
 .card:hover {
   border-color: var(--primary-border);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  transform: translateY(-2px);
 }
 
 .card-header {
@@ -781,9 +846,9 @@ body.layout-single .question-list {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 9px;
-  padding-bottom: 7px;
-  border-bottom: 1px dashed var(--border);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
 }
 
 .badges {
@@ -821,7 +886,17 @@ body.layout-single .question-list {
   font-size: 0.92rem;
   line-height: 1;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, opacity 0.16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card .card-tools .icon-btn:not(.is-starred) {
+    opacity: 0.35;
+  }
+  .card:hover .card-tools .icon-btn,
+  .card:focus-within .card-tools .icon-btn {
+    opacity: 1;
+  }
 }
 
 .icon-btn:hover {
@@ -1034,8 +1109,8 @@ body.layout-single .options-list,
 
 .option-item {
   padding: var(--opt-pad);
-  border-radius: 9px;
-  border: 1px solid var(--border);
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
   border-left: 3px solid transparent;
   background: var(--surface-subtle);
   font-size: var(--opt-font-size);
@@ -1043,7 +1118,7 @@ body.layout-single .options-list,
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
 }
 
 .option-item.is-selected {
@@ -1060,6 +1135,7 @@ body.layout-single .options-list,
   border-left: 4px solid var(--success);
   color: var(--success);
   font-weight: 600;
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--success) 14%, transparent);
 }
 
 .option-item.is-wrong {
@@ -2561,9 +2637,26 @@ body.is-admin-logged-in .admin-only-action {
 }
 
 @media (max-width: 600px) {
+  .title-row {
+    gap: 8px;
+  }
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .brand-icon svg {
+    border-radius: 9px;
+  }
+  .course-tabs {
+    display: flex;
+    width: 100%;
+  }
   .course-tab {
-    padding: 8px 14px;
-    font-size: 0.94rem;
+    flex: 1;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 0.9rem;
     gap: 6px;
   }
   .search-input-wrap {
