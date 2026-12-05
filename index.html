@@ -20,7 +20,7 @@
   <div class="container">
     <header class="header">
       <div class="title-group">
-        <h1>課程可查詢題庫</h1>
+        <h1 id="headerTitle">課程可查詢題庫</h1>
         <p id="headerSubtitle">共 2691 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
@@ -31,6 +31,8 @@
         <button id="toggleThemeBtn" class="btn" type="button" aria-label="切換顯示主題">主題：跟隨系統</button>
       </div>
     </header>
+
+    <nav id="courseTabs" class="course-tabs" role="tablist" aria-label="課程切換"></nav>
 
     <search id="searchPanel" class="search-panel" aria-label="題庫搜尋與篩選">
       <div class="search-input-wrap">
@@ -50,8 +52,8 @@
             type="button"
             aria-expanded="true"
             aria-controls="filtersCollapse"
-            aria-label="收合或展開課程／章節／題型篩選列"
-            title="收合或展開課程／章節／題型篩選列"
+            aria-label="收合或展開章節／題型篩選列"
+            title="收合或展開章節／題型篩選列"
           ><span class="filter-toggle-icon" aria-hidden="true">🔽</span><span class="btn-label"> 篩選</span></button>
           <button
             id="toggleOcrBtn"
@@ -139,10 +141,6 @@
 
       <div id="filtersCollapse" class="filters-collapse">
         <div class="scope-row">
-          <div class="scope-group">
-            <span class="chapter-label">課程：</span>
-            <div class="pills" id="coursePills" role="group" aria-label="課程篩選"></div>
-          </div>
           <div class="scope-group">
             <span class="chapter-label">章節：</span>
             <div class="pills" id="chapterPills" role="group" aria-label="章節篩選"></div>
@@ -547,8 +545,11 @@
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
     const DEFAULT_SYNC_VERSION = "2026-12-05-all-algo-os-v1";
+    const COURSE_KEY = "hash-table-quiz-bank-course-v1";
     const STARRED_KEY = "hash-table-quiz-bank-starred-v1";
     const WRONG_KEY = "hash-table-quiz-bank-wrong-v1";
+    const STARRED_KEY_V2 = "hash-table-quiz-bank-starred-v2";
+    const WRONG_KEY_V2 = "hash-table-quiz-bank-wrong-v2";
     const LAYOUT_KEY = "hash-table-quiz-bank-layout-v1";
     const DENSITY_KEY = "hash-table-quiz-bank-density-v1";
     const DENSITY_CYCLE = ["normal", "large", "compact"];
@@ -566,6 +567,7 @@
       }))
     ).map((q, idx) => ({ id: idx + 1, ...q }));
 
+    const headerTitle = document.getElementById("headerTitle");
     const headerSubtitle = document.getElementById("headerSubtitle");
     const searchPanel = document.getElementById("searchPanel");
     const searchInput = document.getElementById("searchInput");
@@ -594,9 +596,10 @@
     const ocrShowAllScopeBtn = document.getElementById("ocrShowAllScopeBtn");
     const ocrEditTextBtn = document.getElementById("ocrEditTextBtn");
     const clearOcrMatchBtn = document.getElementById("clearOcrMatchBtn");
-    const coursePills = document.getElementById("coursePills");
+    const courseTabs = document.getElementById("courseTabs");
     const chapterPills = document.getElementById("chapterPills");
     const filterPills = document.getElementById("filterPills");
+    const arrayProbeFilterPill = filterPills.querySelector('[data-filter="陣列探測"]');
     const starredFilterPill = document.getElementById("starredFilterPill");
     const wrongFilterPill = document.getElementById("wrongFilterPill");
     const quizStatsBar = document.getElementById("quizStatsBar");
@@ -660,6 +663,7 @@
     const chapterManagerList = document.getElementById("chapterManagerList");
     const openBatchLookupBtn = document.getElementById("openBatchLookupBtn");
     const batchLookupDialog = document.getElementById("batchLookupDialog");
+    const batchLookupTitle = document.getElementById("batchLookupTitle");
     const closeBatchLookupBtn = document.getElementById("closeBatchLookupBtn");
     const batchLookupDropZone = document.getElementById("batchLookupDropZone");
     const batchLookupFileBtn = document.getElementById("batchLookupFileBtn");
@@ -697,8 +701,12 @@
     let activeOcrServerBase = null;
     let tesseractLoadPromise = null;
     let tesseractWorkerPromise = null;
+    let starredByCourse = new Map();
+    let wrongByCourse = new Map();
     let starredKeys = new Set();
     let wrongKeys = new Set();
+    let legacyStarred = null;
+    let legacyWrong = null;
     let isShuffled = false;
     let shuffleSeedOrder = new Map();
     let quizLimit = 0;
@@ -768,10 +776,109 @@
       return list;
     }
 
+    function getCourseThemeKey(course) {
+      if (course === "作業系統") return "os";
+      if (course === "演算法") return "algo";
+      return "custom";
+    }
+
+    function applyCourseTheme(course) {
+      document.body.dataset.courseTheme = getCourseThemeKey(course);
+    }
+
+    function resolveCourseAlias(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return "";
+      const lower = text.toLowerCase();
+      if (lower === "os" || text === "作業系統") return "作業系統";
+      if (lower === "algo" || lower === "algorithm" || text === "演算法") return "演算法";
+      return text;
+    }
+
+    function getCourseUrlSlug(course) {
+      if (course === "作業系統") return "os";
+      if (course === "演算法") return "algo";
+      return course;
+    }
+
+    function syncCourseUrlParam(course) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("course", getCourseUrlSlug(course));
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch {}
+    }
+
+    function initCurrentCourse() {
+      const courses = getAllCourses();
+      let fromUrl = "";
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        fromUrl = resolveCourseAlias(urlParams.get("course"));
+      } catch {}
+      let saved = "";
+      try {
+        saved = localStorage.getItem(COURSE_KEY) || "";
+      } catch {}
+      if (fromUrl && courses.includes(fromUrl)) {
+        currentCourse = fromUrl;
+        try {
+          localStorage.setItem(COURSE_KEY, currentCourse);
+        } catch {}
+      } else {
+        currentCourse = courses.includes(saved) ? saved : courses[0];
+      }
+      syncCourseUrlParam(currentCourse);
+    }
+
+    function setCurrentCourse(course) {
+      const courses = getAllCourses();
+      const target = courses.includes(course) ? course : courses[0];
+      if (!target || target === currentCourse) return;
+      currentCourse = target;
+      currentChapter = "all";
+      currentFilter = "all";
+      filterPills.querySelectorAll(".pill").forEach((p) => {
+        p.setAttribute("aria-pressed", String(p.dataset.filter === "all"));
+      });
+      quizSessionResults.clear();
+      quizSampleIds = null;
+      quizSampleScopeSig = "";
+      searchInput.value = "";
+      ocrScoreMap = null;
+      ocrHighlightTerms = [];
+      if (batchLookupResults.length > 0) {
+        resetBatchLookupState();
+      }
+      try {
+        localStorage.setItem(COURSE_KEY, currentCourse);
+      } catch {}
+      syncCourseUrlParam(currentCourse);
+      bindCourseScopedSets();
+      render();
+    }
+
+    // 依匯入題目的課程決定是否切換分頁，回傳 toast 用的後綴字串
+    function followImportedCourses(courseList) {
+      const set = new Set(courseList.map((c) => normalizeCourseName(c)));
+      if (set.size === 0 || set.has(currentCourse)) return "";
+      if (set.size === 1) {
+        const target = [...set][0];
+        setCurrentCourse(target);
+        return `（已切換至「${target}」分頁）`;
+      }
+      return `（已存入「${[...set].join("」、「")}」）`;
+    }
+
     function renderCourseControls() {
       const courses = getAllCourses();
-      if (currentCourse !== "all" && !courses.includes(currentCourse)) {
-        currentCourse = "all";
+      if (!courses.includes(currentCourse)) {
+        currentCourse = courses[0];
+        try {
+          localStorage.setItem(COURSE_KEY, currentCourse);
+        } catch {}
+        syncCourseUrlParam(currentCourse);
+        bindCourseScopedSets();
       }
 
       const counts = new Map();
@@ -780,13 +887,12 @@
         counts.set(c, (counts.get(c) || 0) + 1);
       }
 
-      coursePills.innerHTML = [
-        `<button class="pill" data-course="all" type="button" aria-pressed="${currentCourse === "all"}">全部課程 (${questions.length})</button>`,
-        ...courses.map(
+      courseTabs.innerHTML = courses
+        .map(
           (c) =>
-            `<button class="pill" data-course="${escapeHtml(c)}" type="button" aria-pressed="${currentCourse === c}">${escapeHtml(c)} (${counts.get(c) || 0})</button>`
+            `<button class="course-tab" role="tab" data-course="${escapeHtml(c)}" type="button" aria-selected="${currentCourse === c}">${escapeHtml(c)} <span class="course-tab-count">${counts.get(c) || 0}</span></button>`
         )
-      ].join("");
+        .join("");
 
       courseSuggestions.innerHTML = courses
         .map((c) => `<option value="${escapeHtml(c)}"></option>`)
@@ -1003,42 +1109,105 @@
       return sig ? `${base}::${sig}` : base;
     }
 
-    function loadStarredKeys() {
+    function getCourseSet(map, course) {
+      const key = normalizeCourseName(course);
+      if (!map.has(key)) {
+        map.set(key, new Set());
+      }
+      return map.get(key);
+    }
+
+    function bindCourseScopedSets() {
+      starredKeys = getCourseSet(starredByCourse, currentCourse);
+      wrongKeys = getCourseSet(wrongByCourse, currentCourse);
+    }
+
+    function loadScopedKeyMap(v2Key, v1Key, targetMap) {
+      targetMap.clear();
       try {
-        const raw = localStorage.getItem(STARRED_KEY);
-        if (!raw) return;
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          starredKeys = new Set(arr.filter((k) => typeof k === "string" && k));
+        const rawV2 = localStorage.getItem(v2Key);
+        if (rawV2 !== null) {
+          const obj = JSON.parse(rawV2);
+          if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+            for (const [course, arr] of Object.entries(obj)) {
+              if (Array.isArray(arr)) {
+                targetMap.set(
+                  normalizeCourseName(course),
+                  new Set(arr.filter((k) => typeof k === "string" && k))
+                );
+              }
+            }
+          }
+          return null;
+        }
+        const rawV1 = localStorage.getItem(v1Key);
+        if (rawV1 !== null) {
+          const arr = JSON.parse(rawV1);
+          if (Array.isArray(arr)) {
+            return arr.filter((k) => typeof k === "string" && k);
+          }
         }
       } catch {}
+      return null;
+    }
+
+    function saveScopedKeyMap(v2Key, sourceMap) {
+      try {
+        const obj = {};
+        for (const [course, set] of sourceMap.entries()) {
+          if (set.size > 0) {
+            obj[course] = [...set];
+          }
+        }
+        localStorage.setItem(v2Key, JSON.stringify(obj));
+      } catch {}
+    }
+
+    function loadStarredKeys() {
+      legacyStarred = loadScopedKeyMap(STARRED_KEY_V2, STARRED_KEY, starredByCourse);
     }
 
     function saveStarredKeys() {
-      try {
-        localStorage.setItem(STARRED_KEY, JSON.stringify([...starredKeys]));
-      } catch {}
+      saveScopedKeyMap(STARRED_KEY_V2, starredByCourse);
     }
 
     function loadWrongKeys() {
-      try {
-        const raw = localStorage.getItem(WRONG_KEY);
-        if (!raw) return;
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          wrongKeys = new Set(arr.filter((k) => typeof k === "string" && k));
-        }
-      } catch {}
+      legacyWrong = loadScopedKeyMap(WRONG_KEY_V2, WRONG_KEY, wrongByCourse);
     }
 
     function saveWrongKeys() {
-      try {
-        localStorage.setItem(WRONG_KEY, JSON.stringify([...wrongKeys]));
-      } catch {}
+      saveScopedKeyMap(WRONG_KEY_V2, wrongByCourse);
+    }
+
+    function migrateLegacyCourseKeys() {
+      if (Array.isArray(legacyStarred)) {
+        for (const key of legacyStarred) {
+          for (const q of questions) {
+            if (getQuestionStableKey(q) === key) {
+              getCourseSet(starredByCourse, q.course).add(key);
+            }
+          }
+        }
+        legacyStarred = null;
+        saveStarredKeys();
+      }
+      if (Array.isArray(legacyWrong)) {
+        for (const key of legacyWrong) {
+          for (const q of questions) {
+            if (getQuestionStableKey(q) === key) {
+              getCourseSet(wrongByCourse, q.course).add(key);
+            }
+          }
+        }
+        legacyWrong = null;
+        saveWrongKeys();
+      }
     }
 
     function updateWrongPillUI() {
-      const wrongCount = questions.filter((q) => wrongKeys.has(getQuestionStableKey(q))).length;
+      const wrongCount = questions.filter(
+        (q) => normalizeCourseName(q.course) === currentCourse && wrongKeys.has(getQuestionStableKey(q))
+      ).length;
       if (wrongFilterPill) {
         wrongFilterPill.textContent = wrongCount > 0 ? `❌ 錯題 (${wrongCount})` : "❌ 錯題";
       }
@@ -1935,16 +2104,37 @@
 
     function render() {
       renderCourseControls();
+      applyCourseTheme(currentCourse);
       renderChapterControls();
-      const starredCount = questions.filter((q) => starredKeys.has(getQuestionStableKey(q))).length;
+
+      const hasArrayProbe = questions.some(
+        (q) => normalizeCourseName(q.course) === currentCourse && q.isArrayProbe
+      );
+      if (arrayProbeFilterPill) {
+        arrayProbeFilterPill.hidden = !hasArrayProbe;
+      }
+      if (!hasArrayProbe && currentFilter === "陣列探測") {
+        currentFilter = "all";
+        filterPills.querySelectorAll(".pill").forEach((p) => {
+          p.setAttribute("aria-pressed", String(p.dataset.filter === "all"));
+        });
+      }
+
+      const starredCount = questions.filter(
+        (q) => normalizeCourseName(q.course) === currentCourse && starredKeys.has(getQuestionStableKey(q))
+      ).length;
       if (starredFilterPill) {
         starredFilterPill.textContent = starredCount > 0 ? `⭐ 收藏 (${starredCount})` : "⭐ 收藏";
       }
       updateWrongPillUI();
 
-      const courseCount = getAllCourses().length;
-      const chapterCount = getAllChapters("all").length;
-      headerSubtitle.innerHTML = `共 ${questions.length} 題（${courseCount} 門課程・${chapterCount} 個章節）｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題`;
+      const currentCourseCount = questions.filter((q) => normalizeCourseName(q.course) === currentCourse).length;
+      const currentChapterCount = getAllChapters(currentCourse).length;
+      if (headerTitle) {
+        headerTitle.textContent = `${currentCourse}題庫`;
+      }
+      headerSubtitle.innerHTML = `「${escapeHtml(currentCourse)}」共 ${currentCourseCount} 題（${currentChapterCount} 個章節）｜支援章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題`;
+      document.title = `${currentCourse}題庫`;
 
       const rawQuery = searchInput.value.trim();
       clearBtn.hidden = rawQuery.length === 0 && !ocrScoreMap;
@@ -2336,9 +2526,10 @@
       const targetChapter = normalizeChapterName(batchChapter.value);
       const tagged = parsed.map((p) => ({ ...p, course: targetCourse, chapter: targetChapter }));
       const { added, merged, skipped } = mergeIncomingQuestions(tagged);
+      const note = followImportedCourses([targetCourse]);
       batchText.value = "";
       manageDialog.close();
-      showToast(`完成！新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複`);
+      showToast(`完成！新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複${note}`);
     });
 
     // =========================================================================
@@ -2988,9 +3179,10 @@
       const targetChapter = normalizeChapterName(htmlChapter.value);
       const tagged = selected.map((item) => ({ ...item, course: targetCourse, chapter: targetChapter }));
       const { added, merged, skipped } = mergeIncomingQuestions(tagged);
+      const note = followImportedCourses([targetCourse]);
       resetHtmlImportState();
       manageDialog.close();
-      showToast(`HTML 匯入完成！新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複`);
+      showToast(`HTML 匯入完成！新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複${note}`);
     });
 
     // =========================================================================
@@ -3014,7 +3206,8 @@
     }
 
     function lookupSingleExamQuestion(examItem, index) {
-      const exact = questions.find((q) => isSameQuestion(q, examItem));
+      const coursePool = questions.filter((q) => normalizeCourseName(q.course) === currentCourse);
+      const exact = coursePool.find((q) => isSameQuestion(q, examItem));
       let matched = exact || null;
       let status = "";
       let score = exact ? 100 : 0;
@@ -3031,7 +3224,7 @@
           .join("\n");
         let best = null;
         let bestScore = 0;
-        for (const q of questions) {
+        for (const q of coursePool) {
           const s = scoreOcrMatch(queryText, q);
           if (s > bestScore) {
             bestScore = s;
@@ -3170,6 +3363,9 @@
     }
 
     function executeBatchLookupOnItems(items, label) {
+      if (batchLookupTitle) {
+        batchLookupTitle.textContent = `📋 HTML 批次查題（${currentCourse}）`;
+      }
       batchLookupSourceItems = items;
       batchLookupSourceLabel = label;
       batchLookupResults = items.map((item, idx) => lookupSingleExamQuestion(item, idx));
@@ -3272,18 +3468,20 @@
           target.answers = ans;
           saveQuestions();
           render();
-          showToast(`已更新第 ${editingId} 題`);
+          const note = followImportedCourses([targetCourse]);
+          showToast(`已更新第 ${editingId} 題${note}`);
         }
       } else {
         const { added, merged, skipped } = mergeIncomingQuestions([
           { course: targetCourse, chapter: targetChapter, type: singleType.value, question: q, options: opts, answers: ans }
         ]);
+        const note = followImportedCourses([targetCourse]);
         showToast(
           skipped > 0
-            ? "題庫中已有完全相同的題目，已自動略過"
+            ? `題庫中已有完全相同的題目，已自動略過${note}`
             : merged > 0
-              ? "偵測到相同題目，已自動合併更新"
-              : `已新增 ${added} 題`
+              ? `偵測到相同題目，已自動合併更新${note}`
+              : `已新增 ${added} 題${note}`
         );
       }
 
@@ -3365,6 +3563,7 @@
       const groups = new Map();
       for (const item of questions) {
         const c = normalizeCourseName(item.course);
+        if (c !== currentCourse) continue;
         const ch = normalizeChapterName(item.chapter);
         const key = `${c}::${ch}`;
         if (!groups.has(key)) {
@@ -3374,7 +3573,7 @@
       }
 
       if (groups.size === 0) {
-        chapterManagerList.innerHTML = `<div class="chapter-manager-empty">目前題庫沒有任何章節</div>`;
+        chapterManagerList.innerHTML = `<div class="chapter-manager-empty">目前「${escapeHtml(currentCourse)}」沒有任何章節</div>`;
         return;
       }
 
@@ -3675,7 +3874,9 @@
         starBtn.setAttribute("aria-pressed", String(nextStarred));
         starBtn.textContent = nextStarred ? "★" : "☆";
         starBtn.title = nextStarred ? "取消星號收藏" : "加入星號收藏";
-        const starredCount = questions.filter((q) => starredKeys.has(getQuestionStableKey(q))).length;
+        const starredCount = questions.filter(
+          (q) => normalizeCourseName(q.course) === currentCourse && starredKeys.has(getQuestionStableKey(q))
+        ).length;
         if (starredFilterPill) {
           starredFilterPill.textContent = starredCount > 0 ? `⭐ 收藏 (${starredCount})` : "⭐ 收藏";
         }
@@ -4466,12 +4667,10 @@
       render();
     });
 
-    coursePills.addEventListener("click", (e) => {
-      const btn = e.target.closest(".pill");
+    courseTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".course-tab");
       if (!btn) return;
-      currentCourse = btn.dataset.course || "all";
-      currentChapter = "all";
-      render();
+      setCurrentCourse(btn.dataset.course);
     });
 
     chapterPills.addEventListener("click", (e) => {
@@ -4627,6 +4826,9 @@
     });
 
     openBatchLookupBtn?.addEventListener("click", () => {
+      if (batchLookupTitle) {
+        batchLookupTitle.textContent = `📋 HTML 批次查題（${currentCourse}）`;
+      }
       batchLookupDialog.showModal();
     });
     closeBatchLookupBtn?.addEventListener("click", () => batchLookupDialog.close());
@@ -4708,7 +4910,9 @@
       }));
       const { added, skipped } = mergeIncomingQuestions(toImport);
       executeBatchLookupOnItems(batchLookupSourceItems, batchLookupSourceLabel);
-      showToast(`已收錄 ${added} 題新題至「${targetCourse} › ${targetChapter}」（答案留空${skipped > 0 ? `，略過 ${skipped} 題重複` : ""}）`);
+      const courseNote =
+        targetCourse !== currentCourse ? `（已存入「${targetCourse}」，切換分頁後可見）` : "";
+      showToast(`已收錄 ${added} 題新題至「${targetCourse} › ${targetChapter}」（答案留空${skipped > 0 ? `，略過 ${skipped} 題重複` : ""}）${courseNote}`);
     });
     batchLookupList?.addEventListener("click", async (e) => {
       const btn = e.target.closest('[data-action="copy-lookup-one"]');
@@ -4756,6 +4960,9 @@
       applyFiltersCollapsed(false);
     }
     loadQuestions();
+    initCurrentCourse();
+    migrateLegacyCourseKeys();
+    bindCourseScopedSets();
     window.__QUIZ_CLOUD_BRIDGE__ = {
       getQuestions: () => questions,
       getBuiltinChapterId: (course, chapter) => {
