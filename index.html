@@ -2030,11 +2030,15 @@
       lastRenderedQuizTotal = filtered.length;
       updateQuizStatsUI();
 
+      const courseScopedTotal =
+        currentCourse === "all"
+          ? questions.length
+          : questions.filter((q) => normalizeCourseName(q.course) === currentCourse).length;
       const limitNote =
         isQuizMode && quizLimit > 0 && totalBeforeLimit > filtered.length
           ? `（自 ${totalBeforeLimit} 題隨機抽 ${filtered.length} 題）`
           : "";
-      resultCount.innerHTML = `顯示 <strong>${filtered.length}</strong> / ${questions.length} 題${
+      resultCount.innerHTML = `顯示 <strong>${filtered.length}</strong> / ${courseScopedTotal} 題${
         usedFuzzySearch ? "（容錯模糊匹配）" : usedSmartSearch ? "（智慧相似度匹配）" : ""
       }${limitNote}`;
 
