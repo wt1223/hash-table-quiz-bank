@@ -45,6 +45,22 @@ let cloudEmpty = false;
 let cloudError = false;
 let initUploadTriggered = false;
 let cloudDocIds = new Set();
+let cloudQuestionCount = 0;
+let cloudChapterCount = 0;
+let lastCloudSyncAt = null;
+
+function emitCloudStatus() {
+  bridge?.onCloudStatusChange?.({
+    connected: Boolean(db) && !cloudError,
+    error: cloudError,
+    loggedIn: Boolean(currentUser),
+    userEmail: currentUser?.email || "",
+    cloudEmpty,
+    cloudQuestionCount,
+    cloudChapterCount,
+    lastSyncedAt: lastCloudSyncAt
+  });
+}
 
 function stripQuestionId(q) {
   const { id, ...rest } = q || {};
@@ -137,6 +153,10 @@ async function syncToCloud(list, { manual = false, isInit = false } = {}) {
     await batch.commit();
     cloudDocIds = nextDocIds;
     cloudEmpty = nextDocIds.size === 0;
+    cloudQuestionCount = list.length;
+    cloudChapterCount = groups.size;
+    lastCloudSyncAt = now;
+    emitCloudStatus();
 
     if (isInit) {
       bridge?.showToast?.("☁️ 已自動將現有題庫初始化上傳至雲端");
@@ -164,6 +184,7 @@ try {
     currentUser = user || null;
     document.body.classList.toggle("is-admin-logged-in", Boolean(currentUser));
     updateCloudButtonUI();
+    emitCloudStatus();
     if (currentUser && cloudEmpty && !initUploadTriggered) {
       const localList = bridge?.getQuestions?.() || [];
       if (localList.length > 0) {
@@ -180,7 +201,10 @@ try {
       if (snapshot.empty) {
         cloudEmpty = true;
         cloudDocIds = new Set();
+        cloudQuestionCount = 0;
+        cloudChapterCount = 0;
         updateCloudButtonUI();
+        emitCloudStatus();
         if (currentUser && !initUploadTriggered) {
           const localList = bridge?.getQuestions?.() || [];
           if (localList.length > 0) {
@@ -205,6 +229,14 @@ try {
         });
 
       const cloudList = docsData.flatMap((d) => (Array.isArray(d.questions) ? d.questions : []));
+      cloudQuestionCount = cloudList.length;
+      cloudChapterCount = snapshot.size;
+      const maxUpdatedAt = docsData.reduce((mx, d) => {
+        const ts = Number(d.updatedAt);
+        return Number.isFinite(ts) && ts > mx ? ts : mx;
+      }, 0);
+      if (maxUpdatedAt > 0) lastCloudSyncAt = maxUpdatedAt;
+      emitCloudStatus();
       if (cloudList.length === 0) return;
 
       const localList = bridge?.getQuestions?.() || [];
@@ -218,12 +250,14 @@ try {
       console.warn("Firestore snapshot unavailable:", err);
       cloudError = true;
       updateCloudButtonUI();
+      emitCloudStatus();
     }
   );
 } catch (err) {
   console.warn("Firebase init failed:", err);
   cloudError = true;
   updateCloudButtonUI();
+  emitCloudStatus();
 }
 
 cloudAuthBtn?.addEventListener("click", async () => {
