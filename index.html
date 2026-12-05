@@ -4784,9 +4784,17 @@
         ocrThumb.hidden = true;
         ocrTextPreview.value = ocrParam.trim();
         applyOcrSearch(ocrParam.trim());
+        urlParams.delete("ocr");
+        const remaining = urlParams.toString();
+        const cleanUrl = window.location.pathname + (remaining ? `?${remaining}` : "") + window.location.hash;
+        window.history.replaceState(null, "", cleanUrl);
       } else if (qParam && qParam.trim()) {
         searchInput.value = qParam.trim();
         render();
+        urlParams.delete("q");
+        const remaining = urlParams.toString();
+        const cleanUrl = window.location.pathname + (remaining ? `?${remaining}` : "") + window.location.hash;
+        window.history.replaceState(null, "", cleanUrl);
       }
     } catch {}
   </script>
