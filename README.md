@@ -6,7 +6,7 @@
 
 ---
 
-## 目前已收錄題庫（總計 2678 題，100% 附官方解答）
+## 目前已收錄題庫（總計 2657 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
@@ -17,7 +17,7 @@
 | 演算法 | 第 6 章：排序演算法（Sorting Algorithms） | `chapters/algo-ch06-sorting.js` | 81 題 |
 | 演算法 | 第 7 章：中位數與順序統計量（Medians & Order Statistics） | `chapters/algo-ch07-medians.js` | 60 題 |
 | 演算法 | 第 8 章：基礎資料結構（Basic Data Structures） | `chapters/algo-ch08-data-structures.js` | 60 題 |
-| 演算法 | 第 9 章：雜湊表（Hash Table） | `chapters/algo-ch09-hash-table.js` | 81 題 |
+| 演算法 | 第 9 章：雜湊表（Hash Table） | `chapters/algo-ch09-hash-table.js` | 60 題 |
 | 演算法 | 第 10 章：動態規劃（Dynamic Programming） | `chapters/algo-ch10-dynamic-programming.js` | 60 題 |
 | 演算法 | 第 11 章：貪婪演算法（Greedy Algorithms） | `chapters/algo-ch11-greedy.js` | 60 題 |
 | 作業系統 | 第 2 章：作業系統基礎（OS Fundamentals） | `chapters/os-ch02-basics.js` | 110 題 |

@@ -14,7 +14,7 @@
 - `algo-ch06-sorting.js`：**演算法 — 第 6 章：排序演算法（Sorting Algorithms）**（共 81 題）
 - `algo-ch07-medians.js`：**演算法 — 第 7 章：中位數與順序統計量（Medians & Order Statistics）**（共 60 題）
 - `algo-ch08-data-structures.js`：**演算法 — 第 8 章：基礎資料結構（Basic Data Structures）**（共 60 題）
-- `algo-ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 81 題）
+- `algo-ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 60 題）
 - `algo-ch10-dynamic-programming.js`：**演算法 — 第 10 章：動態規劃（Dynamic Programming）**（共 60 題）
 - `algo-ch11-greedy.js`：**演算法 — 第 11 章：貪婪演算法（Greedy Algorithms）**（共 60 題）
 - `os-ch02-basics.js`：**作業系統 — 第 2 章：作業系統基礎（OS Fundamentals）**（共 110 題）
