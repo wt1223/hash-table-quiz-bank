@@ -6,13 +6,13 @@
 
 ---
 
-## 目前已收錄題庫（總計 2657 題，100% 附官方解答）
+## 目前已收錄題庫（總計 2548 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
-| 演算法 | 第 2 章：基礎與漸進分析（Algorithm Fundamentals） | `chapters/algo-ch02-fundamentals.js` | 80 題 |
+| 演算法 | 第 2 章：基礎與漸進分析（Algorithm Fundamentals） | `chapters/algo-ch02-fundamentals.js` | 75 題 |
 | 演算法 | 第 3 章：遞迴關係式與分治分析（Recurrence Relations） | `chapters/algo-ch03-recurrences.js` | 56 題 |
-| 演算法 | 第 4 章：堆積與優先佇列（Heap & Priority Queue） | `chapters/algo-ch04-heap.js` | 63 題 |
+| 演算法 | 第 4 章：堆積與優先佇列（Heap & Priority Queue） | `chapters/algo-ch04-heap.js` | 60 題 |
 | 演算法 | 第 5 章：快速排序（Quick Sort） | `chapters/algo-ch05-quicksort.js` | 60 題 |
 | 演算法 | 第 6 章：排序演算法（Sorting Algorithms） | `chapters/algo-ch06-sorting.js` | 81 題 |
 | 演算法 | 第 7 章：中位數與順序統計量（Medians & Order Statistics） | `chapters/algo-ch07-medians.js` | 60 題 |
@@ -21,13 +21,13 @@
 | 演算法 | 第 10 章：動態規劃（Dynamic Programming） | `chapters/algo-ch10-dynamic-programming.js` | 60 題 |
 | 演算法 | 第 11 章：貪婪演算法（Greedy Algorithms） | `chapters/algo-ch11-greedy.js` | 60 題 |
 | 作業系統 | 第 2 章：作業系統基礎（OS Fundamentals） | `chapters/os-ch02-basics.js` | 110 題 |
-| 作業系統 | 第 3 章：作業系統架構（OS Structures） | `chapters/os-ch03-architecture.js` | 274 題 |
-| 作業系統 | 第 4 章：程序與 IPC（Processes & IPC） | `chapters/os-ch04-process.js` | 161 題 |
+| 作業系統 | 第 3 章：作業系統架構（OS Structures） | `chapters/os-ch03-architecture.js` | 265 題 |
+| 作業系統 | 第 4 章：程序與 IPC（Processes & IPC） | `chapters/os-ch04-process.js` | 156 題 |
 | 作業系統 | 第 5 章：執行緒與多執行緒（Threads & Multithreading） | `chapters/os-ch05-threads.js` | 138 題 |
-| 作業系統 | 第 6 章：CPU 排程（CPU Scheduling） | `chapters/os-ch06-scheduling.js` | 383 題 |
-| 作業系統 | 第 7 章：程序同步（Process Synchronization） | `chapters/os-ch07-synchronization.js` | 318 題 |
+| 作業系統 | 第 6 章：CPU 排程（CPU Scheduling） | `chapters/os-ch06-scheduling.js` | 300 題 |
+| 作業系統 | 第 7 章：程序同步（Process Synchronization） | `chapters/os-ch07-synchronization.js` | 317 題 |
 | 作業系統 | 第 8 章：死結（Deadlocks） | `chapters/os-ch08-deadlocks.js` | 263 題 |
-| 作業系統 | 第 9 章：記憶體管理（Memory Management） | `chapters/os-ch09-memory-management.js` | 150 題 |
+| 作業系統 | 第 9 章：記憶體管理（Memory Management） | `chapters/os-ch09-memory-management.js` | 147 題 |
 | 作業系統 | 第 10 章：虛擬記憶體（Virtual Memory） | `chapters/os-ch10-virtual-memory.js` | 150 題 |
 | 作業系統 | 特別單元：挖寶單元（Treasure Hunt） | `chapters/os-treasure-hunt.js` | 70 題 |
 

@@ -427,17 +427,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Programs that provide a convenient environment for program development and execution are called [__1__].(please answer in lowercase english)",
-      "options": [],
-      "answers": [
-        "system programs"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "Programs that provide a convenient environment for program\ndevelopment and execution are called [__1__].(please answer in\nlowercase english with a space between answers)",
       "options": [],
       "answers": [
@@ -1342,7 +1331,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "系統呼叫通常與 [__1__] 語言編寫的程式有關。(用英文小寫回答)",
+      "question": "系統呼叫通常與 [__1__] 語言編寫的程式有關。 (用英文小寫回答 字母間請流一個空白)",
       "options": [],
       "answers": [
         "high level"
@@ -1927,7 +1916,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在微核心架構中，使用者空間的模組與模組之間，主要是透過 [__1__] 的機制來進行溝通。(請用小寫英文回答)",
+      "question": "在微核心架構中，使用者空間的模組與模組之間，主要是透過 [__1__] 的機制來進行溝通。\n（請用小寫英文回答，字母間留一個空白）",
       "options": [],
       "answers": [
         "message passing"
@@ -1939,17 +1928,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "In a microkernel system structure, communication takes place between user modules using [__1__].(please answer in lowercase english with a space between answers)",
-      "options": [],
-      "answers": [
-        "message passing"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "在微核心架構中，使用者空間的模組與模組之間，主要是透過 [__1__] 的機制來進行溝通。\n（請用小寫英文回答，字母間留一個空白）",
       "options": [],
       "answers": [
         "message passing"
@@ -2004,7 +1982,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在 UNIX 中，[__1__] 包含在系統呼叫介面之下以及實體硬體之上的一切。(用英文小寫回答)",
+      "question": "在 UNIX 中， [__1__] 包含在系統呼叫介面之下以及實體硬體之上的一切。 (用英文小寫回答 字母間請流一個空白)",
       "options": [],
       "answers": [
         "kernel"
@@ -2070,10 +2048,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "作業系統的設計和實作是一個定義 [__1__] 的過程。(英文小寫回答，中間用 and)",
+      "question": "作業系統的設計和實作是一個定義[__1__]的過程。(英文小寫回答 中間 用and 如 a and b)",
       "options": [],
       "answers": [
-        "goals and rules"
+        "goals and rules|rules and goals"
       ]
     },
     {
@@ -2085,17 +2063,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "goals and rules"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "作業系統的設計和實作是一個定義[__1__]的過程。(英文小寫回答 中間 用and 如 a and b)",
-      "options": [],
-      "answers": [
-        "goals and rules|rules and goals"
       ]
     },
     {
@@ -2308,7 +2275,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "The small piece of code stored in ROM that locates the kernel and starts it is called [__1__].",
+      "question": "The small piece of code stored in ROM that locates the kernel and starts it is called [__1__] .(please answer in lowercase english with a space between answers)",
       "options": [],
       "answers": [
         "bootstrap loader"
@@ -2337,7 +2304,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "When the system boots up, it starts executing from a fixed memory location, usually in the [__1__].",
+      "question": "When the system boots up, it starts executing from a fixed memory location, usually in the [__1__] .(用英文小寫回答)",
       "options": [],
       "answers": [
         "firmware"
@@ -2565,7 +2532,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "蘋果 iOS 的開發架構中，最上層提供 Objective-C API 給開發者編寫應用程式的層級稱為 [__1__].(請用小寫英文回答)",
+      "question": "蘋果 iOS 的開發架構中，最上層提供 Objective-C API 給開發者編寫應用程式的層級稱為\n[__1__]。(請用小寫英文回答字母間留一個空白)",
       "options": [],
       "answers": [
         "cocoa touch"
@@ -2577,17 +2544,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "The layer in iOS that provides the API for developing applications is called [__1__] .(please answer in lowercase english)",
-      "options": [],
-      "answers": [
-        "cocoa touch"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "蘋果 iOS 的開發架構中，最上層提供 Objective-C API 給開發者編寫應用程式的層級稱為\n[__1__]。(請用小寫英文回答字母間留一個空白)",
       "options": [],
       "answers": [
         "cocoa touch"
@@ -2678,17 +2634,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "在 UNIX 中， [__1__] 包含在系統呼叫介面之下以及實體硬體之上的一切。 (用英文小寫回答 字母間請流一個空白)",
-      "options": [],
-      "answers": [
-        "kernel"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
       "type": "多選題",
       "isArrayProbe": false,
       "question": "關於系統程式（System Programs）的分類，主要包含下列哪些領域？",
@@ -2756,25 +2701,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Mach"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "哪些是 Windows 和 UNIX 系統都有的系統呼叫？",
-      "options": [
-        "裝置管理",
-        "檔案管理",
-        "通訊",
-        "程式控制"
-      ],
-      "answers": [
-        "裝置管理",
-        "檔案管理",
-        "通訊",
-        "程式控制"
       ]
     },
     {
@@ -2907,17 +2833,6 @@ window.QUIZ_CHAPTERS.push({
         "CLI",
         "Touchscreen",
         "GUI"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "When the system boots up, it starts executing from a fixed memory location, usually in the [__1__] .(用英文小寫回答)",
-      "options": [],
-      "answers": [
-        "firmware"
       ]
     },
     {
@@ -3565,17 +3480,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The small piece of code stored in ROM that locates the kernel and starts it is called [__1__] .(please answer in lowercase english with a space between answers)",
-      "options": [],
-      "answers": [
-        "bootstrap loader"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
       "type": "單選題",
       "isArrayProbe": false,
       "question": "Which operating system architecture moves most functionality out of the kernel?",
@@ -3727,17 +3631,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "MS-DOS"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "系統呼叫通常與 [__1__] 語言編寫的程式有關。 (用英文小寫回答 字母間請流一個空白)",
-      "options": [],
-      "answers": [
-        "high level"
       ]
     },
     {

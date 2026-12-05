@@ -319,7 +319,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 4 章：程序與 IPC",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "The process control block (PCB) contains information associated with each process, also known as the [__1__].",
+      "question": "The process control block (PCB) contains information associated with each process, also known as the [__1__] .(Please answer in lowercase English and leave a blank between words)",
       "options": [],
       "answers": [
         "process control block"
@@ -331,17 +331,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "CPU在程序之間切換時，必須儲存舊程序的狀態並載入新程序的儲存狀態，這被稱為[__1__]。",
-      "options": [],
-      "answers": [
-        "context switch"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "When the CPU switches between processes, it must save the state of the old process and load the saved state of the new process, a procedure known as a [__1__]. (Please answer in lowercase English.)",
       "options": [],
       "answers": [
         "context switch"
@@ -944,7 +933,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 4 章：程序與 IPC",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在 UNIX 系統中，[__1__]系統呼叫在 fork() 之後使用，用來將程序的記憶體空間替換為一個新程式。",
+      "question": "在 UNIX 系統中，[__1__]系統呼叫在 fork() 之後使用，用來將程序的記憶體空間替換為一個新程式。(請用英文小寫回答)",
       "options": [],
       "answers": [
         "exec()"
@@ -956,17 +945,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "In the UNIX system, the [__1__] system call is used after fork() to replace a process's memory space with a new program.(Please answer in lowercase English)",
-      "options": [],
-      "answers": [
-        "exec()"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "在 UNIX 系統中，[__1__]系統呼叫在 fork() 之後使用，用來將程序的記憶體空間替換為一個新程式。(請用英文小寫回答)",
       "options": [],
       "answers": [
         "exec()"
@@ -1021,7 +999,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 4 章：程序與 IPC",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "如果父程序沒有呼叫 wait()，終止的子程序會成為一個 [__1__] 程序。",
+      "question": "如果父程序沒有呼叫 wait()，終止的子程序會成為一個 [__1__] 程序。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "zombie"
@@ -1033,28 +1011,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "If a parent process does not call wait(), a terminated child process becomes a [__1__] process. (Please answer in lowercase English.)",
-      "options": [],
-      "answers": [
-        "zombie"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "If a parent process does not call wait(), a terminated child process becomes a [__1__] process.",
-      "options": [],
-      "answers": [
-        "zombie"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "如果父程序沒有呼叫 wait()，終止的子程序會成為一個 [__1__] 程序。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "zombie"
@@ -2151,17 +2107,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "orphan"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The process control block (PCB) contains information associated with each process, also known as the [__1__] .(Please answer in lowercase English and leave a blank between words)",
-      "options": [],
-      "answers": [
-        "process control block"
       ]
     },
     {

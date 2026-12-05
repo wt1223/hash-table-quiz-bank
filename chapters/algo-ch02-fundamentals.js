@@ -190,7 +190,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 2 章：基礎與漸進分析",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "若滿足 m <= n 則 f(m) >= f(n)，此函數性質稱為 [__1__]。",
+      "question": "若滿足 m <= n 則 f(m) >= f(n)，此函數性質稱為 [__1__] 。(請用英文小寫回答，單字間留一空白)",
       "options": [],
       "answers": [
         "monotonically decreasing"
@@ -392,7 +392,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 2 章：基礎與漸進分析",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "若一個函數滿足 f(n) = [__1__]，則稱此函數是多項式有界。",
+      "question": "若一個函數滿足 f(n) = [__1__] ，則稱此函數是多項式有界。(請用英文回答，表示形式為 請用log，不可用lg替代log，上標請用^ 指數符號 用 k)",
       "options": [],
       "answers": [
         "O(n^k)"
@@ -600,22 +600,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 2 章：基礎與漸進分析",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "插入排序法（Insertion Sort）採用的是下列哪一種演算法設計方法？（另一版本選項順序）",
-      "options": [
-        "增量法 (Incremental Approach)",
-        "分治法 (Divide-and-Conquer)",
-        "貪婪演算法 (Greedy Algorithm)",
-        "動態規劃 (Dynamic Programming)"
-      ],
-      "answers": [
-        "增量法 (Incremental Approach)"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 2 章：基礎與漸進分析",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "下列哪一種排序演算法屬於 in-place sorting？",
       "options": [
         "Radix Sort",
@@ -742,22 +726,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 2 章：基礎與漸進分析",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "合併排序法（Merge Sort）採用的是下列哪一種演算法設計方法？（另一版本選項順序）",
-      "options": [
-        "Greedy",
-        "Backtracking",
-        "Divide-and-Conquer",
-        "Incremental"
-      ],
-      "answers": [
-        "Divide-and-Conquer"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 2 章：基礎與漸進分析",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "Merge Sort 在最壞情況下的時間複雜度為何？",
       "options": [
         "O(n)",
@@ -821,7 +789,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 2 章：基礎與漸進分析",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "遞迴式 T(n)=2T(n/2)+cn 的漸進解為 [__1__]。",
+      "question": "遞迴式 T(n) = 2T(n/2) + cn 的漸進解為 [__1__] 。(請用英文回答，表示形式為 請用log，不可用lg替代log，上標請用^，符號請用 {big-theta, theta, big-omega, omega, O, o,})",
       "options": [],
       "answers": [
         "big-theta(nlogn)"
@@ -1013,17 +981,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "演算法",
       "chapter": "第 2 章：基礎與漸進分析",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "遞迴式 T(n) = 2T(n/2) + cn 的漸進解為 [__1__] 。(請用英文回答，表示形式為 請用log，不可用lg替代log，上標請用^，符號請用 {big-theta, theta, big-omega, omega, O, o,})",
-      "options": [],
-      "answers": [
-        "big-theta(nlogn)"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 2 章：基礎與漸進分析",
       "type": "多選題",
       "isArrayProbe": false,
       "question": "下列關於漸進符號對稱性（Symmetry）與轉置對稱性（Transpose Symmetry）的敘述，哪些是正確的？",
@@ -1037,17 +994,6 @@ window.QUIZ_CHAPTERS.push({
         "f(n) = o(g(n)) 若且唯若 g(n) = ω(f(n))",
         "f(n) = O(g(n)) 若且唯若 g(n) = Ω(f(n))",
         "f(n) = Θ(g(n)) 若且唯若 g(n) = Θ(f(n))"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 2 章：基礎與漸進分析",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "若滿足 m <= n 則 f(m) >= f(n)，此函數性質稱為 [__1__] 。(請用英文小寫回答，單字間留一空白)",
-      "options": [],
-      "answers": [
-        "monotonically decreasing"
       ]
     },
     {
@@ -1078,17 +1024,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "lg*(n)"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 2 章：基礎與漸進分析",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "若一個函數滿足 f(n) = [__1__] ，則稱此函數是多項式有界。(請用英文回答，表示形式為 請用log，不可用lg替代log，上標請用^ 指數符號 用 k)",
-      "options": [],
-      "answers": [
-        "O(n^k)"
       ]
     },
     {

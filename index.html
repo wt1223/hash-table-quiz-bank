@@ -25,7 +25,7 @@
           <span id="headerBrandIcon" class="brand-icon" aria-hidden="true"></span>
           <h1 id="headerTitle">課程可查詢題庫</h1>
         </div>
-        <p id="headerSubtitle">共 2657 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
+        <p id="headerSubtitle">共 2548 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
         <button id="cloudAuthBtn" class="btn" type="button" title="登入 Google 帳號以啟用雲端即時寫入同步">☁️ 雲端：連線中...</button>
@@ -169,7 +169,7 @@
               <button id="toggleDensityBtn" class="btn btn-sm" type="button" title="循環切換閱讀字體與密度（標準 → 大字 → 精簡）">Aa 標準</button>
             </div>
             <div class="result-count" id="resultCount" role="status" aria-live="polite">
-              顯示 <strong>2657</strong> / 2657 題
+              顯示 <strong>2548</strong> / 2548 題
             </div>
           </div>
         </div>
@@ -548,7 +548,7 @@
   <script>
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
-    const DEFAULT_SYNC_VERSION = "2026-12-06-dedupe-ch09-v1";
+    const DEFAULT_SYNC_VERSION = "2026-12-06-dedupe-all-chapters-v1";
     const COURSE_KEY = "hash-table-quiz-bank-course-v1";
     const STARRED_KEY = "hash-table-quiz-bank-starred-v1";
     const WRONG_KEY = "hash-table-quiz-bank-wrong-v1";
@@ -1017,39 +1017,54 @@
                   changed = true;
                 }
               }
-              // 同課程同章節內安全去重，優先保留 isArrayProbe: true 與選項／答案較完整者
-              const pickCompletenessScore = (item) =>
-                (item.isArrayProbe ? 1000 : 0) +
-                (item.options?.length || 0) * 10 +
-                (item.answers?.length || 0);
-              const deduped = [];
-              for (const item of questions) {
-                const itemCourse = normalizeCourseName(item.course);
-                const itemChapter = normalizeChapterName(item.chapter);
-                const matchIdx = deduped.findIndex(
-                  (u) =>
-                    normalizeCourseName(u.course) === itemCourse &&
-                    normalizeChapterName(u.chapter) === itemChapter &&
-                    isSameQuestion(u, item)
+              // 同課程同章節內安全去重，優先保留 isArrayProbe: true、空格標記、較完整題幹／圖表與答案較完整者
+              const pickCompletenessScore = (item) => {
+                const qText = String(item.question || "");
+                const hasBlankToken = /\[__\d+__\]/.test(qText) || Boolean(item.blanks);
+                const ansLen = (item.answers || []).join("|").length;
+                const altNotePenalty = qText.includes("（另一版本選項順序）") ? -200 : 0;
+                return (
+                  (item.isArrayProbe ? 10000 : 0) +
+                  (item.options?.length || 0) * 100 +
+                  (hasBlankToken ? 50 : 0) +
+                  Math.min(qText.length, 400) / 10 +
+                  Math.min(ansLen, 200) / 20 +
+                  altNotePenalty
                 );
-                if (matchIdx >= 0) {
-                  const existing = deduped[matchIdx];
-                  const keepNew = pickCompletenessScore(item) > pickCompletenessScore(existing);
-                  const primary = keepNew ? item : existing;
-                  const secondary = keepNew ? existing : item;
-                  if ((!primary.options || primary.options.length === 0) && secondary.options?.length > 0) {
-                    primary.options = structuredClone(secondary.options);
+              };
+              let passRemoved = 0;
+              do {
+                passRemoved = 0;
+                const deduped = [];
+                for (const item of questions) {
+                  const itemCourse = normalizeCourseName(item.course);
+                  const itemChapter = normalizeChapterName(item.chapter);
+                  const matchIdx = deduped.findIndex(
+                    (u) =>
+                      normalizeCourseName(u.course) === itemCourse &&
+                      normalizeChapterName(u.chapter) === itemChapter &&
+                      isSameQuestion(u, item)
+                  );
+                  if (matchIdx >= 0) {
+                    const existing = deduped[matchIdx];
+                    const keepNew = pickCompletenessScore(item) > pickCompletenessScore(existing);
+                    const primary = keepNew ? item : existing;
+                    const secondary = keepNew ? existing : item;
+                    if ((!primary.options || primary.options.length === 0) && secondary.options?.length > 0) {
+                      primary.options = structuredClone(secondary.options);
+                    }
+                    if ((!primary.answers || primary.answers.length === 0) && secondary.answers?.length > 0) {
+                      primary.answers = structuredClone(secondary.answers);
+                    }
+                    deduped[matchIdx] = primary;
+                    passRemoved++;
+                    changed = true;
+                  } else {
+                    deduped.push(item);
                   }
-                  if ((!primary.answers || primary.answers.length === 0) && secondary.answers?.length > 0) {
-                    primary.answers = structuredClone(secondary.answers);
-                  }
-                  deduped[matchIdx] = primary;
-                  changed = true;
-                } else {
-                  deduped.push(item);
                 }
-              }
-              questions = deduped;
+                questions = deduped;
+              } while (passRemoved > 0);
               reindexQuestions();
               try {
                 localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
@@ -1732,7 +1747,29 @@
       return na.every((v, i) => v === nb[i]);
     }
 
-    // 判斷兩題是否為同一題（同時考量題幹、陣列填空欄位與選項集合）
+    function answersCompatible(ansA = [], ansB = []) {
+      if (!ansA.length || !ansB.length) return true;
+      if (arraysEqual(ansA, ansB)) return true;
+      if (ansA.length === 1 && ansB.length === 1) {
+        const splitNorm = (s) =>
+          String(s || "")
+            .split("|")
+            .map((p) => p.replace(/\s+/g, "").toLowerCase())
+            .filter(Boolean);
+        const partsA = splitNorm(ansA[0]);
+        const partsB = splitNorm(ansB[0]);
+        if (partsA.length > 0 && partsB.length > 0) {
+          const setA = new Set(partsA);
+          const setB = new Set(partsB);
+          if (partsA.every((p) => setB.has(p)) || partsB.every((p) => setA.has(p))) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    // 判斷兩題是否為同一題（同時考量題幹、陣列填空欄位、題型、答案相容性與選項集合）
     function isSameQuestion(a, b) {
       const aKey = normalizeQuestionKey(a);
       const bKey = normalizeQuestionKey(b);
@@ -1743,7 +1780,19 @@
       const bBlankSig = extractBlankSignature(b);
       if (aBlankSig !== bBlankSig) return false;
 
-      // 2. 比對題幹（精確相符，或長題幹互相包含）
+      // 2. 若兩邊皆已有解答且題型明確不同（如單選題 vs 填充題），視為不同題
+      const ansA = a.answers || [];
+      const ansB = b.answers || [];
+      if (a.type && b.type && a.type !== b.type && ansA.length > 0 && ansB.length > 0) {
+        return false;
+      }
+
+      // 3. 若兩邊皆已有解答且彼此不相容（排除單一答案 | 變體包含關係），視為不同題
+      if (ansA.length > 0 && ansB.length > 0 && !answersCompatible(ansA, ansB)) {
+        return false;
+      }
+
+      // 4. 比對題幹（精確相符，或長題幹互相包含）
       const aBase = aKey.split("::")[0];
       const bBase = bKey.split("::")[0];
       const textMatched =
@@ -1751,7 +1800,7 @@
         (aBase.length > 14 && (aBase.includes(bBase) || bBase.includes(aBase)));
       if (!textMatched) return false;
 
-      // 3. 比對選項集合
+      // 5. 比對選項集合
       const optsA = a.options || [];
       const optsB = b.options || [];
 

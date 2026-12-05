@@ -7,9 +7,9 @@
 - **作業系統**：`os-ch01-xxx.js`、`os-ch02-xxx.js` ...
 
 ## 目前已收錄章節
-- `algo-ch02-fundamentals.js`：**演算法 — 第 2 章：基礎與漸進分析（Algorithm Fundamentals）**（共 80 題）
+- `algo-ch02-fundamentals.js`：**演算法 — 第 2 章：基礎與漸進分析（Algorithm Fundamentals）**（共 75 題）
 - `algo-ch03-recurrences.js`：**演算法 — 第 3 章：遞迴關係式與分治分析（Recurrence Relations）**（共 56 題）
-- `algo-ch04-heap.js`：**演算法 — 第 4 章：堆積與優先佇列（Heap & Priority Queue）**（共 63 題）
+- `algo-ch04-heap.js`：**演算法 — 第 4 章：堆積與優先佇列（Heap & Priority Queue）**（共 60 題）
 - `algo-ch05-quicksort.js`：**演算法 — 第 5 章：快速排序（Quick Sort）**（共 60 題）
 - `algo-ch06-sorting.js`：**演算法 — 第 6 章：排序演算法（Sorting Algorithms）**（共 81 題）
 - `algo-ch07-medians.js`：**演算法 — 第 7 章：中位數與順序統計量（Medians & Order Statistics）**（共 60 題）
@@ -18,13 +18,13 @@
 - `algo-ch10-dynamic-programming.js`：**演算法 — 第 10 章：動態規劃（Dynamic Programming）**（共 60 題）
 - `algo-ch11-greedy.js`：**演算法 — 第 11 章：貪婪演算法（Greedy Algorithms）**（共 60 題）
 - `os-ch02-basics.js`：**作業系統 — 第 2 章：作業系統基礎（OS Fundamentals）**（共 110 題）
-- `os-ch03-architecture.js`：**作業系統 — 第 3 章：作業系統架構（OS Structures）**（共 274 題）
-- `os-ch04-process.js`：**作業系統 — 第 4 章：程序與 IPC（Processes & IPC）**（共 161 題）
+- `os-ch03-architecture.js`：**作業系統 — 第 3 章：作業系統架構（OS Structures）**（共 265 題）
+- `os-ch04-process.js`：**作業系統 — 第 4 章：程序與 IPC（Processes & IPC）**（共 156 題）
 - `os-ch05-threads.js`：**作業系統 — 第 5 章：執行緒與多執行緒（Threads & Multithreading）**（共 138 題）
-- `os-ch06-scheduling.js`：**作業系統 — 第 6 章：CPU 排程（CPU Scheduling）**（共 383 題）
-- `os-ch07-synchronization.js`：**作業系統 — 第 7 章：程序同步（Process Synchronization）**（共 318 題）
+- `os-ch06-scheduling.js`：**作業系統 — 第 6 章：CPU 排程（CPU Scheduling）**（共 300 題）
+- `os-ch07-synchronization.js`：**作業系統 — 第 7 章：程序同步（Process Synchronization）**（共 317 題）
 - `os-ch08-deadlocks.js`：**作業系統 — 第 8 章：死結（Deadlocks）**（共 263 題）
-- `os-ch09-memory-management.js`：**作業系統 — 第 9 章：記憶體管理（Memory Management）**（共 150 題）
+- `os-ch09-memory-management.js`：**作業系統 — 第 9 章：記憶體管理（Memory Management）**（共 147 題）
 - `os-ch10-virtual-memory.js`：**作業系統 — 第 10 章：虛擬記憶體（Virtual Memory）**（共 150 題）
 - `os-treasure-hunt.js`：**作業系統 — 特別單元：挖寶單元（Treasure Hunt）**（共 70 題）
 

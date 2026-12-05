@@ -10,7 +10,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 9 章：記憶體管理",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Memory protection is implemented by a pair of registers: the register holds the smallest legal physical address, and the register specifies the size of the program's address range. (Please answer in English lowercase, one space between letters)",
+      "question": "Memory protection is implemented by a pair of registers: the [__1__] register holds the smallest legal physical address, and the [__2__] register specifies the size of the program's address range. (Please answer in English lowercase, one space between letters)",
       "options": [],
       "answers": [
         "base/limit"
@@ -414,7 +414,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 9 章：記憶體管理",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "The is a special, fast lookup hardware cache used to speed up page table entry lookups. Please answer using English abbreviations in uppercase.",
+      "question": "The [__1__] is a special, fast lookup hardware cache used to speed up page table entry lookups. Please answer using English abbreviations in uppercase.",
       "options": [],
       "answers": [
         "TLB"
@@ -526,7 +526,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 9 章：記憶體管理",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Load Time address binding requires the compiler to generate code. (Please answer in English lowercase)",
+      "question": "Load Time address binding requires the compiler to generate [__1__] code. (Please answer in English lowercase)",
       "options": [],
       "answers": [
         "relocatable"
@@ -2126,17 +2126,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 9 章：記憶體管理",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The [__1__] is a special, fast lookup hardware cache used to speed up page table entry lookups. Please answer using English abbreviations in uppercase.",
-      "options": [],
-      "answers": [
-        "TLB"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 9 章：記憶體管理",
       "type": "單選題",
       "isArrayProbe": false,
       "question": "What is the primary purpose of the Valid/Invalid Bit in the page table in paging?",
@@ -2164,28 +2153,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "頁地址擴展 (PAE)"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 9 章：記憶體管理",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "Memory protection is implemented by a pair of registers: the [__1__] register holds the smallest legal physical address, and the [__2__] register specifies the size of the program's address range. (Please answer in English lowercase, one space between letters)",
-      "options": [],
-      "answers": [
-        "base/limit"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 9 章：記憶體管理",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "Load Time address binding requires the compiler to generate [__1__] code. (Please answer in English lowercase)",
-      "options": [],
-      "answers": [
-        "relocatable"
       ]
     }
   ]

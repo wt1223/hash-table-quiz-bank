@@ -3111,17 +3111,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：程序同步",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "signal(full) 是在 [__1__] 之後執行的操作，用於通知消費者可以從緩衝區中取出一個項目。",
-      "options": [],
-      "answers": [
-        "adding a new item"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 7 章：程序同步",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "The signal(full) operation is executed after [__1__] to notify the consumer that an item can be removed from the buffer.",
       "options": [],
       "answers": [

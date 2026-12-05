@@ -784,11 +784,11 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 4 章：堆積與優先佇列",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "請問下列的最小-最大堆積樹中的「?」，應該填入那一個值才是正確？",
+      "question": "請問下列的最小-最大堆積樹中的「?」，應該填入那一個值才是正確？\n4\n/ \\\n50 40\n/ \\ / \\\n10 8 7 ?\n/ \\\n30 20",
       "options": [
-        "2",
         "9",
         "5",
+        "2",
         "3"
       ],
       "answers": [
@@ -856,28 +856,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 4 章：堆積與優先佇列",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "這是Build-Max-Heap(A) 建立過程的結果 目前程式跑到 i 點 下一步 也就是 i-1 陣列A內應該是甚麼結果",
-      "options": [],
-      "answers": [
-        "4,1,10,14,16,9,3,2,8,7"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 4 章：堆積與優先佇列",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "這是Heapsort(A) 過程的結果 目前程式跑到 i 點 下一步 也就是 i-1 陣列A內應該是甚麼結果",
-      "options": [],
-      "answers": [
-        "10,8,9,4,7,1,3,2,14,16"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 4 章：堆積與優先佇列",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "這是Build-Max-Heap(A) 建立過程的結果 目前程式跑到 i 點 下一步 也就是 i-1 陣列A內應該是甚麼結果\nBuild-Max-Heap(A)\n1 heap-size[A] = length[A]\n2 for i = flooe(length[A]/2) downto 1\n3 do Max-Heapify(A, i)\n索引 i: (1)\n陣列位置內容 A: [4]\n(1)[4]\n/ \\\n(2)[1] i(3)[3]\n/ \\ / \\\n(4)[14] (5)[16] (6)[9] (7)[10]\n/ \\ /\n(8)[2] (9)[8] (10)[7]\n[__1__] (請用數字回答) 格式: 1,2,3,4,5,6,7,8,9",
       "options": [],
       "answers": [
@@ -887,18 +865,12 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "演算法",
       "chapter": "第 4 章：堆積與優先佇列",
-      "type": "多選題",
+      "type": "填充題",
       "isArrayProbe": false,
-      "question": "請問下列的最小-最大堆積樹中的「?」，應該填入那一個值才是正確？\n4\n/ \\\n50 40\n/ \\ / \\\n10 8 7 ?\n/ \\\n30 20",
-      "options": [
-        "9",
-        "5",
-        "2",
-        "3"
-      ],
+      "question": "這是Heapsort(A) 過程的結果 目前程式跑到 i 點 下一步 也就是 i-1 陣列A內應該是甚麼結果\n索引 i: (1)\n陣列位置內容 A: [4]\n(1)[14]\n/ \\\n(2)[8] (3)[10]\n/ \\ / \\\n(4)[4] (5)[7] (6)[9] (7)[3]\n/ \\ /\n(8)[2] (9)[1] i(10)[16]\n[__1__] (請用數字回答) 格式: 1,2,3,4,5,6,7,8,9",
+      "options": [],
       "answers": [
-        "9",
-        "5"
+        "10,8,9,4,7,1,3,2,14,16"
       ]
     },
     {
@@ -921,17 +893,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "7,4,3,1,2,8,9,10,14,16"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 4 章：堆積與優先佇列",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "這是Heapsort(A) 過程的結果 目前程式跑到 i 點 下一步 也就是 i-1 陣列A內應該是甚麼結果\n索引 i: (1)\n陣列位置內容 A: [4]\n(1)[14]\n/ \\\n(2)[8] (3)[10]\n/ \\ / \\\n(4)[4] (5)[7] (6)[9] (7)[3]\n/ \\ /\n(8)[2] (9)[1] i(10)[16]\n[__1__] (請用數字回答) 格式: 1,2,3,4,5,6,7,8,9",
-      "options": [],
-      "answers": [
-        "10,8,9,4,7,1,3,2,14,16"
       ]
     }
   ]

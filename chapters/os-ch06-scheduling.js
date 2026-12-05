@@ -10,7 +10,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "CPU排程器是哪一種類型的排程器？",
+      "question": "CPU排程器是哪一種類型的排程器？\nWhat type of scheduler is the CPU scheduler?",
       "options": [
         "中程排程器",
         "巨集排程器",
@@ -35,22 +35,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Short-term scheduler"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "CPU排程器是哪一種類型的排程器？\nWhat type of scheduler is the CPU scheduler?",
-      "options": [
-        "中程排程器",
-        "巨集排程器",
-        "短程排程器",
-        "長程排程器"
-      ],
-      "answers": [
-        "短程排程器"
       ]
     },
     {
@@ -106,22 +90,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "When a process switches from a 'running' to a 'waiting' state, what type of scheduling decision is it?",
-      "options": [
-        "Nonpreemptive",
-        "Preemptive",
-        "Interrupt-driven",
-        "Irrelevant"
-      ],
-      "answers": [
-        "Nonpreemptive"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "When a process switches from a 'running' to a 'waiting' state, what type of scheduling decision is it?\n當一個程序從「執行中」狀態切換到「等待中」狀態時，排程決策屬於哪種類型？",
       "options": [
         "Nonpreemptive",
@@ -154,7 +122,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "下列哪一項是分派器 (Dispatcher) 的工作？",
+      "question": "下列哪一項是分派器（Dispatcher）的工作？\nWhich of the following is a task of the Dispatcher?",
       "options": [
         "將行程從等待狀態轉換為就緒狀態",
         "將程序從就緒佇列中移除",
@@ -179,22 +147,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Giving CPU control to the process selected by the scheduler"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "下列哪一項是分派器（Dispatcher）的工作？\nWhich of the following is a task of the Dispatcher?",
-      "options": [
-        "將行程從等待狀態轉換為就緒狀態",
-        "將程序從就緒佇列中移除",
-        "將中斷發送給程序",
-        "將CPU控制權交給排程器選擇的程序"
-      ],
-      "answers": [
-        "將CPU控制權交給排程器選擇的程序"
       ]
     },
     {
@@ -386,17 +338,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "一個程序的執行由CPU執行和I/O等待的交替週期組成，這被稱為 cpu-i/o [__1__]。",
-      "options": [],
-      "answers": [
-        "burst cycle"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "一個程序的執行由CPU執行和I/O等待的交替週期組成，這被稱為 cpu-i/o [__1__]。(Please answer in lowercase English, leaving a space between each word)",
       "options": [],
       "answers": [
@@ -419,7 +360,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在非搶佔式排程(no-preemption)中，一旦CPU被分配給一個程序，該程序會持續運行直到它 [__1__] 或 [__2__] 。",
+      "question": "在非搶佔式排程(no-preemption)中，一旦CPU被分配給一個程序，該程序會持續運行直到它[__1__]或[__2__]。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "terminated/released"
@@ -441,29 +382,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在非搶佔式排程(no-preemption)中，一旦CPU被分配給一個程序，該程序會持續運行直到它[__1__]或[__2__]。(請用小寫英文回答)",
-      "options": [],
-      "answers": [
-        "terminated/released"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "當一個程序從運行狀態切換到等待狀態時，CPU排程器會被[__1__]。(請用小寫英文回答)",
-      "options": [],
-      "answers": [
-        "wakeup"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "When a process switches from the running to the waiting state, the CPU scheduler is [__1__].",
       "options": [],
       "answers": [
         "wakeup"
@@ -485,7 +404,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "分派器 (Dispatcher) 模組的工作包含將CPU控制權交給排程器所選擇的程序，這涉及 [__1__]、切換到使用者模式，以及跳轉到使用者程式的適當位置。",
+      "question": "分派器（Dispatcher）模組的工作包含將CPU控制權交給排程器所選擇的程序，這涉及[__1__]、切換到使用者模式，以及跳轉到使用者程式的適當位置。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
       "answers": [
         "context switch"
@@ -497,17 +416,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "The dispatcher module gives control of the CPU to the process selected by the scheduler, which involves [__1__], switching to user mode, and jumping to the proper location in the user program.(Please answer in lowercase English, leaving a space between each word)",
-      "options": [],
-      "answers": [
-        "context switch"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "分派器（Dispatcher）模組的工作包含將CPU控制權交給排程器所選擇的程序，這涉及[__1__]、切換到使用者模式，以及跳轉到使用者程式的適當位置。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
       "answers": [
         "context switch"
@@ -595,7 +503,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "什麼是 Little's Formula (n = λ x W) 中的 n？",
+      "question": "什麼是 Little's Formula (n = λ x W) 中的 n？\nIn Little's Formula (n = λ x W), what does n represent?",
       "options": [
         "平均服務時間(Average service time)",
         "平均到達率",
@@ -620,22 +528,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Average queue length"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "什麼是 Little's Formula (n = λ x W) 中的 n？\nIn Little's Formula (n = λ x W), what does n represent?",
-      "options": [
-        "平均服務時間(Average service time)",
-        "平均到達率",
-        "平均佇列長度",
-        "平均等待時間"
-      ],
-      "answers": [
-        "平均佇列長度"
       ]
     },
     {
@@ -675,22 +567,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "What is throughput as a measure of a scheduling algorithm?",
-      "options": [
-        "The time from when a request was submitted until the first response is produced",
-        "The percentage of time the CPU is busy",
-        "The number of processes that complete their execution per time unit",
-        "The time a process has been waiting in the ready queue"
-      ],
-      "answers": [
-        "The number of processes that complete their execution per time unit"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "What is throughput as a measure of a scheduling algorithm?\n衡量排程演算法的吞吐量（Throughput）是指什麼？",
       "options": [
         "The time from when a request was submitted until the first response is produced",
@@ -700,28 +576,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "The number of processes that complete their execution per time unit"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] 是每單位時間完成執行的程序數量，用於衡量排程演算法的效率。",
-      "options": [],
-      "answers": [
-        "throughput"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] is the number of processes that complete their execution per time unit, used to measure the efficiency of a scheduling algorithm.",
-      "options": [],
-      "answers": [
-        "throughput"
       ]
     },
     {
@@ -840,25 +694,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "Which of the following are optimization goals for scheduling algorithms?",
-      "options": [
-        "Maximize throughput",
-        "Minimize turnaround time",
-        "Maximize CPU utilization",
-        "Minimize response time"
-      ],
-      "answers": [
-        "Maximize throughput",
-        "Minimize turnaround time",
-        "Maximize CPU utilization",
-        "Minimize response time"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
       "question": "Which of the following are optimization goals for scheduling algorithms?\n下列哪些是排程演算法的優化目標？",
       "options": [
         "Maximize throughput",
@@ -878,7 +713,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__] 是 Little's Formula (n = λ x W) 中的λ，代表進入佇列的平均到達率。",
+      "question": "[__1__]是 Little's Formula (n = λ x W) 中的λ，代表進入佇列的平均到達率。(請用英文小寫回答，單字間留一空白)",
       "options": [],
       "answers": [
         "average arrival rate"
@@ -900,17 +735,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__]是 Little's Formula (n = λ x W) 中的λ，代表進入佇列的平均到達率。(請用英文小寫回答，單字間留一空白)",
-      "options": [],
-      "answers": [
-        "average arrival rate"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "[__1__] is the \\lambda in Little's Formula (n = \\lambda \\times W), representing the average arrival rate into the queue.(Please answer in lowercase English, leaving a space between each word)",
       "options": [],
       "answers": [
@@ -922,7 +746,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "吞吐量是單位時間內完成的 [__1__] 數量。",
+      "question": "吞吐量是單位時間內完成的[__1__]數量。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "process"
@@ -944,18 +768,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "吞吐量是單位時間內完成的[__1__]數量。(請用小寫英文回答)",
-      "options": [],
-      "answers": [
-        "process"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "周轉時間是從程序提交到 [__1__] 的總時間。",
+      "question": "周轉時間是從程序提交到[__1__]的總時間。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "terminated"
@@ -977,18 +790,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "周轉時間是從程序提交到[__1__]的總時間。(請用小寫英文回答)",
-      "options": [],
-      "answers": [
-        "terminated"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] 時間是從提交請求到產生第一個回應所需的時間，而不是完整的輸出。",
+      "question": "[__1__]時間是從提交請求到產生第一個回應所需的時間，而不是完整的輸出。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
       "answers": [
         "response"
@@ -1010,18 +812,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__]時間是從提交請求到產生第一個回應所需的時間，而不是完整的輸出。(請用小寫英文回答 字母間留一個空白)",
-      "options": [],
-      "answers": [
-        "response"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "響應時間是從提交請求到第一次 [__1__] 產生的時間。",
+      "question": "響應時間是從提交請求到第一次 [__1__] 產生的時間。（請用小寫英文回答）",
       "options": [],
       "answers": [
         "response"
@@ -1054,7 +845,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Criteria for CPU scheduling include CPU utilization, throughput, [__1__] time, [__2__] time, and [__3__] time.",
+      "question": "Criteria for CPU scheduling include CPU utilization, throughput, [__1__] time, [__2__] time, and [__3__] time.(Please answer in lowercase English)",
       "options": [],
       "answers": [
         "turnaround/waiting/response"
@@ -1076,18 +867,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Criteria for CPU scheduling include CPU utilization, throughput, [__1__] time, [__2__] time, and [__3__] time.(Please answer in lowercase English)",
-      "options": [],
-      "answers": [
-        "turnaround/waiting/response"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "CPU 排程的目的是在 [__1__] 系統中最大化CPU利用率。",
+      "question": "CPU 排程的目的是在[__1__]系統中最大化CPU利用率。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "multiprogramming"
@@ -1109,54 +889,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "CPU 排程的目的是在[__1__]系統中最大化CPU利用率。(請用小寫英文回答)",
-      "options": [],
-      "answers": [
-        "multiprogramming"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "[__1__] 是排程演算法每單位時間完成的程序數量，用來衡量其效率。",
       "options": [],
       "answers": [
         "throughput"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "回應時間是從提交請求到第一次 [__1__] 產生的時間。",
-      "options": [],
-      "answers": [
-        "response"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "Response time is the time from request submission to the first [__1__] produced.",
-      "options": [],
-      "answers": [
-        "response"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "響應時間是從提交請求到第一次 [__1__] 產生的時間。（請用小寫英文回答）",
-      "options": [],
-      "answers": [
-        "response"
       ]
     },
     {
@@ -1180,22 +916,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "Which scheduling algorithm can lead to the 'convoy effect'?",
-      "options": [
-        "First-Come, First-Served (FCFS)",
-        "Round Robin (RR)",
-        "Shortest-Job-First (SJF)",
-        "Priority scheduling"
-      ],
-      "answers": [
-        "First-Come, First-Served (FCFS)"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "Which scheduling algorithm can lead to the 'convoy effect'?\n哪一個排程演算法會導致「護航效應」(convoy effect) ？",
       "options": [
         "First-Come, First-Served (FCFS)",
@@ -1205,28 +925,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "First-Come, First-Served (FCFS)"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] 排程演算法可能導致護航效應，即所有其他程序都等待一個長程序完成。",
-      "options": [],
-      "answers": [
-        "FCFS"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] scheduling can lead to the convoy effect, where all other processes wait for one long process to finish.(Please answer using English abbreviations and uppercase letters.)",
-      "options": [],
-      "answers": [
-        "FCFS"
       ]
     },
     {
@@ -1245,21 +943,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__] scheduling can lead to the convoy effect, where all other processes wait for one long process to finish.",
+      "question": "[__1__] scheduling can lead to the convoy effect, where all other processes wait for one long process to finish.(Please answer using English abbreviations and uppercase letters.)",
       "options": [],
       "answers": [
         "FCFS"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The [__1__] scheduling algorithm is widely used for its simplicity but can lead to the \"convoy effect.\"",
-      "options": [],
-      "answers": [
-        "first-come first-served"
       ]
     },
     {
@@ -1305,22 +992,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "Which scheduling algorithm is considered optimal because it provides the minimum average waiting time for a given set of processes?",
-      "options": [
-        "Shortest-Job-First (SJF)",
-        "First-Come, First-Served (FCFS)",
-        "Round Robin (RR)",
-        "Priority scheduling"
-      ],
-      "answers": [
-        "Shortest-Job-First (SJF)"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "Which scheduling algorithm is considered optimal because it provides the minimum average waiting time for a given set of processes?\n哪一個排程演算法被認為是最佳的，因為它能提供給定程序集的最小平均等待時間？",
       "options": [
         "Shortest-Job-First (SJF)",
@@ -1337,7 +1008,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "The [__1__] scheduling algorithm is optimal because it provides the minimum average waiting time for a given set of processes.",
+      "question": "The [__1__] scheduling algorithm is optimal because it provides the minimum average waiting time for a given set of processes.(Please answer in lowercase English, connecting letters with hyphens)",
       "options": [],
       "answers": [
         "shortest-job-first"
@@ -1349,17 +1020,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "[__1__] 排程演算法是最佳的，因為它能給定程序集提供最小的平均等待時間。(請用小寫英文回答 字母間用 - 連接)",
-      "options": [],
-      "answers": [
-        "shortest-job-first"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The [__1__] scheduling algorithm is optimal because it provides the minimum average waiting time for a given set of processes.(Please answer in lowercase English, connecting letters with hyphens)",
       "options": [],
       "answers": [
         "shortest-job-first"
@@ -1434,7 +1094,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "先到先服務 (FCFS) 排程的特性是什麼？",
+      "question": "先到先服務（FCFS）排程的特性是什麼？\nWhat are the characteristics of First-Come, First-Served (FCFS) scheduling?",
       "options": [
         "簡單且易於理解",
         "可能導致「護航效應」",
@@ -1461,23 +1121,6 @@ window.QUIZ_CHAPTERS.push({
       "answers": [
         "Simple and easy to understand",
         "May cause the convoy effect"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "先到先服務（FCFS）排程的特性是什麼？\nWhat are the characteristics of First-Come, First-Served (FCFS) scheduling?",
-      "options": [
-        "簡單且易於理解",
-        "可能導致「護航效應」",
-        "適用於即時系統",
-        "等待時間總是最小的"
-      ],
-      "answers": [
-        "簡單且易於理解",
-        "可能導致「護航效應」"
       ]
     },
     {
@@ -1520,18 +1163,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__] 效應是指一個短程序被一個或多個長程序阻塞。",
-      "options": [],
-      "answers": [
-        "convoy"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The [__1__] effect occurs when a short process is blocked by one or more long processes.",
+      "question": "[__1__]效應是指一個短程序被一個或多個長程序阻塞。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "convoy"
@@ -1553,18 +1185,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__]效應是指一個短程序被一個或多個長程序阻塞。(請用小寫英文回答)",
-      "options": [],
-      "answers": [
-        "convoy"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "最短工作優先 (SJF) 排程演算法的優點是它能最小化平均 [__1__] 時間。",
+      "question": "最短工作優先（SJF）排程演算法的優點是它能最小化平均[__1__]時間。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "waiting"
@@ -1576,17 +1197,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "The advantage of the Shortest-Job-First (SJF) scheduling algorithm is that it minimizes the average [__1__] time.(Please answer in lowercase English)",
-      "options": [],
-      "answers": [
-        "waiting"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "最短工作優先（SJF）排程演算法的優點是它能最小化平均[__1__]時間。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "waiting"
@@ -1696,7 +1306,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "迴圈排程 (RR) 演算法中，每個程序獲得一小段CPU時間的單位稱為？",
+      "question": "迴圈排程（RR）演算法中，每個程序獲得一小段CPU時間的單位稱為？\nIn the Round Robin (RR) scheduling algorithm, what is the unit of a small amount of CPU time given to each process?",
       "options": [
         "時間單位",
         "時間區塊",
@@ -1721,22 +1331,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Time quantum"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "迴圈排程（RR）演算法中，每個程序獲得一小段CPU時間的單位稱為？\nIn the Round Robin (RR) scheduling algorithm, what is the unit of a small amount of CPU time given to each process?",
-      "options": [
-        "時間單位",
-        "時間區塊",
-        "時間片 (Time quantum)",
-        "時間週期"
-      ],
-      "answers": [
-        "時間片 (Time quantum)"
       ]
     },
     {
@@ -1767,17 +1361,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "In the Round Robin (RR) algorithm, the unit of a small amount of CPU time given to each process is called a [__1__].(Please answer in lowercase English, leaving a space between each word)",
-      "options": [],
-      "answers": [
-        "time quantum"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "迴圈排程 (RR) 演算法中，每個程序獲得一小段CPU時間的單位稱為 [__1__]。",
       "options": [],
       "answers": [
         "time quantum"
@@ -1869,7 +1452,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "迴圈排程 (RR) 的性能與哪些因素相關？",
+      "question": "迴圈排程（RR）的性能與哪些因素相關？\nThe performance of Round Robin (RR) scheduling is related to which factors?",
       "options": [
         "行程類型 (CPU 密集型或 I/O 密集型)",
         "上下文切換（context switch）的時間",
@@ -1898,24 +1481,6 @@ window.QUIZ_CHAPTERS.push({
         "Context switch time",
         "Number of processes in the ready queue",
         "Time quantum (q) size"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "迴圈排程（RR）的性能與哪些因素相關？\nThe performance of Round Robin (RR) scheduling is related to which factors?",
-      "options": [
-        "行程類型 (CPU 密集型或 I/O 密集型)",
-        "上下文切換（context switch）的時間",
-        "程序在就緒佇列中的數量",
-        "時間片（q）的大小"
-      ],
-      "answers": [
-        "上下文切換（context switch）的時間",
-        "程序在就緒佇列中的數量",
-        "時間片（q）的大小"
       ]
     },
     {
@@ -1967,23 +1532,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "CPU 利用率會下降",
-        "System overhead will be very high"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "When the time quantum (TQ) is very small relative to the context switch time, what are the disadvantages of Round Robin (RR) scheduling?",
-      "options": [
-        "CPU utilization will decrease",
-        "Turnaround time will become extremely long",
-        "Response time will worsen",
-        "System overhead will be very high"
-      ],
-      "answers": [
-        "CPU utilization will decrease",
         "System overhead will be very high"
       ]
     },
@@ -2054,17 +1602,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "RR 排程：P1 的 CPU burst 為 20、P2 為 3、P3 為 7，時間片 TQ = 4。請依序填出 A～H 八個執行區段的程序；H 之後的區段不需作答。",
-      "options": [],
-      "answers": [
-        "P1->P2->P3->P1->P3->P1->P1->P1"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "RR 排程：P1 的 CPU burst 為 20、P2 為 3、P3 為 7，時間片 TQ = 4。請依序填出 A～H 八個執行區段的程序；H 之後的區段不需作答。\nRound Robin (RR): burst times P1 = 20, P2 = 3, P3 = 7; time quantum = 4. What is the execution order for blocks A–H? Ignore blocks after H. Answer format: P0->P2->P4 (no spaces).",
       "options": [],
       "answers": [
@@ -2077,17 +1614,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "在 Round Robin（RR）排程中，分配給每個程序的一小段 CPU 時間稱為 [__1__]。",
-      "options": [],
-      "answers": [
-        "time quantum"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "In the Round Robin (RR) algorithm, the unit of a small amount of CPU time given to each process is called a [__1__].",
       "options": [],
       "answers": [
         "time quantum"
@@ -2140,17 +1666,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "In the Round Robin scheduling algorithm, the [__1__] determines the length of CPU time each process gets.",
-      "options": [],
-      "answers": [
-        "time quantum"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
       "question": "在優先權排程中，什麼問題可能導致低優先權程序永遠無法執行？",
@@ -2185,7 +1700,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "優先權排程可能會導致 [__1__]，即低優先權程序永遠無法執行。",
+      "question": "優先權排程可能會導致[__1__]，即低優先權程序永遠無法執行。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "starvation"
@@ -2197,17 +1712,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "Priority scheduling can lead to [__1__], where low-priority processes may never run.(Please answer in lowercase English)",
-      "options": [],
-      "answers": [
-        "starvation"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "優先權排程可能會導致[__1__]，即低優先權程序永遠無法執行。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "starvation"
@@ -2250,7 +1754,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "在優先權排程中，解決「飢餓」問題的方法是什麼？",
+      "question": "在優先權排程中，解決「飢餓」問題的方法是什麼？\nIn priority scheduling, what is the solution to the problem of 'starvation'?",
       "options": [
         "增加時間量",
         "將所有優先權設定為相同",
@@ -2275,22 +1779,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Aging"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "在優先權排程中，解決「飢餓」問題的方法是什麼？\nIn priority scheduling, what is the solution to the problem of 'starvation'?",
-      "options": [
-        "增加時間量",
-        "將所有優先權設定為相同",
-        "老化 (Aging)",
-        "使用迴圈排程"
-      ],
-      "answers": [
-        "老化 (Aging)"
       ]
     },
     {
@@ -2472,7 +1960,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "多層級佇列（Multilevel Queue）排程的特性包含哪些？",
+      "question": "多層級佇列（Multilevel Queue）排程的特性包含哪些？\nWhat are the characteristics of Multilevel Queue scheduling?",
       "options": [
         "每個佇列可以有自己的排程演算法",
         "可能導致低優先權隊列的飢餓問題",
@@ -2503,25 +1991,6 @@ window.QUIZ_CHAPTERS.push({
         "May cause starvation of lower-priority queues",
         "Processes are usually permanently assigned to one queue",
         "The ready queue is partitioned into separate queues"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "多層級佇列（Multilevel Queue）排程的特性包含哪些？\nWhat are the characteristics of Multilevel Queue scheduling?",
-      "options": [
-        "每個佇列可以有自己的排程演算法",
-        "可能導致低優先權隊列的飢餓問題",
-        "程序通常永久地固定在一個佇列中",
-        "就緒佇列被劃分為獨立的佇列"
-      ],
-      "answers": [
-        "每個佇列可以有自己的排程演算法",
-        "可能導致低優先權隊列的飢餓問題",
-        "程序通常永久地固定在一個佇列中",
-        "就緒佇列被劃分為獨立的佇列"
       ]
     },
     {
@@ -2624,7 +2093,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在 [__1__] 佇列排程中，就緒佇列被劃分為多個獨立的佇列，且程序通常永久地固定在一個佇列中。",
+      "question": "在[__1__]佇列排程中，就緒佇列被劃分為多個獨立的佇列，且程序通常永久地固定在一個佇列中。(請用小寫英文回答 字母間用空白)",
       "options": [],
       "answers": [
         "multilevel queue"
@@ -2646,18 +2115,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在[__1__]佇列排程中，就緒佇列被劃分為多個獨立的佇列，且程序通常永久地固定在一個佇列中。(請用小寫英文回答 字母間用空白)",
-      "options": [],
-      "answers": [
-        "multilevel queue"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] 允許程序根據其服務的時間長短在不同佇列之間移動。",
+      "question": "[__1__]允許程序根據其服務的時間長短在不同佇列之間移動。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
       "answers": [
         "multilevel feedback queue"
@@ -2679,40 +2137,18 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__]允許程序根據其服務的時間長短在不同佇列之間移動。(請用小寫英文回答 字母間留一個空白)",
-      "options": [],
-      "answers": [
-        "multilevel feedback queue"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "In a [__1__] scheduling, a process can move between the various queues, which helps to implement aging.",
-      "options": [],
-      "answers": [
-        "multilevel feedback queue"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "在 [__1__] 排程中，程序可以在不同的佇列之間移動，這有助於實現老化。",
-      "options": [],
-      "answers": [
-        "multilevel feedback queue"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "In a [__1__] scheduling, a process can move between the various queues, which helps to implement aging.(Please answer in lowercase English, leaving a space between each word)",
+      "options": [],
+      "answers": [
+        "multilevel feedback queue"
+      ]
+    },
+    {
+      "course": "作業系統",
+      "chapter": "第 6 章：CPU 排程",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "在 [__1__] 排程中，程序可以在不同的佇列之間移動，這有助於實現老化。（請用小寫英文回答 字母間留一個空白）",
       "options": [],
       "answers": [
         "multilevel feedback queue"
@@ -2734,29 +2170,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Priority scheduling can lead to [__1__], where low-priority processes may never run.",
-      "options": [],
-      "answers": [
-        "starvation"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "在 [__1__] 排程中，程序可在不同佇列間移動，這有助於實現老化（aging）。",
-      "options": [],
-      "answers": [
-        "multilevel feedback queue"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "在 [__1__] 排程中，程序可以在不同的佇列之間移動，這有助於實現老化。（請用小寫英文回答 字母間留一個空白）",
       "options": [],
       "answers": [
         "multilevel feedback queue"
@@ -2972,7 +2386,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在對稱多處理 (SMP) 中，每個處理器都 [__1__] 地進行排程。",
+      "question": "在對稱多處理（SMP）中，每個處理器都[__1__]地進行排程。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "independent"
@@ -2994,18 +2408,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在對稱多處理（SMP）中，每個處理器都[__1__]地進行排程。(請用小寫英文回答)",
-      "options": [],
-      "answers": [
-        "independent"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "CPU [__1__] 是指將一個程序保持在同一處理器上執行的傾向。",
+      "question": "CPU[__1__]是指將一個程序保持在同一處理器上執行的傾向。(請用小寫英文回答)",
       "options": [],
       "answers": [
         "affinity"
@@ -3027,29 +2430,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "CPU[__1__]是指將一個程序保持在同一處理器上執行的傾向。(請用小寫英文回答)",
-      "options": [],
-      "answers": [
-        "affinity"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "在對稱多處理（SMP）系統中，[__1__]是一種週期性任務，檢查每個處理器的負載，並將任務從過載的CPU推送到其他CPU。(請用小寫英文回答 字母間留一個空白)",
-      "options": [],
-      "answers": [
-        "push migration"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "In a symmetric multiprocessing (SMP) system, [__1__] is a periodic task that checks the load on each processor and pushes tasks from overloaded CPUs to other CPUs.",
       "options": [],
       "answers": [
         "push migration"
@@ -3109,28 +2490,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Hard real-time systems require a task to be serviced by its [__1__].",
-      "options": [],
-      "answers": [
-        "deadline"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "硬即時系統服務完成與什麼有關？",
-      "options": [],
-      "answers": [
-        "deadline"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "Hard real-time systems require a task to be serviced by its [__1__].\n硬即時系統服務完成與什麼有關？",
       "options": [],
       "answers": [
@@ -3164,7 +2523,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "從中斷到達的時間到服務該中斷的函式(ISR)開始執行的時間，這段時間被稱為？",
+      "question": "從中斷到達的時間到服務該中斷的函式(ISR)開始執行的時間，這段時間被稱為？\nThe time from the arrival of an interrupt to the start of the routine that services the interrupt is called?",
       "options": [
         "分派延遲",
         "等待時間",
@@ -3189,22 +2548,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Interrupt latency"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "從中斷到達的時間到服務該中斷的函式(ISR)開始執行的時間，這段時間被稱為？\nThe time from the arrival of an interrupt to the start of the routine that services the interrupt is called?",
-      "options": [
-        "分派延遲",
-        "等待時間",
-        "中斷延遲",
-        "回應時間"
-      ],
-      "answers": [
-        "中斷延遲"
       ]
     },
     {
@@ -3385,25 +2728,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "What challenges does real-time CPU scheduling face?",
-      "options": [
-        "Dispatch latency can affect performance",
-        "Interrupt latency can affect performance",
-        "Tasks in hard real-time systems must be completed within their deadline",
-        "Soft real-time systems have no scheduling guarantee"
-      ],
-      "answers": [
-        "Dispatch latency can affect performance",
-        "Interrupt latency can affect performance",
-        "Tasks in hard real-time systems must be completed within their deadline",
-        "Soft real-time systems have no scheduling guarantee"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
       "question": "What challenges does real-time CPU scheduling face?\n即時CPU排程面臨哪些挑戰？",
       "options": [
         "Dispatch latency can affect performance",
@@ -3513,42 +2837,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "Rate Monotonic Scheduling 關於週期與優先權的關係？",
-      "options": [
-        "Priority is assigned based on the inverse of the period",
-        "Tasks with longer periods have lower priority",
-        "Tasks with shorter periods have higher priority",
-        "It is only suitable for hard real-time systems"
-      ],
-      "answers": [
-        "Priority is assigned based on the inverse of the period",
-        "Tasks with longer periods have lower priority",
-        "Tasks with shorter periods have higher priority"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "What are the characteristics of Rate Monotonic Scheduling?",
-      "options": [
-        "Priority is assigned based on the inverse of the period",
-        "Tasks with longer periods have lower priority",
-        "Tasks with shorter periods have higher priority",
-        "It is only suitable for hard real-time systems"
-      ],
-      "answers": [
-        "Priority is assigned based on the inverse of the period",
-        "Tasks with longer periods have lower priority",
-        "Tasks with shorter periods have higher priority"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
       "question": "What are the characteristics of Rate Monotonic Scheduling?\nRate Monotonic Scheduling 關於週期與優先權的關係？",
       "options": [
         "Priority is assigned based on the inverse of the period",
@@ -3585,7 +2873,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__] 排程是根據週期的倒數來分配優先權的演算法。",
+      "question": "[__1__]排程是根據週期的倒數來分配優先權的演算法。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
       "answers": [
         "rate monotonic scheduling"
@@ -3607,18 +2895,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__]排程是根據週期的倒數來分配優先權的演算法。(請用小寫英文回答 字母間留一個空白)",
-      "options": [],
-      "answers": [
-        "rate monotonic scheduling"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The POSIX.1b standard defines two scheduling classes for real-time threads: SCHED_FIFO and [__1__].",
+      "question": "The POSIX.1b standard defines two scheduling classes for real-time threads: SCHED_FIFO and [__1__].(Please answer in lowercase English)",
       "options": [],
       "answers": [
         "sched_rr"
@@ -3633,50 +2910,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "sched_rr"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The POSIX.1b standard defines two scheduling classes for real-time threads: SCHED_FIFO and [__1__].(Please answer in lowercase English)",
-      "options": [],
-      "answers": [
-        "sched_rr"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "POSIX.1b標準定義了兩種即時排程類別：SCHED_FIFO和 [__1__]。",
-      "options": [],
-      "answers": [
-        "sched_rr"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] 是根據截止時間分配優先權的演算法：截止時間越早，優先權越高。",
-      "options": [],
-      "answers": [
-        "earliest deadline first scheduling"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] is a scheduling algorithm where priorities are assigned according to deadlines: the earlier the deadline, the higher the priority.",
-      "options": [],
-      "answers": [
-        "earliest deadline first scheduling"
       ]
     },
     {
@@ -3858,7 +3091,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "In the Windows system, threads in the [__1__] priority class cannot have their priority boosted.",
+      "question": "In the Windows system, threads in the [__1__] priority class cannot have their priority boosted.(Please answer in lowercase English, connecting letters with underscores)",
       "options": [],
       "answers": [
         "realtime_priority_class"
@@ -3870,17 +3103,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "在Windows系統中，[__1__] 優先權類別的執行緒無法被提升優先權。(請用小寫英文回答 字母間用_連接)",
-      "options": [],
-      "answers": [
-        "realtime_priority_class"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "In the Windows system, threads in the [__1__] priority class cannot have their priority boosted.(Please answer in lowercase English, connecting letters with underscores)",
       "options": [],
       "answers": [
         "realtime_priority_class"
@@ -3923,22 +3145,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "In Windows scheduling, what feature allows applications to create and manage threads independently of the kernel?",
-      "options": [
-        "User-mode scheduling (UMS)",
-        "Multilevel queue",
-        "Processor affinity",
-        "Completely Fair Scheduler"
-      ],
-      "answers": [
-        "User-mode scheduling (UMS)"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "In Windows scheduling, what feature allows applications to create and manage threads independently of the kernel?\n在Windows排程中，哪個功能允許應用程式獨立於核心來創建和管理執行緒？",
       "options": [
         "User-mode scheduling (UMS)",
@@ -3948,28 +3154,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "User-mode scheduling (UMS)"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] 是 Windows 7 中引入的一項功能，允許應用程式獨立於核心來創建和管理執行緒。",
-      "options": [],
-      "answers": [
-        "user mode scheduling"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] is a feature introduced in Windows 7 that allows applications to create and manage threads independently of the kernel.",
-      "options": [],
-      "answers": [
-        "user mode scheduling"
       ]
     },
     {
@@ -4015,7 +3199,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "在Solaris作業系統中，預設的排程類別是什麼？",
+      "question": "在Solaris作業系統中，預設的排程類別是什麼？\nIn the Solaris operating system, what is the default scheduling class?",
       "options": [
         "系統(System)",
         "即時 (Real Time)",
@@ -4040,22 +3224,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Time Sharing"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "在Solaris作業系統中，預設的排程類別是什麼？\nIn the Solaris operating system, what is the default scheduling class?",
-      "options": [
-        "系統(System)",
-        "即時 (Real Time)",
-        "互動式 (Interactive)",
-        "時程共享 (Time Sharing)"
-      ],
-      "answers": [
-        "時程共享 (Time Sharing)"
       ]
     },
     {
@@ -4095,7 +3263,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "在Windows系統中，當一個執行緒的時限（quantum）用完後，它的優先權會如何？",
+      "question": "在Windows系統中，當一個執行緒的時限（quantum）用完後，它的優先權會如何？\nIn the Windows system, what happens to a thread's priority when its quantum expires?",
       "options": [
         "提升",
         "降低",
@@ -4120,22 +3288,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "It is lowered"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "在Windows系統中，當一個執行緒的時限（quantum）用完後，它的優先權會如何？\nIn the Windows system, what happens to a thread's priority when its quantum expires?",
-      "options": [
-        "提升",
-        "降低",
-        "隨機變化",
-        "保持不變"
-      ],
-      "answers": [
-        "降低"
       ]
     },
     {
@@ -4304,42 +3456,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "Windows 中，下列哪些是可變 (Variable) 優先權類別？",
-      "options": [
-        "REALTIME_PRIORITY_CLASS",
-        "NORMAL_PRIORITY_CLASS",
-        "IDLE_PRIORITY_CLASS",
-        "HIGH_PRIORITY_CLASS"
-      ],
-      "answers": [
-        "NORMAL_PRIORITY_CLASS",
-        "IDLE_PRIORITY_CLASS",
-        "HIGH_PRIORITY_CLASS"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "In Windows, which of the following are Variable priority classes?",
-      "options": [
-        "REALTIME_PRIORITY_CLASS",
-        "NORMAL_PRIORITY_CLASS",
-        "IDLE_PRIORITY_CLASS",
-        "HIGH_PRIORITY_CLASS"
-      ],
-      "answers": [
-        "NORMAL_PRIORITY_CLASS",
-        "IDLE_PRIORITY_CLASS",
-        "HIGH_PRIORITY_CLASS"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
       "question": "Windows中，下列哪些是可變（Variable）優先權類別？\nIn Windows, which of the following are Variable priority classes?",
       "options": [
         "REALTIME_PRIORITY_CLASS",
@@ -4370,44 +3486,6 @@ window.QUIZ_CHAPTERS.push({
         "即時",
         "分時",
         "互動式"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "Solaris作業系統的排程有哪六個類別？",
-      "options": [
-        "System",
-        "Real time",
-        "Time sharing",
-        "Interactive"
-      ],
-      "answers": [
-        "System",
-        "Real time",
-        "Time sharing",
-        "Interactive"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "What are the six classes of scheduling in the Solaris operating system?",
-      "options": [
-        "System",
-        "Real time",
-        "Time sharing",
-        "Interactive"
-      ],
-      "answers": [
-        "System",
-        "Real time",
-        "Time sharing",
-        "Interactive"
       ]
     },
     {
@@ -4489,24 +3567,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "In the Linux system, how does the nice value affect scheduling?",
-      "options": [
-        "A lower value means a higher priority",
-        "A higher value means a higher priority",
-        "A nice value of -20 corresponds to the highest priority",
-        "A nice value of +19 corresponds to the lowest priority"
-      ],
-      "answers": [
-        "A lower value means a higher priority",
-        "A nice value of -20 corresponds to the highest priority",
-        "A nice value of +19 corresponds to the lowest priority"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
       "question": "In the Linux system, how does the nice value affect scheduling?\n在Linux系統中，nice 值如何影響排程？",
       "options": [
         "A lower value means a higher priority",
@@ -4579,28 +3639,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Linux的CFS（Completely Fair Scheduler）的目標是提供完全 [__1__] 的CPU分配。",
-      "options": [],
-      "answers": [
-        "fair"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "The goal of Linux's CFS (Completely Fair Scheduler) is to provide a completely [__1__] CPU allocation.",
-      "options": [],
-      "answers": [
-        "fair"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "Linux的CFS（Completely Fair Scheduler）的目標是提供完全[__1__]的CPU分配。(請用小寫英文回答)",
       "options": [],
       "answers": [
@@ -4616,28 +3654,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "fair"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "在Linux核心版本2.6.23之後，排程器選擇下一個要執行的任務是基於最低的 [__1__] 值。",
-      "options": [],
-      "answers": [
-        "vruntime"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "After Linux kernel version 2.6.23, the scheduler picks the next task to run based on the lowest [__1__] value.",
-      "options": [],
-      "answers": [
-        "vruntime"
       ]
     },
     {
@@ -4678,17 +3694,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "The Windows scheduler uses [__1__] priority levels.",
-      "options": [],
-      "answers": [
-        "32"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "The Windows scheduler uses [__1__] priority levels. (fill a number)",
       "options": [],
       "answers": [
@@ -4711,17 +3716,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "In the Windows system, a thread's priority is [__1__] when it returns from a waiting state.",
-      "options": [],
-      "answers": [
-        "boosted"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "In the Windows system, a thread's priority is [__1__] when it returns from a waiting state.(Please answer in lowercase English)",
       "options": [],
       "answers": [
@@ -4733,18 +3727,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在Windows系統中，當一個執行緒從等待狀態返回時，它的優先權會被 [__1__]。",
-      "options": [],
-      "answers": [
-        "boosted"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] 是一個可以被系統管理員載入和設定的表格，用於管理Solaris中的多層級回饋佇列。",
+      "question": "[__1__]是一個可以被系統管理員載入和設定的表格，用於管理Solaris中的多層級回饋佇列。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
       "answers": [
         "dispatch table"
@@ -4756,17 +3739,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "A [__1__] is a loadable table in Solaris that can be configured by a system administrator to manage the multilevel feedback queue.(Please answer in lowercase English, leaving a space between each word)",
-      "options": [],
-      "answers": [
-        "dispatch table"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__]是一個可以被系統管理員載入和設定的表格，用於管理Solaris中的多層級回饋佇列。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
       "answers": [
         "dispatch table"
@@ -4837,7 +3809,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "佇列模型 (Queueing models) 通常用來計算哪些平均值？",
+      "question": "佇列模型（Queueing models）通常用來計算哪些平均值？\nWhat averages are typically computed using queueing models?",
       "options": [
         "平均等待時間",
         "平均利用率",
@@ -4873,24 +3845,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "佇列模型（Queueing models）通常用來計算哪些平均值？\nWhat averages are typically computed using queueing models?",
-      "options": [
-        "平均等待時間",
-        "平均利用率",
-        "平均 CPU 突發時間",
-        "平均吞吐量"
-      ],
-      "answers": [
-        "平均等待時間",
-        "平均利用率",
-        "平均吞吐量"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
       "question": "在模擬 (Simulations) 中，用於驅動模擬的資料來源可以是哪些？",
       "options": [
         "由數學或實測定義的分佈",
@@ -4902,24 +3856,6 @@ window.QUIZ_CHAPTERS.push({
         "由數學或實測定義的分佈",
         "真實系統中事件序列的追蹤紀錄",
         "亂數產生器"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "In simulations, what can be the sources of data used to drive the simulation?",
-      "options": [
-        "Mathematically or empirically defined distributions",
-        "Trace tapes of real event sequences in real systems",
-        "Fixed values input by the user",
-        "Random number generator"
-      ],
-      "answers": [
-        "Mathematically or empirically defined distributions",
-        "Trace tapes of real event sequences in real systems",
-        "Random number generator"
       ]
     },
     {
@@ -5149,7 +4085,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在排程演算法評估中， [__1__] 模型通過使用概率來描述程序的到來和CPU爆發。",
+      "question": "在排程演算法評估中，[__1__]模型通過使用概率來描述程序的到來和CPU爆發。(請用小寫英文回答 字母間留一個空白)",
       "options": [],
       "answers": [
         "queueing models"
@@ -5164,28 +4100,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "queueing models"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "在排程演算法評估中，[__1__]模型通過使用概率來描述程序的到來和CPU爆發。(請用小寫英文回答 字母間留一個空白)",
-      "options": [],
-      "answers": [
-        "queueing models"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "[__1__] is a method for evaluating schedulers that involves creating a programmed model of a computer system and is more accurate than queueing models.",
-      "options": [],
-      "answers": [
-        "simulations"
       ]
     },
     {
