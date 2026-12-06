@@ -1,5 +1,0 @@
-rapidocr>=3.0.0
-onnxruntime
-opencc-python-reimplemented
-pillow
-numpy
