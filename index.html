@@ -438,40 +438,43 @@
       <button id="closeBatchLookupBtn" class="btn btn-sm" type="button" aria-label="關閉批次查題視窗">✕</button>
     </div>
 
-    <div class="hint-box">
-      <strong>拖放或選取「獵妖與修練」測驗頁（<code>*.html</code>）即可整份一次對答案：</strong>
-      <ul>
-        <li>自動排除 <code>#sys-v-node</code> 誘餌與 <code>v_user_answer</code> 防作弊題，依原卷順序逐題顯示官方正解。</li>
-        <li>選擇題會自動對照這份測驗卷打亂後的選項順序，直接標出<strong>本卷對應代號（A～F）</strong>。</li>
-      </ul>
-    </div>
-
-    <div id="batchLookupDropZone" class="html-dropzone" tabindex="0" aria-label="拖放或選取測驗 HTML 檔案進行批次查題">
-      <div class="html-dropzone-icon" aria-hidden="true">📋</div>
-      <p class="html-dropzone-title">將測驗 HTML 檔拖放到這裡，或點擊選檔一次對整份考卷</p>
-      <p class="html-dropzone-sub">支援多選 <code>.html</code> 檔；預設僅查答案，不會自動改動題庫</p>
-      <div class="html-dropzone-actions">
-        <button id="batchLookupFileBtn" class="btn btn-sm btn-primary" type="button">📄 選擇測驗 HTML 檔</button>
+    <div id="batchLookupInputPanel" class="batch-lookup-input-panel">
+      <div class="hint-box">
+        <strong>拖放或選取「獵妖與修練」測驗頁（<code>*.html</code>）即可整份一次對答案：</strong>
+        <ul>
+          <li>自動排除 <code>#sys-v-node</code> 誘餌與 <code>v_user_answer</code> 防作弊題，依原卷順序逐題顯示官方正解。</li>
+          <li>選擇題會自動對照這份測驗卷打亂後的選項順序，直接標出<strong>本卷對應代號（A～F）</strong>。</li>
+        </ul>
       </div>
-      <input id="batchLookupFileInput" type="file" accept=".html,.htm,text/html" multiple hidden />
-    </div>
 
-    <details class="batch-lookup-text-fallback">
-      <summary>備用：沒有 HTML 檔？展開貼上多題純文字進行批次查題</summary>
-      <div class="batch-lookup-text-body">
-        <textarea
-          id="batchLookupTextarea"
-          class="field-textarea"
-          style="min-height: 110px;"
-          placeholder="貼上多題文字（含 A. B. C. 選項或題號 1. 2. 皆可）..."
-        ></textarea>
-        <div class="dialog-footer" style="margin-top: 8px;">
-          <button id="runTextBatchLookupBtn" class="btn btn-sm btn-primary" type="button">解析純文字並批次查題</button>
+      <div id="batchLookupDropZone" class="html-dropzone" tabindex="0" aria-label="拖放或選取測驗 HTML 檔案進行批次查題">
+        <div class="html-dropzone-icon" aria-hidden="true">📋</div>
+        <p class="html-dropzone-title">將測驗 HTML 檔拖放到這裡，或點擊選檔一次對整份考卷</p>
+        <p class="html-dropzone-sub">支援多選 <code>.html</code> 檔；預設僅查答案，不會自動改動題庫</p>
+        <div class="html-dropzone-actions">
+          <button id="batchLookupFileBtn" class="btn btn-sm btn-primary" type="button">📄 選擇測驗 HTML 檔</button>
         </div>
       </div>
-    </details>
 
-    <div id="batchLookupResultSection" class="html-preview-section" hidden>
+      <details class="batch-lookup-text-fallback">
+        <summary>備用：沒有 HTML 檔？展開貼上多題純文字進行批次查題</summary>
+        <div class="batch-lookup-text-body">
+          <textarea
+            id="batchLookupTextarea"
+            class="field-textarea"
+            style="min-height: 110px;"
+            placeholder="貼上多題文字（含 A. B. C. 選項或題號 1. 2. 皆可）..."
+          ></textarea>
+          <div class="dialog-footer" style="margin-top: 8px;">
+            <button id="runTextBatchLookupBtn" class="btn btn-sm btn-primary" type="button">解析純文字並批次查題</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <input id="batchLookupFileInput" type="file" accept=".html,.htm,text/html" multiple hidden />
+
+    <div id="batchLookupResultSection" class="html-preview-section batch-lookup-result-section" hidden>
       <div id="batchLookupStats" class="html-stat-chips"></div>
       <div class="html-preview-toolbar">
         <select id="batchLookupFilter" class="field-select html-preview-filter" aria-label="篩選批次查題結果">
@@ -480,6 +483,8 @@
           <option value="unmatched">僅看未收錄與待補答案</option>
         </select>
         <div class="html-preview-bulk-actions">
+          <button id="toggleBatchExpandAllBtn" class="btn btn-sm" type="button">展開全部</button>
+          <button id="toggleBatchInputBtn" class="btn btn-sm" type="button">＋ 重新匯入</button>
           <button id="copyAllLookupAnsBtn" class="btn btn-sm" type="button">📋 複製全部答案</button>
           <button id="importMissingLookupBtn" class="btn btn-sm btn-primary" type="button" hidden>＋ 收錄未命中新題</button>
           <button id="clearBatchLookupBtn" class="btn btn-sm" type="button">清空重查</button>
@@ -671,6 +676,7 @@
     const batchLookupDialog = document.getElementById("batchLookupDialog");
     const batchLookupTitle = document.getElementById("batchLookupTitle");
     const closeBatchLookupBtn = document.getElementById("closeBatchLookupBtn");
+    const batchLookupInputPanel = document.getElementById("batchLookupInputPanel");
     const batchLookupDropZone = document.getElementById("batchLookupDropZone");
     const batchLookupFileBtn = document.getElementById("batchLookupFileBtn");
     const batchLookupFileInput = document.getElementById("batchLookupFileInput");
@@ -679,6 +685,8 @@
     const batchLookupResultSection = document.getElementById("batchLookupResultSection");
     const batchLookupStats = document.getElementById("batchLookupStats");
     const batchLookupFilter = document.getElementById("batchLookupFilter");
+    const toggleBatchExpandAllBtn = document.getElementById("toggleBatchExpandAllBtn");
+    const toggleBatchInputBtn = document.getElementById("toggleBatchInputBtn");
     const copyAllLookupAnsBtn = document.getElementById("copyAllLookupAnsBtn");
     const importMissingLookupBtn = document.getElementById("importMissingLookupBtn");
     const clearBatchLookupBtn = document.getElementById("clearBatchLookupBtn");
@@ -3301,6 +3309,8 @@
     let batchLookupResults = [];
     let batchLookupSourceItems = [];
     let batchLookupSourceLabel = "";
+    const batchLookupExpandedIndices = new Set();
+    let batchLookupInputExpanded = false;
 
     function mapAnswersToExamLetters(examOptions = [], officialAnswers = []) {
       if (!examOptions.length || !officialAnswers.length) return [];
@@ -3372,15 +3382,45 @@
       return entry.officialAnswers.join(" / ");
     }
 
+    function syncBatchLookupLayout() {
+      const hasResults = batchLookupResults.length > 0;
+      batchLookupDialog?.classList.toggle("has-results", hasResults);
+      if (batchLookupInputPanel) {
+        batchLookupInputPanel.hidden = hasResults && !batchLookupInputExpanded;
+      }
+      if (toggleBatchInputBtn) {
+        toggleBatchInputBtn.textContent = batchLookupInputExpanded ? "收合匯入區" : "＋ 重新匯入";
+      }
+    }
+
+    function getVisibleBatchLookupResults() {
+      const filterVal = batchLookupFilter?.value || "all";
+      return batchLookupResults.filter((r) => {
+        if (filterVal === "matched") return r.status === "exact" || r.status === "similar";
+        if (filterVal === "unmatched") return r.status === "missing" || r.status === "pending";
+        return true;
+      });
+    }
+
+    function syncBatchExpandAllButton(visible = getVisibleBatchLookupResults()) {
+      if (!toggleBatchExpandAllBtn) return;
+      const allExpanded =
+        visible.length > 0 && visible.every((r) => batchLookupExpandedIndices.has(r.index));
+      toggleBatchExpandAllBtn.textContent = allExpanded ? "全部收合" : "展開全部";
+      toggleBatchExpandAllBtn.disabled = visible.length === 0;
+    }
+
     function renderBatchLookupResults() {
       if (!batchLookupResultSection) return;
       if (batchLookupResults.length === 0) {
         batchLookupResultSection.hidden = true;
         batchLookupList.innerHTML = "";
+        syncBatchLookupLayout();
         return;
       }
 
       batchLookupResultSection.hidden = false;
+      syncBatchLookupLayout();
       const counts = { exact: 0, similar: 0, pending: 0, missing: 0 };
       for (const r of batchLookupResults) counts[r.status]++;
 
@@ -3399,21 +3439,52 @@
         }
       }
 
-      const filterVal = batchLookupFilter.value;
-      const visible = batchLookupResults.filter((r) => {
-        if (filterVal === "matched") return r.status === "exact" || r.status === "similar";
-        if (filterVal === "unmatched") return r.status === "missing" || r.status === "pending";
-        return true;
-      });
+      const visible = getVisibleBatchLookupResults();
+      syncBatchExpandAllButton(visible);
 
       if (visible.length === 0) {
         batchLookupList.innerHTML = `<div class="html-preview-empty">目前篩選條件下無符合題目</div>`;
         return;
       }
 
+      const optionLetters = ["A", "B", "C", "D", "E", "F"];
       batchLookupList.innerHTML = visible
         .map((r) => {
-          const statusBadge =
+          const isExpanded = batchLookupExpandedIndices.has(r.index);
+          const compactQuestion = String(r.examItem.question || "")
+            .replace(/\s+/g, " ")
+            .trim();
+          const inlineStatusTag =
+            r.status === "similar"
+              ? `<span class="lookup-status-tag is-similar">相似 ${r.score}%</span>`
+              : r.status === "pending"
+                ? `<span class="lookup-status-tag is-pending">待補</span>`
+                : r.status === "missing"
+                  ? `<span class="lookup-status-tag is-missing">未收錄</span>`
+                  : "";
+
+          let answerInlineHtml = "";
+          if (r.officialAnswers.length > 0) {
+            const letterPillHtml =
+              r.examLetters.length > 0
+                ? `<span class="lookup-letter-pill">選 ${escapeHtml(r.examLetters.join("、"))}</span>`
+                : "";
+            answerInlineHtml = `
+              ${letterPillHtml}
+              <span class="lookup-answer-text">${escapeHtml(r.officialAnswers.join(" / "))}</span>
+            `;
+          } else if (r.status === "pending") {
+            answerInlineHtml = `<span class="lookup-empty-inline is-pending">待補答案（題庫 #${r.matched.id}）</span>`;
+          } else {
+            answerInlineHtml = `<span class="lookup-empty-inline is-missing">尚未收錄</span>`;
+          }
+
+          const copyBtnHtml =
+            r.officialAnswers.length > 0
+              ? `<button class="copy-btn copy-btn-sm" type="button" data-action="copy-lookup-one" data-idx="${r.index}">複製</button>`
+              : "";
+
+          const detailStatusBadge =
             r.status === "exact"
               ? `<span class="html-badge is-new">精準命中</span>`
               : r.status === "similar"
@@ -3421,51 +3492,67 @@
                 : r.status === "pending"
                   ? `<span class="html-badge is-pending">題庫待補答案</span>`
                   : `<span class="html-badge is-warn">未收錄</span>`;
-          const typeBadge = `<span class="html-badge is-type">${escapeHtml(r.examItem.type || "單選題")}</span>`;
-
-          let answerBlockHtml = "";
-          if (r.officialAnswers.length > 0) {
-            const letterPillHtml =
-              r.examLetters.length > 0
-                ? `<span class="lookup-letter-pill">本卷選 ${escapeHtml(r.examLetters.join("、"))}</span>`
-                : "";
-            answerBlockHtml = `
-              <div class="lookup-answer-box">
-                <div class="lookup-answer-main">
-                  ${letterPillHtml}
-                  <span class="lookup-answer-text">${escapeHtml(r.officialAnswers.join(" / "))}</span>
-                </div>
-                <button class="copy-btn copy-btn-sm" type="button" data-action="copy-lookup-one" data-idx="${r.index}">複製</button>
-              </div>
-            `;
-          } else if (r.status === "pending") {
-            answerBlockHtml = `<div class="lookup-empty-ans is-pending">題庫已收錄（#${r.matched.id}），但尚未附官方解答</div>`;
-          } else {
-            answerBlockHtml = `<div class="lookup-empty-ans is-missing">題庫尚未收錄此題，可點擊上方「收錄未命中新題」先留空收錄</div>`;
-          }
-
-          const similarRefHtml =
-            r.status === "similar" && r.matched
-              ? `<div class="lookup-similar-ref">比對到題庫 #${r.matched.id}：${escapeHtml(String(r.matched.question || "").slice(0, 90))}</div>`
-              : "";
+          const detailTypeBadge = `<span class="html-badge is-type">${escapeHtml(r.examItem.type || "單選題")}</span>`;
+          const detailIdHtml = r.matched ? `<span class="card-breadcrumb">題庫 #${r.matched.id}</span>` : "";
           const blanksHtml = r.examItem.blanks
             ? `<div class="html-preview-meta">填空欄位：${escapeHtml(r.examItem.blanks)}</div>`
             : "";
+          const examOptions = Array.isArray(r.examItem.options) ? r.examItem.options : [];
+          const letterSet = new Set(r.examLetters || []);
+          const optionsHtml =
+            examOptions.length > 0
+              ? `
+                <div class="lookup-detail-options">
+                  ${examOptions
+                    .map((opt, optIdx) => {
+                      const letter = optionLetters[optIdx] || String(optIdx + 1);
+                      const isCorrectOpt = letterSet.has(letter);
+                      return `
+                        <div class="lookup-detail-opt${isCorrectOpt ? " is-correct" : ""}">
+                          <span class="lookup-detail-opt-letter">${escapeHtml(letter)}.</span>
+                          <span>${escapeHtml(opt)}</span>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              `
+              : "";
+          const similarRefHtml =
+            r.status === "similar" && r.matched
+              ? `<div class="lookup-similar-ref">比對到題庫 #${r.matched.id}：${escapeHtml(String(r.matched.question || ""))}</div>`
+              : "";
 
           return `
-            <article class="batch-lookup-item ${r.status === "missing" ? "is-missing" : ""}">
-              <div class="batch-lookup-item-head">
-                <div class="html-preview-badges">
-                  <span class="badge badge-id">第 ${r.index + 1} 題</span>
-                  ${statusBadge}
-                  ${typeBadge}
-                  ${r.matched ? `<span class="card-breadcrumb">題庫 #${r.matched.id}</span>` : ""}
+            <article class="batch-lookup-row is-${r.status}${isExpanded ? " is-expanded" : ""}" data-idx="${r.index}">
+              <div class="batch-lookup-row-main" role="button" tabindex="0" aria-expanded="${isExpanded}">
+                <span class="lookup-col-num">
+                  <span class="lookup-dot is-${r.status}" aria-hidden="true"></span>
+                  <span>#${r.index + 1}</span>
+                </span>
+                <div class="lookup-col-question">
+                  ${inlineStatusTag}
+                  <span class="lookup-q-text" title="${escapeHtml(compactQuestion)}">${escapeHtml(compactQuestion)}</span>
+                </div>
+                <div class="lookup-col-answer">
+                  ${answerInlineHtml}
+                </div>
+                <div class="lookup-col-actions">
+                  ${copyBtnHtml}
+                  <span class="lookup-chevron" aria-hidden="true">▾</span>
                 </div>
               </div>
-              <div class="html-preview-question">${escapeHtml(r.examItem.question)}</div>
-              ${blanksHtml}
-              ${similarRefHtml}
-              ${answerBlockHtml}
+              <div class="batch-lookup-row-detail"${isExpanded ? "" : " hidden"}>
+                <div class="lookup-detail-meta">
+                  ${detailStatusBadge}
+                  ${detailTypeBadge}
+                  ${detailIdHtml}
+                </div>
+                <div class="lookup-detail-question">${escapeHtml(r.examItem.question)}</div>
+                ${blanksHtml}
+                ${optionsHtml}
+                ${similarRefHtml}
+              </div>
             </article>
           `;
         })
@@ -3478,6 +3565,8 @@
       }
       batchLookupSourceItems = items;
       batchLookupSourceLabel = label;
+      batchLookupExpandedIndices.clear();
+      batchLookupInputExpanded = false;
       batchLookupResults = items.map((item, idx) => lookupSingleExamQuestion(item, idx));
       renderBatchLookupResults();
     }
@@ -3543,6 +3632,8 @@
       batchLookupResults = [];
       batchLookupSourceItems = [];
       batchLookupSourceLabel = "";
+      batchLookupExpandedIndices.clear();
+      batchLookupInputExpanded = false;
       batchLookupFileInput.value = "";
       batchLookupTextarea.value = "";
       batchLookupFilter.value = "all";
@@ -4939,6 +5030,7 @@
       if (batchLookupTitle) {
         batchLookupTitle.textContent = `📋 HTML 批次查題（${currentCourse}）`;
       }
+      syncBatchLookupLayout();
       batchLookupDialog.showModal();
     });
     closeBatchLookupBtn?.addEventListener("click", () => batchLookupDialog.close());
@@ -4947,20 +5039,40 @@
       if (e.target.files?.length) runHtmlBatchLookup(e.target.files);
       batchLookupFileInput.value = "";
     });
-    batchLookupDropZone?.addEventListener("dragover", (e) => {
+    batchLookupDialog?.addEventListener("dragover", (e) => {
+      if (!e.dataTransfer?.types?.includes("Files")) return;
       e.preventDefault();
-      batchLookupDropZone.classList.add("is-dragover");
+      batchLookupDialog.classList.add("is-dialog-dragover");
+      batchLookupDropZone?.classList.add("is-dragover");
     });
-    batchLookupDropZone?.addEventListener("dragleave", (e) => {
-      if (!batchLookupDropZone.contains(e.relatedTarget)) {
-        batchLookupDropZone.classList.remove("is-dragover");
+    batchLookupDialog?.addEventListener("dragleave", (e) => {
+      if (!batchLookupDialog.contains(e.relatedTarget)) {
+        batchLookupDialog.classList.remove("is-dialog-dragover");
+        batchLookupDropZone?.classList.remove("is-dragover");
       }
     });
-    batchLookupDropZone?.addEventListener("drop", async (e) => {
+    batchLookupDialog?.addEventListener("drop", async (e) => {
+      if (!e.dataTransfer?.types?.includes("Files")) return;
       e.preventDefault();
-      batchLookupDropZone.classList.remove("is-dragover");
+      batchLookupDialog.classList.remove("is-dialog-dragover");
+      batchLookupDropZone?.classList.remove("is-dragover");
       const files = await collectHtmlFilesFromDrop(e.dataTransfer);
       runHtmlBatchLookup(files);
+    });
+    toggleBatchInputBtn?.addEventListener("click", () => {
+      batchLookupInputExpanded = !batchLookupInputExpanded;
+      syncBatchLookupLayout();
+    });
+    toggleBatchExpandAllBtn?.addEventListener("click", () => {
+      const visible = getVisibleBatchLookupResults();
+      if (visible.length === 0) return;
+      const allExpanded = visible.every((r) => batchLookupExpandedIndices.has(r.index));
+      if (allExpanded) {
+        visible.forEach((r) => batchLookupExpandedIndices.delete(r.index));
+      } else {
+        visible.forEach((r) => batchLookupExpandedIndices.add(r.index));
+      }
+      renderBatchLookupResults();
     });
     runTextBatchLookupBtn?.addEventListener("click", () => {
       const raw = batchLookupTextarea.value.trim();
@@ -5024,22 +5136,56 @@
         targetCourse !== currentCourse ? `（已存入「${targetCourse}」，切換分頁後可見）` : "";
       showToast(`已收錄 ${added} 題新題至「${targetCourse} › ${targetChapter}」（答案留空${skipped > 0 ? `，略過 ${skipped} 題重複` : ""}）${courseNote}`);
     });
+    function toggleBatchLookupRow(rowMainEl) {
+      const rowEl = rowMainEl?.closest(".batch-lookup-row");
+      if (!rowEl) return;
+      const idx = Number(rowEl.dataset.idx);
+      if (Number.isNaN(idx)) return;
+      const willExpand = !batchLookupExpandedIndices.has(idx);
+      if (willExpand) {
+        batchLookupExpandedIndices.add(idx);
+      } else {
+        batchLookupExpandedIndices.delete(idx);
+      }
+      rowEl.classList.toggle("is-expanded", willExpand);
+      rowMainEl.setAttribute("aria-expanded", String(willExpand));
+      const detailEl = rowEl.querySelector(".batch-lookup-row-detail");
+      if (detailEl) detailEl.hidden = !willExpand;
+      syncBatchExpandAllButton(getVisibleBatchLookupResults());
+    }
+
     batchLookupList?.addEventListener("click", async (e) => {
       const btn = e.target.closest('[data-action="copy-lookup-one"]');
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const entry = batchLookupResults.find((r) => r.index === idx);
-      if (!entry) return;
-      try {
-        await navigator.clipboard?.writeText(formatSingleLookupCopyText(entry));
-        const original = btn.textContent;
-        btn.textContent = "已複製 ✓";
-        setTimeout(() => {
-          btn.textContent = original;
-        }, 1200);
-      } catch {
-        showToast("無法寫入剪貼簿");
+      if (btn) {
+        const idx = Number(btn.dataset.idx);
+        const entry = batchLookupResults.find((r) => r.index === idx);
+        if (!entry) return;
+        try {
+          await navigator.clipboard?.writeText(formatSingleLookupCopyText(entry));
+          const original = btn.textContent;
+          btn.textContent = "已複製 ✓";
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1200);
+        } catch {
+          showToast("無法寫入剪貼簿");
+        }
+        return;
       }
+
+      if (window.getSelection()?.toString().trim()) return;
+      const rowMain = e.target.closest(".batch-lookup-row-main");
+      if (rowMain) {
+        toggleBatchLookupRow(rowMain);
+      }
+    });
+
+    batchLookupList?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const rowMain = e.target.closest(".batch-lookup-row-main");
+      if (!rowMain || e.target.closest("button")) return;
+      e.preventDefault();
+      toggleBatchLookupRow(rowMain);
     });
 
     document.addEventListener("keydown", (e) => {
