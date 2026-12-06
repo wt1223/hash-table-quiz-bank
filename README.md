@@ -6,7 +6,7 @@
 
 ---
 
-## 目前已收錄題庫（總計 2548 題，100% 附官方解答）
+## 目前已收錄題庫（總計 2532 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
@@ -14,7 +14,7 @@
 | 演算法 | 第 3 章：遞迴關係式與分治分析（Recurrence Relations） | `chapters/algo-ch03-recurrences.js` | 56 題 |
 | 演算法 | 第 4 章：堆積與優先佇列（Heap & Priority Queue） | `chapters/algo-ch04-heap.js` | 60 題 |
 | 演算法 | 第 5 章：快速排序（Quick Sort） | `chapters/algo-ch05-quicksort.js` | 60 題 |
-| 演算法 | 第 6 章：排序演算法（Sorting Algorithms） | `chapters/algo-ch06-sorting.js` | 81 題 |
+| 演算法 | 第 6 章：排序演算法（Sorting Algorithms） | `chapters/algo-ch06-sorting.js` | 65 題 |
 | 演算法 | 第 7 章：中位數與順序統計量（Medians & Order Statistics） | `chapters/algo-ch07-medians.js` | 60 題 |
 | 演算法 | 第 8 章：基礎資料結構（Basic Data Structures） | `chapters/algo-ch08-data-structures.js` | 60 題 |
 | 演算法 | 第 9 章：雜湊表（Hash Table） | `chapters/algo-ch09-hash-table.js` | 60 題 |

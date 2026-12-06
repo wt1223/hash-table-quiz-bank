@@ -11,7 +11,7 @@
 - `algo-ch03-recurrences.js`：**演算法 — 第 3 章：遞迴關係式與分治分析（Recurrence Relations）**（共 56 題）
 - `algo-ch04-heap.js`：**演算法 — 第 4 章：堆積與優先佇列（Heap & Priority Queue）**（共 60 題）
 - `algo-ch05-quicksort.js`：**演算法 — 第 5 章：快速排序（Quick Sort）**（共 60 題）
-- `algo-ch06-sorting.js`：**演算法 — 第 6 章：排序演算法（Sorting Algorithms）**（共 81 題）
+- `algo-ch06-sorting.js`：**演算法 — 第 6 章：排序演算法（Sorting Algorithms）**（共 65 題）
 - `algo-ch07-medians.js`：**演算法 — 第 7 章：中位數與順序統計量（Medians & Order Statistics）**（共 60 題）
 - `algo-ch08-data-structures.js`：**演算法 — 第 8 章：基礎資料結構（Basic Data Structures）**（共 60 題）
 - `algo-ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 60 題）

@@ -172,32 +172,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定課本版本的RADIX_SORT 演算法。\nRADIX_SORT(A, d)\n1 for i <- 1 to d\n2 do use a stable sort to sort array A on digit i\nA陣列的內容為 4329,4057,6507,2839,6436,7720,8355\n當 i = 3 時\nA陣列的內容為何[__1__] （依序填入所有數值，以逗號分隔）",
-      "options": [],
-      "answers": [
-        "4057,4329,8355,6436,6507,7720,2839"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "給定課本版本的RADIX_SORT 演算法。\nRADIX_SORT(A, d)\n1 for i <- 1 to d\n2 do use a stable sort to sort array A on digit i\nA陣列的內容為 4329,4057,6507,2839,6436,7720,8355\n當 i = 3 時\nA陣列的內容為陣列的內容為何[__1__] 格式: 2,5,3,0,2,3,0,3",
       "options": [],
       "answers": [
         "4057,4329,8355,6436,6507,7720,2839"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "給定課本版本的RADIX_SORT 演算法。\nRADIX_SORT(A, d)\n1 for i <- 1 to d\n2 do use a stable sort to sort array A on digit i\nA陣列的內容為 329,457,657,839,436,720,355\n當 i = 2 時\nA陣列的內容為何[__1__] （依序填入所有數值，以逗號分隔）",
-      "options": [],
-      "answers": [
-        "720,329,436,839,355,457,657"
       ]
     },
     {
@@ -345,32 +323,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定課本版本的BUCKET_SORT 演算法。\nBUCKET_SORT(A)\n1 n <- length[A]\n2 for i <- 1 to n\n3 do insert A[i] into\nlist B[⌊nA[i]⌋]\n4 for i <- 0 to n-1\n5 do sort list B[i] with insertion sort\n6 concatenate B[0], B[1], ..., B[n-1] together in order\n各桶初始為空，元素依輸入順序附加至桶尾。\nA陣列的內容為 0.78,0.17,0.39,0.26,0.72,0.94,0.21,0.12,0.23,0.68\n第2行做到 i=5，求下列桶的內容：\nB[1]：[__1__]\nB[2]：[__2__]\nB[7]：[__3__]\n每格內多個數值以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0.17/0.26/0.78,0.72"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "給定課本版本的BUCKET_SORT 演算法。\nBUCKET_SORT(A)\n1 n <- length[A]\n2 for i <- 1 to n\n3 do insert A[i] into\nlist B[⌊nA[i]⌋]\n4 for i <- 0 to n-1\n5 do sort list B[i] with insertion sort\n6 concatenate B[0], B[1], ..., B[n-1] together in order\nA陣列的內容為 0.78,0.17,0.39,0.26,0.72,0.94,0.21,0.12,0.23,0.68\n第2行做到 i=5 B 陣列的內容如何\nB陣列的B[1]B[2]B[7] 的內容為何[__1__][__2__][__3__] 格式: 0.2,0.5,0.3,0.1,0.2,0.3,0.5,0.3",
       "options": [],
       "answers": [
         "0.17/0.26/0.78,0.72"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "給定課本版本的BUCKET_SORT 演算法。\nBUCKET_SORT(A)\n1 n <- length[A]\n2 for i <- 1 to n\n3 do insert A[i] into\nlist B[⌊nA[i]⌋]\n4 for i <- 0 to n-1\n5 do sort list B[i] with insertion sort\n6 concatenate B[0], B[1], ..., B[n-1] together in order\n各桶初始為空，元素依輸入順序附加至桶尾。\nA陣列的內容為 0.78,0.17,0.39,0.26,0.72,0.94,0.21,0.12,0.23,0.68\n第2行做到 i=7，求下列桶的內容：\nB[1]：[__1__]\nB[2]：[__2__]\nB[7]：[__3__]\n每格內多個數值以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0.17/0.26,0.21/0.78,0.72"
       ]
     },
     {
@@ -389,32 +345,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定課本版本的BUCKET_SORT 演算法。\nBUCKET_SORT(A)\n1 n <- length[A]\n2 for i <- 1 to n\n3 do insert A[i] into\nlist B[⌊nA[i]⌋]\n4 for i <- 0 to n-1\n5 do sort list B[i] with insertion sort\n6 concatenate B[0], B[1], ..., B[n-1] together in order\n各桶初始為空，元素依輸入順序附加至桶尾。\nA陣列的內容為 0.78,0.17,0.39,0.26,0.72,0.94,0.21,0.12,0.23,0.68\n第4行做到 i=5，求下列桶的內容：\nB[1]：[__1__]\nB[2]：[__2__]\nB[6]：[__3__]\n每格內多個數值以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0.12,0.17/0.21,0.23,0.26/0.68"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "給定課本版本的BUCKET_SORT 演算法。\nBUCKET_SORT(A)\n1 n <- length[A]\n2 for i <- 1 to n\n3 do insert A[i] into\nlist B[⌊nA[i]⌋]\n4 for i <- 0 to n-1\n5 do sort list B[i] with insertion sort\n6 concatenate B[0], B[1], ..., B[n-1] together in order\nA陣列的內容為 0.78,0.17,0.39,0.26,0.72,0.94,0.21,0.12,0.23,0.68 第4行做到 i=5 B 陣列的內容如何 B陣列的B[1]B[2]B[6] 的內容為何[__1__][__2__][__3__] 格式: 0.2,0.5,0.3,0.1,0.2,0.3,0.5,0.3",
       "options": [],
       "answers": [
         "0.12,0.17/0.21,0.23,0.26/0.68"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "給定課本版本的BUCKET_SORT 演算法。\nBUCKET_SORT(A)\n1 n <- length[A]\n2 for i <- 1 to n\n3 do insert A[i] into\nlist B[⌊nA[i]⌋]\n4 for i <- 0 to n-1\n5 do sort list B[i] with insertion sort\n6 concatenate B[0], B[1], ..., B[n-1] together in order\n各桶初始為空，元素依輸入順序附加至桶尾。\nA陣列的內容為 0.78,0.17,0.39,0.26,0.72,0.94,0.21,0.12,0.23,0.68\n第4行做到 i=7，求下列桶的內容：\nB[1]：[__1__]\nB[2]：[__2__]\nB[7]：[__3__]\n每格內多個數值以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0.12,0.17/0.21,0.23,0.26/0.78,0.72"
       ]
     },
     {
@@ -861,22 +795,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "演算法",
       "chapter": "第 6 章：排序演算法",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "當 k = O(n) 時，計數排序(Counting Sort)的時間複雜度為？",
-      "options": [
-        "Θ(n)",
-        "Θ(log n)",
-        "Θ(n log n)",
-        "Θ(n²)"
-      ],
-      "answers": [
-        "Θ(n)"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
       "type": "多選題",
       "isArrayProbe": false,
       "question": "下列選項中，哪些是計數排序使用的輔助陣列？（不含輸入陣列）",
@@ -943,32 +861,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,2,3,0,3\n第 9 行迴圈開始前（尚未進行任何回填），求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,0,0,0,0,0,0/2,2,4,7,7,8"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "給定課本版本的COUNTING_SORT演算法。\nCOUNTING_SORT(A, B, k)\n1 for i <- 1 to k\n2 do c[i] <- 0\n3 for j <- 1 to length[A]\n4 do c[A[j]] <- c[A[j]] + 1\n5 > c[i] now contains the number of elements equal to i\n6 for i <- 2 to k\n7 do c[i] <- c[i] + c[i-1]\n8 > c[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[c[A[j]]] <- A[j]\n11 c[A[j]] <- c[A[j]] - 1\nA陣列的內容為 2,5,3,0,2,3,0,3\n做到第9行前\nB陣列的內容為何[__1__] 格式: 2,5,3,0,2,3,0,3\nC陣列的內容為何[__2__] 格式: 2,5,3,0,2,3,0,3",
       "options": [],
       "answers": [
         "0,0,0,0,0,0,0,0/2,2,4,7,7,8"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,2,3,0,3\n第 9 行 j=4 該輪開始時（尚未執行該輪第 10、11 行），求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,0,2,0,3,3,0/1,2,3,5,7,8"
       ]
     },
     {
@@ -987,32 +883,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,2,3,0,3\n第 9 行 j=2 該輪開始時（尚未執行該輪第 10、11 行），求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,0,2,3,3,3,0/0,2,3,4,7,8"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "給定課本版本的COUNTING_SORT演算法。\nCOUNTING_SORT(A, B, k)\n1 for i <- 1 to k\n2 do c[i] <- 0\n3 for j <- 1 to length[A]\n4 do c[A[j]] <- c[A[j]] + 1\n5 > c[i] now contains the number of elements equal to i\n6 for i <- 2 to k\n7 do c[i] <- c[i] + c[i-1]\n8 > c[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[c[A[j]]] <- A[j]\n11 c[A[j]] <- c[A[j]] - 1\nA陣列的內容為 2,5,3,0,2,3,0,3\n做到第9行 的 j = 2 時\nB陣列的內容為何[__1__] 格式: 2,5,3,0,2,3,0,3\nC陣列的內容為何[__2__] 格式: 2,5,3,0,2,3,0,3",
       "options": [],
       "answers": [
         "0,0,0,2,3,3,3,0/0,2,3,4,7,8"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,1,2,1,3,2,0,4\n第 9 行 j=4 該輪開始時（尚未執行該輪第 10、11 行），求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,1,1,0,2,2,0,3,4,0/1,2,5,8,9,11"
       ]
     },
     {
@@ -1031,32 +905,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,1,2,1,3,2,0,4\n全部執行完成後，求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,1,1,2,2,2,3,3,4,5/0,2,4,7,9,10"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "給定課本版本的COUNTING_SORT演算法。\nCOUNTING_SORT(A, B, k)\n1 for i <- 1 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 2 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA陣列的內容為 2,5,3,0,1,2,1,3,2,0,4\n執行完後\nB陣列的內容為何[__1__] 格式: 2,5,3,0,2,3,0,3\nC陣列的內容為何[__2__] 格式: 2,5,3,0,2,3,0,3",
       "options": [],
       "answers": [
         "0,0,1,1,2,2,2,3,3,4,5/0,2,4,7,9,10"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,2,3,0,5,1,2,1,3,2,0,4\n第 9 行迴圈開始前（尚未進行任何回填），求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/3,5,9,12,13,15"
       ]
     },
     {
@@ -1075,17 +927,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,2,3,0,5,1,2,1,3,2,0,4\n第 9 行 j=12 該輪開始時（尚未執行該輪第 10、11 行），求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,0,0,0,0,0,0,2,0,0,0,4,0,0/2,5,8,12,12,15"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "給定課本版本的COUNTING_SORT演算法。\nCOUNTING_SORT(A, B, k)\n1 for i <- 1 to k\n2 do c[i] <- 0\n3 for j <- 1 to length[A]\n4 do c[A[j]] <- c[A[j]] + 1\n5 > c[i] now contains the number of elements equal to i\n6 for i <- 2 to k\n7 do c[i] <- c[i] + c[i-1]\n8 > c[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[c[A[j]]] <- A[j]\n11 c[A[j]] <- c[A[j]] - 1\nA陣列的內容為 2, 5, 3, 0, 2, 3, 0, 5, 1, 2, 1, 3, 2, 0, 4.\n做到第9行 j = 12\nB陣列的內容為何[__1__] 格式: 2,5,3,0,2,3,0,3\nC陣列的內容為何[__2__] 格式: 2,5,3,0,2,3,0,3",
       "options": [],
       "answers": [
@@ -1097,32 +938,10 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,2,3,0,5,1,2,1,3,2,0,4\n第 9 行 j=4 該輪開始時（尚未執行該輪第 10、11 行），求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,0,1,1,0,2,2,2,0,3,3,4,0,5/1,3,6,10,12,14"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "給定課本版本的COUNTING_SORT演算法。\nCOUNTING_SORT(A, B, k)\n1 for i <- 1 to k\n2 do c[i] <- 0\n3 for j <- 1 to length[A]\n4 do c[A[j]] <- c[A[j]] + 1\n5 > c[i] now contains the number of elements equal to i\n6 for i <- 2 to k\n7 do c[i] <- c[i] + c[i-1]\n8 > c[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[c[A[j]]] <- A[j]\n11 c[A[j]] <- c[A[j]] - 1\nA陣列的內容為 2, 5, 3, 0, 2, 3, 0, 5, 1, 2, 1, 3, 2, 0, 4.\n做到第9行 j = 4\nB陣列的內容為何[__1__] 格式: 2,5,3,0,2,3,0,3\nC陣列的內容為何[__2__] 格式: 2,5,3,0,2,3,0,3",
       "options": [],
       "answers": [
         "0,0,0,1,1,0,2,2,2,0,3,3,4,0,5/1,3,6,10,12,14"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "給定 COUNTING_SORT 演算法（計數陣列支援鍵值 0 的版本）。\nCOUNTING_SORT(A, B, k)\n1 for i <- 0 to k\n2 do C[i] <- 0\n3 for j <- 1 to length[A]\n4 do C[A[j]] <- C[A[j]] + 1\n5 > C[i] now contains the number of elements equal to i\n6 for i <- 1 to k\n7 do C[i] <- C[i] + C[i-1]\n8 > C[i] now contains the number of elements less than or equal to i\n9 for j <- length[A] downto 1\n10 do B[C[A[j]]] <- A[j]\n11 C[A[j]] <- C[A[j]] - 1\nA 與 B 的索引從 1 開始，C 的索引從 0 開始，k=5。\nA陣列的內容為 2,5,3,0,2,3,0,5,1,2,1,3,2,0,4\n全部執行完成後，求：\nB陣列的內容為何[__1__]\nC陣列 C[0..5] 的內容為何[__2__]\n每格依索引順序填入所有數值，以逗號分隔。",
-      "options": [],
-      "answers": [
-        "0,0,0,1,1,2,2,2,2,3,3,3,4,5,5/0,3,5,9,12,13"
       ]
     },
     {
