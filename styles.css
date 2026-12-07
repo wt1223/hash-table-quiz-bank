@@ -472,6 +472,10 @@ mark {
   transform: translateY(0.5px);
 }
 
+.btn[hidden] {
+  display: none;
+}
+
 .btn-primary {
   background: linear-gradient(
     180deg,

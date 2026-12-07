@@ -2935,7 +2935,7 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 8 章：死結",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "程序終止時會釋放其所有資源，這屬於哪種死結恢復策略？",
+      "question": "當一個程序終止時，它會釋放其所有資源。這是哪一種死結恢復策略的一部分？",
       "options": [
         "資源釋放",
         "資源搶佔",
