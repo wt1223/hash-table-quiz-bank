@@ -15,7 +15,7 @@
   </script>
   <title>課程可查詢題庫</title>
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261207-1" />
 </head>
 <body>
   <div class="container">
@@ -79,6 +79,15 @@
           <button id="ocrShowAllScopeBtn" class="btn btn-sm btn-primary" type="button" hidden>切換至全部範圍檢視</button>
           <button id="ocrEditTextBtn" class="btn btn-sm" type="button" hidden>檢視／修改辨識文字</button>
           <button id="clearOcrMatchBtn" class="btn btn-sm" type="button">清除截圖篩選</button>
+        </div>
+      </div>
+
+      <div id="defaultSyncBanner" class="default-sync-banner" hidden>
+        <span id="defaultSyncBannerText">偵測到新版預設題庫，尚未與雲端同步</span>
+        <div class="ocr-banner-actions">
+          <button id="openBackupFromBannerBtn" class="btn btn-sm" type="button">檢視備份對照</button>
+          <button id="applyDefaultFromBannerBtn" class="btn btn-sm btn-primary" type="button">一鍵覆寫雲端預設</button>
+          <button id="dismissDefaultSyncBtn" class="btn btn-sm" type="button" aria-label="暫時隱藏此提醒">稍後</button>
         </div>
       </div>
 
@@ -203,6 +212,13 @@
     </section>
 
     <main id="questionList" class="question-list" aria-label="題目列表"></main>
+    <div id="loadMoreBar" class="load-more-bar" hidden>
+      <span id="loadMoreInfo" class="load-more-info"></span>
+      <div class="load-more-actions">
+        <button id="loadMoreBtn" class="btn btn-sm btn-primary" type="button">載入更多題目</button>
+        <button id="loadAllBtn" class="btn btn-sm" type="button">一次顯示全部</button>
+      </div>
+    </div>
   </div>
 
   <button id="backToTopBtn" class="back-to-top" type="button" aria-label="回到頂部" hidden>⬆ 頂部</button>
@@ -528,32 +544,37 @@
   <datalist id="chapterSuggestions"></datalist>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- 各章節題庫資料（新增其他章節時，只需於此新增一行 <script src="chapters/chXX.js"></script>） -->
-  <script src="chapters/algo-ch02-fundamentals.js"></script>
-  <script src="chapters/algo-ch03-recurrences.js"></script>
-  <script src="chapters/algo-ch04-heap.js"></script>
-  <script src="chapters/algo-ch05-quicksort.js"></script>
-  <script src="chapters/algo-ch06-sorting.js"></script>
-  <script src="chapters/algo-ch07-medians.js"></script>
-  <script src="chapters/algo-ch08-data-structures.js"></script>
-  <script src="chapters/algo-ch09-hash-table.js"></script>
-  <script src="chapters/algo-ch10-dynamic-programming.js"></script>
-  <script src="chapters/algo-ch11-greedy.js"></script>
-  <script src="chapters/os-ch02-basics.js"></script>
-  <script src="chapters/os-ch03-architecture.js"></script>
-  <script src="chapters/os-ch04-process.js"></script>
-  <script src="chapters/os-ch05-threads.js"></script>
-  <script src="chapters/os-ch06-scheduling.js"></script>
-  <script src="chapters/os-ch07-synchronization.js"></script>
-  <script src="chapters/os-ch08-deadlocks.js"></script>
-  <script src="chapters/os-ch09-memory-management.js"></script>
-  <script src="chapters/os-ch10-virtual-memory.js"></script>
-  <script src="chapters/os-treasure-hunt.js"></script>
+  <!-- 各章節題庫資料已改由 BUILTIN_CHAPTER_REGISTRY 按需並行動態載入（省去平常刷新時 1.15MB 下載與解析） -->
 
   <script>
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
+    const DEFAULT_SYNC_DISMISSED_KEY = "hash-table-quiz-bank-sync-banner-dismissed-v1";
     const DEFAULT_SYNC_VERSION = "2026-12-07-fix-os-ch08-q2098-v1";
+    const CHAPTER_ASSET_VERSION = "20261207-1";
+    const DEFAULT_EXPECTED_COUNT = 2532;
+    const BUILTIN_CHAPTER_REGISTRY = [
+      { id: "algo-ch02", course: "演算法", name: "第 2 章：基礎與漸進分析", src: "chapters/algo-ch02-fundamentals.js" },
+      { id: "algo-ch03", course: "演算法", name: "第 3 章：遞迴關係式與分治分析", src: "chapters/algo-ch03-recurrences.js" },
+      { id: "algo-ch04", course: "演算法", name: "第 4 章：堆積與優先佇列", src: "chapters/algo-ch04-heap.js" },
+      { id: "algo-ch05", course: "演算法", name: "第 5 章：快速排序", src: "chapters/algo-ch05-quicksort.js" },
+      { id: "algo-ch06", course: "演算法", name: "第 6 章：排序演算法", src: "chapters/algo-ch06-sorting.js" },
+      { id: "algo-ch07", course: "演算法", name: "第 7 章：中位數與順序統計量", src: "chapters/algo-ch07-medians.js" },
+      { id: "algo-ch08", course: "演算法", name: "第 8 章：基礎資料結構", src: "chapters/algo-ch08-data-structures.js" },
+      { id: "algo-ch09", course: "演算法", name: "第 9 章：雜湊表", src: "chapters/algo-ch09-hash-table.js" },
+      { id: "algo-ch10", course: "演算法", name: "第 10 章：動態規劃", src: "chapters/algo-ch10-dynamic-programming.js" },
+      { id: "algo-ch11", course: "演算法", name: "第 11 章：貪婪演算法", src: "chapters/algo-ch11-greedy.js" },
+      { id: "os-ch02", course: "作業系統", name: "第 2 章：作業系統基礎", src: "chapters/os-ch02-basics.js" },
+      { id: "os-ch03", course: "作業系統", name: "第 3 章：作業系統架構", src: "chapters/os-ch03-architecture.js" },
+      { id: "os-ch04", course: "作業系統", name: "第 4 章：程序與 IPC", src: "chapters/os-ch04-process.js" },
+      { id: "os-ch05", course: "作業系統", name: "第 5 章：執行緒與多執行緒", src: "chapters/os-ch05-threads.js" },
+      { id: "os-ch06", course: "作業系統", name: "第 6 章：CPU 排程", src: "chapters/os-ch06-scheduling.js" },
+      { id: "os-ch07", course: "作業系統", name: "第 7 章：程序同步", src: "chapters/os-ch07-synchronization.js" },
+      { id: "os-ch08", course: "作業系統", name: "第 8 章：死結", src: "chapters/os-ch08-deadlocks.js" },
+      { id: "os-ch09", course: "作業系統", name: "第 9 章：記憶體管理", src: "chapters/os-ch09-memory-management.js" },
+      { id: "os-ch10", course: "作業系統", name: "第 10 章：虛擬記憶體", src: "chapters/os-ch10-virtual-memory.js" },
+      { id: "os-treasure", course: "作業系統", name: "特別單元：挖寶單元", src: "chapters/os-treasure-hunt.js" }
+    ];
     const COURSE_KEY = "hash-table-quiz-bank-course-v1";
     const STARRED_KEY = "hash-table-quiz-bank-starred-v1";
     const WRONG_KEY = "hash-table-quiz-bank-wrong-v1";
@@ -567,14 +588,66 @@
     const BUILTIN_COURSES = ["演算法", "作業系統"];
     const DEFAULT_CHAPTER_NAME = "第 9 章：雜湊表";
 
-    // 由 chapters/*.js 動態組裝各課程與章節預設題庫（新增其他課程或章節後會自動整合）
-    const DEFAULT_QUESTIONS = (window.QUIZ_CHAPTERS || []).flatMap((ch) =>
-      (ch.questions || []).map((q) => ({
-        course: q.course || ch.course || DEFAULT_COURSE_NAME,
-        chapter: q.chapter || ch.name || DEFAULT_CHAPTER_NAME,
-        ...q
-      }))
-    ).map((q, idx) => ({ id: idx + 1, ...q }));
+    let DEFAULT_QUESTIONS = [];
+    let defaultQuestionsLoaded = false;
+    let defaultQuestionsLoadPromise = null;
+    let cachedDefaultQuestionsFingerprint = null;
+
+    function buildDefaultQuestionsFromLoadedChapters() {
+      const loadedMap = new Map(
+        (window.QUIZ_CHAPTERS || []).map((ch) => [ch.id, ch])
+      );
+      const orderedChapters = BUILTIN_CHAPTER_REGISTRY.map((meta) => loadedMap.get(meta.id)).filter(Boolean);
+      for (const ch of window.QUIZ_CHAPTERS || []) {
+        if (!BUILTIN_CHAPTER_REGISTRY.some((meta) => meta.id === ch.id)) {
+          orderedChapters.push(ch);
+        }
+      }
+      return orderedChapters.flatMap((ch) =>
+        (ch.questions || []).map((q) => ({
+          course: q.course || ch.course || DEFAULT_COURSE_NAME,
+          chapter: q.chapter || ch.name || DEFAULT_CHAPTER_NAME,
+          ...q
+        }))
+      ).map((q, idx) => ({ id: idx + 1, ...q }));
+    }
+
+    function loadScriptAsync(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error(`無法載入 ${src}`));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function ensureDefaultQuestionsLoaded() {
+      if (defaultQuestionsLoaded) return DEFAULT_QUESTIONS;
+      if (defaultQuestionsLoadPromise) return defaultQuestionsLoadPromise;
+
+      defaultQuestionsLoadPromise = (async () => {
+        window.QUIZ_CHAPTERS = [];
+        await Promise.all(
+          BUILTIN_CHAPTER_REGISTRY.map((ch) => loadScriptAsync(`${ch.src}?v=${CHAPTER_ASSET_VERSION}`))
+        );
+        DEFAULT_QUESTIONS = buildDefaultQuestionsFromLoadedChapters();
+        defaultQuestionsLoaded = true;
+        cachedDefaultQuestionsFingerprint = null;
+        if (restoreDefaultBtn) {
+          restoreDefaultBtn.textContent = `還原預設 ${DEFAULT_QUESTIONS.length} 題`;
+        }
+        return DEFAULT_QUESTIONS;
+      })();
+
+      try {
+        return await defaultQuestionsLoadPromise;
+      } catch (err) {
+        defaultQuestionsLoadPromise = null;
+        throw err;
+      }
+    }
 
     const appFavicon = document.getElementById("appFavicon");
     const headerBrandIcon = document.getElementById("headerBrandIcon");
@@ -607,6 +680,11 @@
     const ocrShowAllScopeBtn = document.getElementById("ocrShowAllScopeBtn");
     const ocrEditTextBtn = document.getElementById("ocrEditTextBtn");
     const clearOcrMatchBtn = document.getElementById("clearOcrMatchBtn");
+    const defaultSyncBanner = document.getElementById("defaultSyncBanner");
+    const defaultSyncBannerText = document.getElementById("defaultSyncBannerText");
+    const openBackupFromBannerBtn = document.getElementById("openBackupFromBannerBtn");
+    const applyDefaultFromBannerBtn = document.getElementById("applyDefaultFromBannerBtn");
+    const dismissDefaultSyncBtn = document.getElementById("dismissDefaultSyncBtn");
     const courseTabs = document.getElementById("courseTabs");
     const chapterPills = document.getElementById("chapterPills");
     const filterPills = document.getElementById("filterPills");
@@ -627,6 +705,10 @@
     const toggleLayoutBtn = document.getElementById("toggleLayoutBtn");
     const toggleDensityBtn = document.getElementById("toggleDensityBtn");
     const questionList = document.getElementById("questionList");
+    const loadMoreBar = document.getElementById("loadMoreBar");
+    const loadMoreInfo = document.getElementById("loadMoreInfo");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
+    const loadAllBtn = document.getElementById("loadAllBtn");
     const backToTopBtn = document.getElementById("backToTopBtn");
     const resultCount = document.getElementById("resultCount");
     const toggleQuizBtn = document.getElementById("toggleQuizBtn");
@@ -861,7 +943,7 @@
       syncCourseUrlParam(currentCourse);
     }
 
-    function setCurrentCourse(course) {
+    function setCurrentCourse(course, options = {}) {
       const courses = getAllCourses();
       const target = courses.includes(course) ? course : courses[0];
       if (!target || target === currentCourse) return;
@@ -885,7 +967,9 @@
       } catch {}
       syncCourseUrlParam(currentCourse);
       bindCourseScopedSets();
-      render();
+      if (!options.skipRender) {
+        render();
+      }
     }
 
     // 依匯入題目的課程決定是否切換分頁，回傳 toast 用的後綴字串
@@ -900,8 +984,11 @@
       return `（已存入「${[...set].join("」、「")}」）`;
     }
 
-    function renderCourseControls() {
-      const courses = getAllCourses();
+    let lastCourseControlsSig = "";
+    let lastChapterControlsSig = "";
+
+    function renderCourseControls(precomputedCourses = null, precomputedCounts = null) {
+      const courses = precomputedCourses || getAllCourses();
       if (!courses.includes(currentCourse)) {
         currentCourse = courses[0];
         try {
@@ -911,11 +998,18 @@
         bindCourseScopedSets();
       }
 
-      const counts = new Map();
-      for (const q of questions) {
-        const c = normalizeCourseName(q.course);
-        counts.set(c, (counts.get(c) || 0) + 1);
+      let counts = precomputedCounts;
+      if (!counts) {
+        counts = new Map();
+        for (const q of questions) {
+          const c = normalizeCourseName(q.course);
+          counts.set(c, (counts.get(c) || 0) + 1);
+        }
       }
+
+      const sig = `${currentCourse}|${courses.map((c) => `${c}:${counts.get(c) || 0}`).join(",")}`;
+      if (sig === lastCourseControlsSig) return;
+      lastCourseControlsSig = sig;
 
       courseTabs.innerHTML = courses
         .map(
@@ -945,22 +1039,30 @@
       return list;
     }
 
-    function renderChapterControls() {
-      const chapters = getAllChapters(currentCourse);
+    function renderChapterControls(precomputedChapters = null, precomputedCounts = null, precomputedScopedTotal = null) {
+      const chapters = precomputedChapters || getAllChapters(currentCourse);
       if (currentChapter !== "all" && !chapters.includes(currentChapter)) {
         currentChapter = "all";
       }
 
-      const counts = new Map();
-      let scopedTotal = 0;
-      for (const q of questions) {
-        if (currentCourse !== "all" && normalizeCourseName(q.course) !== currentCourse) {
-          continue;
+      let counts = precomputedCounts;
+      let scopedTotal = precomputedScopedTotal;
+      if (!counts || scopedTotal === null) {
+        counts = new Map();
+        scopedTotal = 0;
+        for (const q of questions) {
+          if (currentCourse !== "all" && normalizeCourseName(q.course) !== currentCourse) {
+            continue;
+          }
+          scopedTotal++;
+          const ch = normalizeChapterName(q.chapter);
+          counts.set(ch, (counts.get(ch) || 0) + 1);
         }
-        scopedTotal++;
-        const ch = normalizeChapterName(q.chapter);
-        counts.set(ch, (counts.get(ch) || 0) + 1);
       }
+
+      const sig = `${currentCourse}|${currentChapter}|${scopedTotal}|${chapters.map((ch) => `${ch}:${counts.get(ch) || 0}`).join(",")}`;
+      if (sig === lastChapterControlsSig) return;
+      lastChapterControlsSig = sig;
 
       chapterPills.innerHTML = [
         `<button class="pill" data-chapter="all" type="button" aria-pressed="${currentChapter === "all"}">全部章節 (${scopedTotal})</button>`,
@@ -975,114 +1077,156 @@
         .join("");
     }
 
-    // 讀取與儲存題庫至 localStorage
-    function loadQuestions() {
+    // 讀取與儲存題庫至 localStorage（支援同版快速路徑與按需載入預設題庫）
+    function tryLoadCachedQuestionsSync() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            let changed = false;
-            questions = parsed.map((q) => {
-              let next = q;
-              if (!q.course) {
-                next = { ...next, course: DEFAULT_COURSE_NAME };
-                changed = true;
-              }
-              if (!q.chapter) {
-                next = { ...next, chapter: DEFAULT_CHAPTER_NAME };
-                changed = true;
-              }
-              const compacted = compactFillAnswers(next);
-              if (JSON.stringify(compacted) !== JSON.stringify(next.answers || [])) {
-                changed = true;
-                next = { ...next, answers: compacted };
-              }
-              return next;
-            });
-            if (localStorage.getItem(DEFAULT_SYNC_KEY) !== DEFAULT_SYNC_VERSION) {
-              for (const def of DEFAULT_QUESTIONS) {
-                const existing = questions.find((q) => isSameQuestion(q, def));
-                if (existing) {
-                  if (!existing.course && def.course) {
-                    existing.course = def.course;
-                    changed = true;
-                  }
-                  if (!existing.chapter && def.chapter) {
-                    existing.chapter = def.chapter;
-                    changed = true;
-                  }
-                  if (def.options?.length > 0 && (!existing.options || existing.options.length === 0)) {
-                    existing.options = structuredClone(def.options);
-                    changed = true;
-                  }
-                  if (def.answers?.length > 0 && (!existing.answers || existing.answers.length === 0)) {
-                    existing.answers = structuredClone(def.answers);
-                    changed = true;
-                  }
-                } else {
-                  questions.push(structuredClone(def));
-                  changed = true;
-                }
-              }
-              // 同課程同章節內安全去重，優先保留 isArrayProbe: true、空格標記、較完整題幹／圖表與答案較完整者
-              const pickCompletenessScore = (item) => {
-                const qText = String(item.question || "");
-                const hasBlankToken = /\[__\d+__\]/.test(qText) || Boolean(item.blanks);
-                const ansLen = (item.answers || []).join("|").length;
-                const altNotePenalty = qText.includes("（另一版本選項順序）") ? -200 : 0;
-                return (
-                  (item.isArrayProbe ? 10000 : 0) +
-                  (item.options?.length || 0) * 100 +
-                  (hasBlankToken ? 50 : 0) +
-                  Math.min(qText.length, 400) / 10 +
-                  Math.min(ansLen, 200) / 20 +
-                  altNotePenalty
-                );
-              };
-              let passRemoved = 0;
-              do {
-                passRemoved = 0;
-                const deduped = [];
-                for (const item of questions) {
-                  const itemCourse = normalizeCourseName(item.course);
-                  const itemChapter = normalizeChapterName(item.chapter);
-                  const matchIdx = deduped.findIndex(
-                    (u) =>
-                      normalizeCourseName(u.course) === itemCourse &&
-                      normalizeChapterName(u.chapter) === itemChapter &&
-                      isSameQuestion(u, item)
-                  );
-                  if (matchIdx >= 0) {
-                    const existing = deduped[matchIdx];
-                    const keepNew = pickCompletenessScore(item) > pickCompletenessScore(existing);
-                    const primary = keepNew ? item : existing;
-                    const secondary = keepNew ? existing : item;
-                    if ((!primary.options || primary.options.length === 0) && secondary.options?.length > 0) {
-                      primary.options = structuredClone(secondary.options);
-                    }
-                    if ((!primary.answers || primary.answers.length === 0) && secondary.answers?.length > 0) {
-                      primary.answers = structuredClone(secondary.answers);
-                    }
-                    deduped[matchIdx] = primary;
-                    passRemoved++;
-                    changed = true;
-                  } else {
-                    deduped.push(item);
-                  }
-                }
-                questions = deduped;
-              } while (passRemoved > 0);
-              reindexQuestions();
-              try {
-                localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
-              } catch {}
-            }
-            if (changed) saveQuestions();
-            return;
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return false;
+
+        let changed = false;
+        questions = parsed.map((q) => {
+          let next = q;
+          if (!q.course) {
+            next = { ...next, course: DEFAULT_COURSE_NAME };
+            changed = true;
           }
+          if (!q.chapter) {
+            next = { ...next, chapter: DEFAULT_CHAPTER_NAME };
+            changed = true;
+          }
+          const compacted = compactFillAnswers(next);
+          if (JSON.stringify(compacted) !== JSON.stringify(next.answers || [])) {
+            changed = true;
+            next = { ...next, answers: compacted };
+          }
+          return next;
+        });
+
+        if (localStorage.getItem(DEFAULT_SYNC_KEY) !== DEFAULT_SYNC_VERSION) {
+          return false;
         }
-      } catch {}
+        if (changed) saveQuestions();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function loadQuestions() {
+      if (tryLoadCachedQuestionsSync()) return;
+
+      await ensureDefaultQuestionsLoaded();
+      if (Array.isArray(questions) && questions.length > 0) {
+        let changed = false;
+        if (localStorage.getItem(DEFAULT_SYNC_KEY) !== DEFAULT_SYNC_VERSION) {
+          // 建立索引加速版本同步比對（99% 以上直接 O(1) 命中，僅極少數包含關係走線性掃描）
+          const exactKeyIndex = new Map();
+          const indexExistingQuestion = (item) => {
+            const nk = normalizeQuestionKey(item);
+            if (!nk) return;
+            if (!exactKeyIndex.has(nk)) exactKeyIndex.set(nk, []);
+            exactKeyIndex.get(nk).push(item);
+          };
+          for (const q of questions) indexExistingQuestion(q);
+
+          for (const def of DEFAULT_QUESTIONS) {
+            const defKey = normalizeQuestionKey(def);
+            const exactCandidates = defKey ? exactKeyIndex.get(defKey) : null;
+            let existing = exactCandidates
+              ? exactCandidates.find((q) => isSameQuestion(q, def))
+              : null;
+            if (!existing) {
+              existing = questions.find((q) => isSameQuestion(q, def)) || null;
+            }
+            if (existing) {
+              if (!existing.course && def.course) {
+                existing.course = def.course;
+                changed = true;
+              }
+              if (!existing.chapter && def.chapter) {
+                existing.chapter = def.chapter;
+                changed = true;
+              }
+              if (def.options?.length > 0 && (!existing.options || existing.options.length === 0)) {
+                existing.options = structuredClone(def.options);
+                changed = true;
+              }
+              if (def.answers?.length > 0 && (!existing.answers || existing.answers.length === 0)) {
+                existing.answers = structuredClone(def.answers);
+                changed = true;
+              }
+            } else {
+              const cloned = structuredClone(def);
+              questions.push(cloned);
+              indexExistingQuestion(cloned);
+              changed = true;
+            }
+          }
+          // 同課程同章節內依分桶安全去重，優先保留 isArrayProbe: true、空格標記、較完整題幹／圖表與答案較完整者
+          const pickCompletenessScore = (item) => {
+            const qText = String(item.question || "");
+            const hasBlankToken = /\[__\d+__\]/.test(qText) || Boolean(item.blanks);
+            const ansLen = (item.answers || []).join("|").length;
+            const altNotePenalty = qText.includes("（另一版本選項順序）") ? -200 : 0;
+            return (
+              (item.isArrayProbe ? 10000 : 0) +
+              (item.options?.length || 0) * 100 +
+              (hasBlankToken ? 50 : 0) +
+              Math.min(qText.length, 400) / 10 +
+              Math.min(ansLen, 200) / 20 +
+              altNotePenalty
+            );
+          };
+          const chapterBuckets = new Map();
+          questions.forEach((item, origIdx) => {
+            const bucketKey = `${normalizeCourseName(item.course)}\u0000${normalizeChapterName(item.chapter)}`;
+            if (!chapterBuckets.has(bucketKey)) chapterBuckets.set(bucketKey, []);
+            chapterBuckets.get(bucketKey).push({ item, origIdx });
+          });
+          const mergedRecords = [];
+          for (const bucket of chapterBuckets.values()) {
+            let currentBucket = bucket;
+            let passRemoved = 0;
+            do {
+              passRemoved = 0;
+              const deduped = [];
+              for (const entry of currentBucket) {
+                const matchIdx = deduped.findIndex((u) => isSameQuestion(u.item, entry.item));
+                if (matchIdx >= 0) {
+                  const existing = deduped[matchIdx].item;
+                  const keepNew = pickCompletenessScore(entry.item) > pickCompletenessScore(existing);
+                  const primary = keepNew ? entry.item : existing;
+                  const secondary = keepNew ? existing : entry.item;
+                  if ((!primary.options || primary.options.length === 0) && secondary.options?.length > 0) {
+                    primary.options = structuredClone(secondary.options);
+                  }
+                  if ((!primary.answers || primary.answers.length === 0) && secondary.answers?.length > 0) {
+                    primary.answers = structuredClone(secondary.answers);
+                  }
+                  deduped[matchIdx] = { item: primary, origIdx: deduped[matchIdx].origIdx };
+                  passRemoved++;
+                  changed = true;
+                } else {
+                  deduped.push(entry);
+                }
+              }
+              currentBucket = deduped;
+            } while (passRemoved > 0);
+            mergedRecords.push(...currentBucket);
+          }
+          mergedRecords.sort((a, b) => a.origIdx - b.origIdx);
+          questions = mergedRecords.map((r) => r.item);
+          reindexQuestions();
+          try {
+            localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
+          } catch {}
+        }
+        if (changed) saveQuestions();
+        return;
+      }
+
       questions = structuredClone(DEFAULT_QUESTIONS);
       try {
         localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
@@ -1096,11 +1240,18 @@
       if (!options.skipCloud && typeof window.__syncQuizToCloud === "function") {
         window.__syncQuizToCloud(questions, { manual: false });
       }
+      if (typeof updateDefaultSyncBanner === "function") {
+        updateDefaultSyncBanner();
+      }
     }
 
     function reindexQuestions() {
       questions.forEach((q, i) => {
-        q.id = i + 1;
+        const nextId = i + 1;
+        if (q.id !== nextId) {
+          q.id = nextId;
+          invalidateSearchTextCache(q);
+        }
       });
     }
 
@@ -1282,10 +1433,16 @@
       }
     }
 
-    function updateWrongPillUI() {
-      const wrongCount = questions.filter(
-        (q) => normalizeCourseName(q.course) === currentCourse && wrongKeys.has(getQuestionStableKey(q))
-      ).length;
+    function updateWrongPillUI(precomputedWrongCount = null) {
+      let wrongCount = precomputedWrongCount;
+      if (wrongCount === null) {
+        wrongCount = 0;
+        for (const q of questions) {
+          if (normalizeCourseName(q.course) === currentCourse && wrongKeys.has(getQuestionStableKey(q))) {
+            wrongCount++;
+          }
+        }
+      }
       if (wrongFilterPill) {
         wrongFilterPill.textContent = wrongCount > 0 ? `❌ 錯題 (${wrongCount})` : "❌ 錯題";
       }
@@ -1294,10 +1451,12 @@
       }
     }
 
-    function updateQuizStatsUI() {
+    function updateQuizStatsUI(options = {}) {
       if (!quizStatsBar) return;
       quizStatsBar.hidden = !isQuizMode;
-      updateWrongPillUI();
+      if (!options.skipWrongPill) {
+        updateWrongPillUI();
+      }
       if (!isQuizMode) return;
 
       let correctCount = 0;
@@ -2037,7 +2196,19 @@
       return SEARCH_SYNONYM_MAP.get(normTerm) || [normTerm];
     }
 
+    const searchTextCache = new WeakMap();
+
+    function invalidateSearchTextCache(item) {
+      if (item && typeof item === "object") {
+        searchTextCache.delete(item);
+      }
+    }
+
     function buildSearchText(item) {
+      if (item && typeof item === "object") {
+        const cached = searchTextCache.get(item);
+        if (cached) return cached;
+      }
       const raw = [
         `第${item.id}題`,
         `#${item.id}`,
@@ -2051,10 +2222,14 @@
         ...(item.options || []),
         ...(item.answers || [])
       ].join(" ");
-      return {
+      const built = {
         text: normalizeSearchText(raw),
         compact: toCompactSearchText(raw)
       };
+      if (item && typeof item === "object") {
+        searchTextCache.set(item, built);
+      }
+      return built;
     }
 
     function hasEditDistanceOne(a, b) {
@@ -2220,14 +2395,271 @@
       return true;
     }
 
-    function render() {
-      renderCourseControls();
-      applyCourseTheme(currentCourse);
-      renderChapterControls();
+    const RENDER_BATCH_SIZE = 60;
+    let activeRenderedList = [];
+    let activeRenderedCount = 0;
+    let activeRenderContext = null;
 
-      const hasArrayProbe = questions.some(
-        (q) => normalizeCourseName(q.course) === currentCourse && q.isArrayProbe
-      );
+    function buildQuestionCardHtml(item, ctx) {
+      const { letters, isMatchMode, useOcrMode, activeScoreMap } = ctx;
+      const hasAnswers = item.answers && item.answers.length > 0;
+      const hasOptions = Boolean(item.options && item.options.length > 0);
+      const hasInlineBlanks = getBlankTokenRegex(item.question || "").test(item.question || "");
+      const isStarred = starredKeys.has(getQuestionStableKey(item));
+      const typeBadgeClass =
+        item.type === "多選題"
+          ? "badge-type-multi"
+          : item.type === "填充題"
+            ? "badge-type-fill"
+            : "badge-type-single";
+
+      const matchBadge =
+        isMatchMode && activeScoreMap?.has(item.id)
+          ? `<span class="badge badge-match">${useOcrMode ? "OCR 匹配" : "智慧匹配"} ${activeScoreMap.get(item.id)}%</span>`
+          : "";
+      const probeBadge = item.probeTag
+        ? `<span class="badge badge-probe">${escapeHtml(item.probeTag)}</span>`
+        : "";
+      const keysBadge = item.keysTag
+        ? `<span class="badge badge-keys">鍵值：${escapeHtml(item.keysTag)}</span>`
+        : "";
+      const pendingBadge = !hasAnswers
+        ? `<span class="badge badge-pending">待補答案</span>`
+        : "";
+
+      const arrayMetaHtml = item.isArrayProbe
+        ? `
+          <div class="array-meta">
+            <div>| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |</div>
+            ${item.blanks ? `<div class="blanks">填空欄位：${escapeHtml(item.blanks)}</div>` : ""}
+          </div>
+        `
+        : "";
+
+      const correctLetters = [];
+      const optionsHtml = hasOptions
+        ? `
+          <ul class="options-list">
+            ${item.options
+              .map((opt, idx) => {
+                const isCorrect =
+                  hasAnswers &&
+                  item.answers.some((a) => a.trim().toLowerCase() === opt.trim().toLowerCase());
+                const tag = letters[idx] || String(idx + 1);
+                if (isCorrect) correctLetters.push(tag);
+                return `
+                  <li class="option-item ${isCorrect ? "is-correct" : ""}" data-option-idx="${idx}" data-correct="${isCorrect ? "1" : "0"}">
+                    <span class="option-tag">${tag}</span>
+                    <span class="option-text">${formatInlineCodeHtml(opt)}</span>
+                    ${isCorrect ? '<span class="option-check" aria-hidden="true">✓</span>' : ""}
+                  </li>
+                `;
+              })
+              .join("")}
+          </ul>
+        `
+        : "";
+
+      let answerSectionHtml = "";
+      if (!hasAnswers) {
+        answerSectionHtml = `
+          <div class="answer-box is-pending">
+            <div class="answer-content">
+              <span class="answer-label">尚未設定正確答案（請登入管理權限後點「編輯」或批次貼上補齊）</span>
+            </div>
+          </div>
+        `;
+      } else if (hasOptions) {
+        const summaryText = correctLetters.length
+          ? correctLetters.join("、")
+          : compactFillAnswers(item).join(" / ");
+        answerSectionHtml = `
+          <div class="quiz-actions-row">
+            ${item.type === "多選題" ? '<button class="btn btn-sm btn-primary check-multi-btn" type="button" data-action="check-multi">核對已選</button>' : ""}
+            <button class="reveal-btn" type="button" data-action="reveal">
+              ${item.type === "多選題" ? "顯示答案" : "點選上方選項作答，或點此顯示答案"}
+            </button>
+          </div>
+          <div class="card-footer-bar">
+            <div class="footer-answer-main">
+              <span class="quiz-result-badge" aria-live="polite"></span>
+              <span class="footer-answer-summary">✓ 正解：<strong>${escapeHtml(summaryText)}</strong></span>
+            </div>
+            <div class="card-footer-actions">
+              <button class="btn btn-sm quiz-retry-btn" type="button" data-action="retry-card" title="清空作答並重新練習此題">↻ 重作</button>
+              <button class="copy-btn copy-btn-sm" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
+            </div>
+          </div>
+        `;
+      } else if (hasInlineBlanks) {
+        answerSectionHtml = `
+          ${buildFillQuizControlsHtml(item, `顯示第 ${item.id} 題填充答案`)}
+          <div class="card-footer-bar">
+            <div class="footer-answer-main">
+              <span class="quiz-result-badge" aria-live="polite"></span>
+              <span class="footer-answer-summary">✓ 填空：<strong>${escapeHtml(compactFillAnswers(item).join(" / "))}</strong></span>
+            </div>
+            <div class="card-footer-actions">
+              <button class="btn btn-sm quiz-retry-btn" type="button" data-action="retry-card" title="清空作答並重新練習此題">↻ 重作</button>
+              <button class="copy-btn copy-btn-sm" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
+            </div>
+          </div>
+        `;
+      } else {
+        answerSectionHtml = `
+          ${buildFillQuizControlsHtml(item, `顯示第 ${item.id} 題正確答案`)}
+          <div class="answer-box">
+            <div class="answer-content">
+              <div class="answer-label-row">
+                <span class="quiz-result-badge" aria-live="polite"></span>
+                <span class="answer-label">正確答案</span>
+              </div>
+              <div class="answer-values">
+                ${compactFillAnswers(item)
+                  .map((ans) => `<span class="answer-chip">${escapeHtml(ans)}</span>`)
+                  .join("")}
+              </div>
+            </div>
+            <div class="card-footer-actions">
+              <button class="btn btn-sm quiz-retry-btn" type="button" data-action="retry-card" title="清空作答並重新練習此題">↻ 重作</button>
+              <button class="copy-btn" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <article class="card" data-id="${item.id}" data-type="${escapeHtml(item.type)}">
+          <div class="card-header">
+            <div class="badges">
+              <span class="badge badge-id">#${item.id}</span>
+              <span class="badge ${typeBadgeClass}">${escapeHtml(item.type)}</span>
+              <span class="card-breadcrumb">${escapeHtml(normalizeCourseName(item.course))} › ${escapeHtml(normalizeChapterName(item.chapter))}</span>
+              ${matchBadge}
+              ${probeBadge}
+              ${keysBadge}
+              ${pendingBadge}
+            </div>
+            <div class="card-tools">
+              <button
+                class="icon-btn star-btn ${isStarred ? "is-starred" : ""}"
+                type="button"
+                data-action="star"
+                data-id="${item.id}"
+                aria-pressed="${isStarred}"
+                title="${isStarred ? "取消星號收藏" : "加入星號收藏"}"
+              >${isStarred ? "★" : "☆"}</button>
+              <button class="btn btn-sm card-admin-btn" type="button" data-action="edit" data-id="${item.id}">編輯</button>
+              <button class="btn btn-sm btn-danger card-admin-btn" type="button" data-action="delete" data-id="${item.id}">刪除</button>
+            </div>
+          </div>
+          <p class="question-text">${formatQuestionHtml(item, hasAnswers)}</p>
+          ${arrayMetaHtml}
+          ${optionsHtml}
+          ${answerSectionHtml}
+        </article>
+      `;
+    }
+
+    function updateLoadMoreBar() {
+      if (!loadMoreBar) return;
+      const total = activeRenderedList.length;
+      const remaining = total - activeRenderedCount;
+      if (remaining <= 0) {
+        loadMoreBar.hidden = true;
+        return;
+      }
+      loadMoreBar.hidden = false;
+      if (loadMoreInfo) {
+        loadMoreInfo.textContent = `已顯示 ${activeRenderedCount} / ${total} 題（往下捲動自動載入）`;
+      }
+      if (loadMoreBtn) {
+        loadMoreBtn.textContent = `載入下 ${Math.min(RENDER_BATCH_SIZE, remaining)} 題`;
+      }
+    }
+
+    function appendNextRenderBatch(count = RENDER_BATCH_SIZE) {
+      if (!activeRenderContext || activeRenderedCount >= activeRenderedList.length) {
+        updateLoadMoreBar();
+        return;
+      }
+      const batch = activeRenderedList.slice(activeRenderedCount, activeRenderedCount + count);
+      if (batch.length === 0) {
+        updateLoadMoreBar();
+        return;
+      }
+      const prevLastEl = questionList.lastElementChild;
+      const html = batch.map((item) => buildQuestionCardHtml(item, activeRenderContext)).join("");
+      questionList.insertAdjacentHTML("beforeend", html);
+      activeRenderedCount += batch.length;
+      updateLoadMoreBar();
+
+      const terms = activeRenderContext.activeHighlightTerms || [];
+      if (terms.length > 0) {
+        if (CSS.highlights) {
+          applySearchHighlights(questionList, terms);
+        } else {
+          let el = prevLastEl ? prevLastEl.nextElementSibling : questionList.firstElementChild;
+          while (el) {
+            applySearchHighlights(el, terms);
+            el = el.nextElementSibling;
+          }
+        }
+      } else if (CSS.highlights && activeRenderedCount === batch.length) {
+        CSS.highlights.clear();
+      }
+    }
+
+    function render() {
+      // 單次掃描收集所有課程統計、目前課程章節／題數／收藏／錯題／陣列探測與符合基礎條件的題目
+      const courseSeen = new Set();
+      const courses = [];
+      for (const c of BUILTIN_COURSES) {
+        const name = normalizeCourseName(c);
+        if (!courseSeen.has(name)) {
+          courseSeen.add(name);
+          courses.push(name);
+        }
+      }
+      const courseCounts = new Map();
+      for (const q of questions) {
+        const c = normalizeCourseName(q.course);
+        if (!courseSeen.has(c)) {
+          courseSeen.add(c);
+          courses.push(c);
+        }
+        courseCounts.set(c, (courseCounts.get(c) || 0) + 1);
+      }
+
+      renderCourseControls(courses, courseCounts);
+      applyCourseTheme(currentCourse);
+
+      const chapterSeen = new Set();
+      const chapters = [];
+      const chapterCounts = new Map();
+      let currentCourseCount = 0;
+      let hasArrayProbe = false;
+      let starredCount = 0;
+      let wrongCount = 0;
+
+      for (const q of questions) {
+        const qCourse = normalizeCourseName(q.course);
+        if (currentCourse !== "all" && qCourse !== currentCourse) continue;
+        currentCourseCount++;
+        const qChapter = normalizeChapterName(q.chapter);
+        if (!chapterSeen.has(qChapter)) {
+          chapterSeen.add(qChapter);
+          chapters.push(qChapter);
+        }
+        chapterCounts.set(qChapter, (chapterCounts.get(qChapter) || 0) + 1);
+        if (q.isArrayProbe) hasArrayProbe = true;
+        const sk = getQuestionStableKey(q);
+        if (starredKeys.has(sk)) starredCount++;
+        if (wrongKeys.has(sk)) wrongCount++;
+      }
+
+      renderChapterControls(chapters, chapterCounts, currentCourseCount);
+
       if (arrayProbeFilterPill) {
         arrayProbeFilterPill.hidden = !hasArrayProbe;
       }
@@ -2238,16 +2670,12 @@
         });
       }
 
-      const starredCount = questions.filter(
-        (q) => normalizeCourseName(q.course) === currentCourse && starredKeys.has(getQuestionStableKey(q))
-      ).length;
       if (starredFilterPill) {
         starredFilterPill.textContent = starredCount > 0 ? `⭐ 收藏 (${starredCount})` : "⭐ 收藏";
       }
-      updateWrongPillUI();
+      updateWrongPillUI(wrongCount);
 
-      const currentCourseCount = questions.filter((q) => normalizeCourseName(q.course) === currentCourse).length;
-      const currentChapterCount = getAllChapters(currentCourse).length;
+      const currentChapterCount = chapters.length;
       if (headerTitle) {
         headerTitle.textContent = `${currentCourse}題庫`;
       }
@@ -2352,12 +2780,9 @@
       }
 
       lastRenderedQuizTotal = filtered.length;
-      updateQuizStatsUI();
+      updateQuizStatsUI({ skipWrongPill: true });
 
-      const courseScopedTotal =
-        currentCourse === "all"
-          ? questions.length
-          : questions.filter((q) => normalizeCourseName(q.course) === currentCourse).length;
+      const courseScopedTotal = currentCourseCount;
       const limitNote =
         isQuizMode && quizLimit > 0 && totalBeforeLimit > filtered.length
           ? `（自 ${totalBeforeLimit} 題隨機抽 ${filtered.length} 題）`
@@ -2370,6 +2795,10 @@
 
       if (filtered.length === 0) {
         if (CSS.highlights) CSS.highlights.clear();
+        activeRenderedList = [];
+        activeRenderedCount = 0;
+        activeRenderContext = null;
+        updateLoadMoreBar();
         const isCourseEmpty =
           currentCourse !== "all" &&
           !isMatchMode &&
@@ -2395,171 +2824,17 @@
         return;
       }
 
-      const letters = ["A", "B", "C", "D", "E"];
-
-      questionList.innerHTML = filtered
-        .map((item) => {
-          const hasAnswers = item.answers && item.answers.length > 0;
-          const hasOptions = Boolean(item.options && item.options.length > 0);
-          const hasInlineBlanks = getBlankTokenRegex(item.question || "").test(item.question || "");
-          const isStarred = starredKeys.has(getQuestionStableKey(item));
-          const typeBadgeClass =
-            item.type === "多選題"
-              ? "badge-type-multi"
-              : item.type === "填充題"
-                ? "badge-type-fill"
-                : "badge-type-single";
-
-          const matchBadge =
-            isMatchMode && activeScoreMap?.has(item.id)
-              ? `<span class="badge badge-match">${useOcrMode ? "OCR 匹配" : "智慧匹配"} ${activeScoreMap.get(item.id)}%</span>`
-              : "";
-          const probeBadge = item.probeTag
-            ? `<span class="badge badge-probe">${escapeHtml(item.probeTag)}</span>`
-            : "";
-          const keysBadge = item.keysTag
-            ? `<span class="badge badge-keys">鍵值：${escapeHtml(item.keysTag)}</span>`
-            : "";
-          const pendingBadge = !hasAnswers
-            ? `<span class="badge badge-pending">待補答案</span>`
-            : "";
-
-          const arrayMetaHtml = item.isArrayProbe
-            ? `
-              <div class="array-meta">
-                <div>| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |</div>
-                ${item.blanks ? `<div class="blanks">填空欄位：${escapeHtml(item.blanks)}</div>` : ""}
-              </div>
-            `
-            : "";
-
-          const correctLetters = [];
-          const optionsHtml = hasOptions
-            ? `
-              <ul class="options-list">
-                ${item.options
-                  .map((opt, idx) => {
-                    const isCorrect =
-                      hasAnswers &&
-                      item.answers.some((a) => a.trim().toLowerCase() === opt.trim().toLowerCase());
-                    const tag = letters[idx] || String(idx + 1);
-                    if (isCorrect) correctLetters.push(tag);
-                    return `
-                      <li class="option-item ${isCorrect ? "is-correct" : ""}" data-option-idx="${idx}" data-correct="${isCorrect ? "1" : "0"}">
-                        <span class="option-tag">${tag}</span>
-                        <span class="option-text">${formatInlineCodeHtml(opt)}</span>
-                        ${isCorrect ? '<span class="option-check" aria-hidden="true">✓</span>' : ""}
-                      </li>
-                    `;
-                  })
-                  .join("")}
-              </ul>
-            `
-            : "";
-
-          let answerSectionHtml = "";
-          if (!hasAnswers) {
-            answerSectionHtml = `
-              <div class="answer-box is-pending">
-                <div class="answer-content">
-                  <span class="answer-label">尚未設定正確答案（請登入管理權限後點「編輯」或批次貼上補齊）</span>
-                </div>
-              </div>
-            `;
-          } else if (hasOptions) {
-            const summaryText = correctLetters.length
-              ? correctLetters.join("、")
-              : compactFillAnswers(item).join(" / ");
-            answerSectionHtml = `
-              <div class="quiz-actions-row">
-                ${item.type === "多選題" ? '<button class="btn btn-sm btn-primary check-multi-btn" type="button" data-action="check-multi">核對已選</button>' : ""}
-                <button class="reveal-btn" type="button" data-action="reveal">
-                  ${item.type === "多選題" ? "顯示答案" : "點選上方選項作答，或點此顯示答案"}
-                </button>
-              </div>
-              <div class="card-footer-bar">
-                <div class="footer-answer-main">
-                  <span class="quiz-result-badge" aria-live="polite"></span>
-                  <span class="footer-answer-summary">✓ 正解：<strong>${escapeHtml(summaryText)}</strong></span>
-                </div>
-                <div class="card-footer-actions">
-                  <button class="btn btn-sm quiz-retry-btn" type="button" data-action="retry-card" title="清空作答並重新練習此題">↻ 重作</button>
-                  <button class="copy-btn copy-btn-sm" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
-                </div>
-              </div>
-            `;
-          } else if (hasInlineBlanks) {
-            answerSectionHtml = `
-              ${buildFillQuizControlsHtml(item, `顯示第 ${item.id} 題填充答案`)}
-              <div class="card-footer-bar">
-                <div class="footer-answer-main">
-                  <span class="quiz-result-badge" aria-live="polite"></span>
-                  <span class="footer-answer-summary">✓ 填空：<strong>${escapeHtml(compactFillAnswers(item).join(" / "))}</strong></span>
-                </div>
-                <div class="card-footer-actions">
-                  <button class="btn btn-sm quiz-retry-btn" type="button" data-action="retry-card" title="清空作答並重新練習此題">↻ 重作</button>
-                  <button class="copy-btn copy-btn-sm" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
-                </div>
-              </div>
-            `;
-          } else {
-            answerSectionHtml = `
-              ${buildFillQuizControlsHtml(item, `顯示第 ${item.id} 題正確答案`)}
-              <div class="answer-box">
-                <div class="answer-content">
-                  <div class="answer-label-row">
-                    <span class="quiz-result-badge" aria-live="polite"></span>
-                    <span class="answer-label">正確答案</span>
-                  </div>
-                  <div class="answer-values">
-                    ${compactFillAnswers(item)
-                      .map((ans) => `<span class="answer-chip">${escapeHtml(ans)}</span>`)
-                      .join("")}
-                  </div>
-                </div>
-                <div class="card-footer-actions">
-                  <button class="btn btn-sm quiz-retry-btn" type="button" data-action="retry-card" title="清空作答並重新練習此題">↻ 重作</button>
-                  <button class="copy-btn" type="button" data-action="copy" data-id="${item.id}">複製答案</button>
-                </div>
-              </div>
-            `;
-          }
-
-          return `
-            <article class="card" data-id="${item.id}" data-type="${escapeHtml(item.type)}">
-              <div class="card-header">
-                <div class="badges">
-                  <span class="badge badge-id">#${item.id}</span>
-                  <span class="badge ${typeBadgeClass}">${escapeHtml(item.type)}</span>
-                  <span class="card-breadcrumb">${escapeHtml(normalizeCourseName(item.course))} › ${escapeHtml(normalizeChapterName(item.chapter))}</span>
-                  ${matchBadge}
-                  ${probeBadge}
-                  ${keysBadge}
-                  ${pendingBadge}
-                </div>
-                <div class="card-tools">
-                  <button
-                    class="icon-btn star-btn ${isStarred ? "is-starred" : ""}"
-                    type="button"
-                    data-action="star"
-                    data-id="${item.id}"
-                    aria-pressed="${isStarred}"
-                    title="${isStarred ? "取消星號收藏" : "加入星號收藏"}"
-                  >${isStarred ? "★" : "☆"}</button>
-                  <button class="btn btn-sm card-admin-btn" type="button" data-action="edit" data-id="${item.id}">編輯</button>
-                  <button class="btn btn-sm btn-danger card-admin-btn" type="button" data-action="delete" data-id="${item.id}">刪除</button>
-                </div>
-              </div>
-              <p class="question-text">${formatQuestionHtml(item, hasAnswers)}</p>
-              ${arrayMetaHtml}
-              ${optionsHtml}
-              ${answerSectionHtml}
-            </article>
-          `;
-        })
-        .join("");
-
-      applySearchHighlights(questionList, activeHighlightTerms);
+      activeRenderedList = filtered;
+      activeRenderedCount = 0;
+      activeRenderContext = {
+        letters: ["A", "B", "C", "D", "E"],
+        isMatchMode,
+        useOcrMode,
+        activeScoreMap,
+        activeHighlightTerms
+      };
+      questionList.innerHTML = "";
+      appendNextRenderBatch(RENDER_BATCH_SIZE);
     }
 
     // 切換視窗分頁
@@ -2574,6 +2849,14 @@
       if (tabName === "backup") {
         renderBackupStatusCard();
         renderChapterManagerList();
+        if (!defaultQuestionsLoaded) {
+          ensureDefaultQuestionsLoaded()
+            .then(() => {
+              renderBackupStatusCard();
+              updateDefaultSyncBanner();
+            })
+            .catch(() => {});
+        }
       }
     }
 
@@ -3325,9 +3608,28 @@
       return matchedLetters;
     }
 
-    function lookupSingleExamQuestion(examItem, index) {
-      const coursePool = questions.filter((q) => normalizeCourseName(q.course) === currentCourse);
-      const exact = coursePool.find((q) => isSameQuestion(q, examItem));
+    function buildBatchLookupIndex(courseName = currentCourse) {
+      const coursePool = [];
+      const exactKeyMap = new Map();
+      for (const q of questions) {
+        if (normalizeCourseName(q.course) !== courseName) continue;
+        coursePool.push(q);
+        const nk = normalizeQuestionKey(q);
+        if (!nk) continue;
+        if (!exactKeyMap.has(nk)) exactKeyMap.set(nk, []);
+        exactKeyMap.get(nk).push(q);
+      }
+      return { coursePool, exactKeyMap };
+    }
+
+    function lookupSingleExamQuestion(examItem, index, lookupCtx = null) {
+      const { coursePool, exactKeyMap } = lookupCtx || buildBatchLookupIndex(currentCourse);
+      const itemKey = normalizeQuestionKey(examItem);
+      const exactCandidates = itemKey ? exactKeyMap.get(itemKey) : null;
+      let exact = exactCandidates ? exactCandidates.find((q) => isSameQuestion(q, examItem)) : null;
+      if (!exact) {
+        exact = coursePool.find((q) => isSameQuestion(q, examItem)) || null;
+      }
       let matched = exact || null;
       let status = "";
       let score = exact ? 100 : 0;
@@ -3522,6 +3824,19 @@
             r.status === "similar" && r.matched
               ? `<div class="lookup-similar-ref">比對到題庫 #${r.matched.id}：${escapeHtml(String(r.matched.question || ""))}</div>`
               : "";
+          const detailActionsHtml = r.matched
+            ? `
+              <div class="lookup-detail-actions">
+                <button class="btn btn-sm" type="button" data-action="locate-lookup-one" data-id="${r.matched.id}">🔍 主頁定位</button>
+                <button class="btn btn-sm admin-only-action" type="button" data-action="edit-lookup-one" data-id="${r.matched.id}">✏️ 編輯題庫原題</button>
+                ${
+                  r.status === "similar"
+                    ? `<button class="btn btn-sm btn-primary admin-only-action" type="button" data-action="apply-lookup-stem" data-idx="${r.index}">🔄 套用本卷題幹</button>`
+                    : ""
+                }
+              </div>
+            `
+            : "";
 
           return `
             <article class="batch-lookup-row is-${r.status}${isExpanded ? " is-expanded" : ""}" data-idx="${r.index}">
@@ -3543,10 +3858,13 @@
                 </div>
               </div>
               <div class="batch-lookup-row-detail"${isExpanded ? "" : " hidden"}>
-                <div class="lookup-detail-meta">
-                  ${detailStatusBadge}
-                  ${detailTypeBadge}
-                  ${detailIdHtml}
+                <div class="lookup-detail-head">
+                  <div class="lookup-detail-meta">
+                    ${detailStatusBadge}
+                    ${detailTypeBadge}
+                    ${detailIdHtml}
+                  </div>
+                  ${detailActionsHtml}
                 </div>
                 <div class="lookup-detail-question">${escapeHtml(r.examItem.question)}</div>
                 ${blanksHtml}
@@ -3567,7 +3885,15 @@
       batchLookupSourceLabel = label;
       batchLookupExpandedIndices.clear();
       batchLookupInputExpanded = false;
-      batchLookupResults = items.map((item, idx) => lookupSingleExamQuestion(item, idx));
+      const lookupCtx = buildBatchLookupIndex(currentCourse);
+      batchLookupResults = items.map((item, idx) => lookupSingleExamQuestion(item, idx, lookupCtx));
+      renderBatchLookupResults();
+    }
+
+    function refreshBatchLookupPreservingExpanded() {
+      if (!batchLookupSourceItems.length) return;
+      const lookupCtx = buildBatchLookupIndex(currentCourse);
+      batchLookupResults = batchLookupSourceItems.map((item, idx) => lookupSingleExamQuestion(item, idx, lookupCtx));
       renderBatchLookupResults();
     }
 
@@ -3667,8 +3993,12 @@
           target.question = q;
           target.options = opts;
           target.answers = ans;
+          invalidateSearchTextCache(target);
           saveQuestions();
           render();
+          if (batchLookupDialog?.open && batchLookupSourceItems.length > 0) {
+            refreshBatchLookupPreservingExpanded();
+          }
           const note = followImportedCourses([targetCourse]);
           showToast(`已更新第 ${editingId} 題${note}`);
         }
@@ -3720,7 +4050,7 @@
       if (!backupStatusCard) return;
       const isAdmin = document.body.classList.contains("is-admin-logged-in");
       const localCount = questions.length;
-      const defaultCount = DEFAULT_QUESTIONS.length;
+      const defaultCount = defaultQuestionsLoaded ? DEFAULT_QUESTIONS.length : DEFAULT_EXPECTED_COUNT;
       const { connected, error, cloudEmpty, cloudQuestionCount, cloudChapterCount, lastSyncedAt, userEmail } =
         cloudSyncStatus;
 
@@ -3849,23 +4179,56 @@
       reader.readAsText(file, "utf-8");
     });
 
-    restoreDefaultBtn.textContent = `還原預設 ${DEFAULT_QUESTIONS.length} 題`;
-    restoreDefaultBtn.addEventListener("click", () => {
+    function openSingleEditModal(id) {
+      const item = questions.find((q) => q.id === id);
+      if (!item) return;
+      editingId = id;
+      manageDialogTitle.textContent = `編輯第 ${id} 題`;
+      singleCourse.value = normalizeCourseName(item.course);
+      singleChapter.value = normalizeChapterName(item.chapter);
+      singleType.value = item.type || "單選題";
+      singleQuestion.value = item.question || "";
+      singleOptions.value = (item.options || []).join("\n");
+      singleAnswers.value = (item.answers || []).join("\n");
+      switchTab("single");
+      manageDialog.showModal();
+    }
+
+    async function performRestoreDefaultQuestions() {
       if (!document.body.classList.contains("is-admin-logged-in")) {
         showToast("請先登入管理權限後再執行還原");
-        return;
+        return false;
+      }
+      if (!defaultQuestionsLoaded) {
+        showToast("正在載入預設題庫...");
+        try {
+          await ensureDefaultQuestionsLoaded();
+        } catch {
+          showToast("載入預設題庫失敗，請檢查網路連線後重試");
+          return false;
+        }
       }
       const ok = window.confirm(
         `確定要將題庫還原為預設 ${DEFAULT_QUESTIONS.length} 題嗎？\n\n目前本機共有 ${questions.length} 題，此操作將覆寫現有題庫並同步覆寫 Firebase 雲端資料庫，無法復原！`
       );
-      if (!ok) return;
+      if (!ok) return false;
       questions = structuredClone(DEFAULT_QUESTIONS);
+      try {
+        localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
+        localStorage.setItem(DEFAULT_SYNC_DISMISSED_KEY, DEFAULT_SYNC_VERSION);
+      } catch {}
       saveQuestions();
       render();
       renderBackupStatusCard();
       renderChapterManagerList();
-      manageDialog.close();
+      if (manageDialog.open) manageDialog.close();
       showToast(`已還原為預設 ${DEFAULT_QUESTIONS.length} 題`);
+      return true;
+    }
+
+    restoreDefaultBtn.textContent = `還原預設 ${DEFAULT_EXPECTED_COUNT} 題`;
+    restoreDefaultBtn.addEventListener("click", () => {
+      performRestoreDefaultQuestions();
     });
 
     chapterManagerList?.addEventListener("click", (e) => {
@@ -3907,6 +4270,7 @@
         for (const item of targets) {
           item.course = nextCourse;
           item.chapter = nextChapter;
+          invalidateSearchTextCache(item);
         }
         let removed = 0;
         if (targetExists) {
@@ -4127,19 +4491,7 @@
 
       const editBtn = e.target.closest('[data-action="edit"]');
       if (editBtn) {
-        const id = Number(editBtn.dataset.id);
-        const item = questions.find((q) => q.id === id);
-        if (!item) return;
-        editingId = id;
-        manageDialogTitle.textContent = `編輯第 ${id} 題`;
-        singleCourse.value = normalizeCourseName(item.course);
-        singleChapter.value = normalizeChapterName(item.chapter);
-        singleType.value = item.type || "單選題";
-        singleQuestion.value = item.question || "";
-        singleOptions.value = (item.options || []).join("\n");
-        singleAnswers.value = (item.answers || []).join("\n");
-        switchTab("single");
-        manageDialog.showModal();
+        openSingleEditModal(Number(editBtn.dataset.id));
         return;
       }
 
@@ -4853,14 +5205,44 @@
       ocrTextPreview.select();
     });
 
-    searchInput.addEventListener("input", () => {
+    let searchInputTimer = null;
+    let isSearchComposing = false;
+
+    function triggerSearchRender(immediate = false) {
+      if (searchInputTimer) {
+        clearTimeout(searchInputTimer);
+        searchInputTimer = null;
+      }
       if (searchInput.value.trim()) {
         ocrScoreMap = null;
       }
-      render();
+      if (immediate || !searchInput.value.trim()) {
+        render();
+        return;
+      }
+      searchInputTimer = setTimeout(() => {
+        searchInputTimer = null;
+        render();
+      }, 120);
+    }
+
+    searchInput.addEventListener("compositionstart", () => {
+      isSearchComposing = true;
+    });
+    searchInput.addEventListener("compositionend", () => {
+      isSearchComposing = false;
+      triggerSearchRender(false);
+    });
+    searchInput.addEventListener("input", () => {
+      if (isSearchComposing) return;
+      triggerSearchRender(false);
     });
 
     clearBtn.addEventListener("click", () => {
+      if (searchInputTimer) {
+        clearTimeout(searchInputTimer);
+        searchInputTimer = null;
+      }
       searchInput.value = "";
       ocrScoreMap = null;
       ocrHighlightTerms = [];
@@ -5155,22 +5537,86 @@
     }
 
     batchLookupList?.addEventListener("click", async (e) => {
-      const btn = e.target.closest('[data-action="copy-lookup-one"]');
-      if (btn) {
-        const idx = Number(btn.dataset.idx);
-        const entry = batchLookupResults.find((r) => r.index === idx);
-        if (!entry) return;
-        try {
-          await navigator.clipboard?.writeText(formatSingleLookupCopyText(entry));
-          const original = btn.textContent;
-          btn.textContent = "已複製 ✓";
-          setTimeout(() => {
-            btn.textContent = original;
-          }, 1200);
-        } catch {
-          showToast("無法寫入剪貼簿");
+      const actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        const action = actionBtn.dataset.action;
+        if (action === "copy-lookup-one") {
+          const idx = Number(actionBtn.dataset.idx);
+          const entry = batchLookupResults.find((r) => r.index === idx);
+          if (!entry) return;
+          try {
+            await navigator.clipboard?.writeText(formatSingleLookupCopyText(entry));
+            const original = actionBtn.textContent;
+            actionBtn.textContent = "已複製 ✓";
+            setTimeout(() => {
+              actionBtn.textContent = original;
+            }, 1200);
+          } catch {
+            showToast("無法寫入剪貼簿");
+          }
+          return;
         }
-        return;
+
+        if (action === "locate-lookup-one") {
+          const id = Number(actionBtn.dataset.id);
+          const target = questions.find((q) => q.id === id);
+          if (!target) {
+            showToast("找不到對應題目");
+            return;
+          }
+          batchLookupDialog.close();
+          const targetCourse = normalizeCourseName(target.course);
+          if (currentCourse !== targetCourse) {
+            setCurrentCourse(targetCourse, { skipRender: true });
+          }
+          currentChapter = "all";
+          currentFilter = "all";
+          filterPills.querySelectorAll(".pill").forEach((p) => {
+            p.setAttribute("aria-pressed", String(p.dataset.filter === "all"));
+          });
+          ocrScoreMap = null;
+          ocrHighlightTerms = [];
+          if (searchInputTimer) {
+            clearTimeout(searchInputTimer);
+            searchInputTimer = null;
+          }
+          searchInput.value = `#${target.id}`;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast(`已定位至題庫 #${target.id}`);
+          return;
+        }
+
+        if (action === "edit-lookup-one") {
+          if (!document.body.classList.contains("is-admin-logged-in")) {
+            showToast("請先登入管理權限後再編輯題庫");
+            return;
+          }
+          openSingleEditModal(Number(actionBtn.dataset.id));
+          return;
+        }
+
+        if (action === "apply-lookup-stem") {
+          if (!document.body.classList.contains("is-admin-logged-in")) {
+            showToast("請先登入管理權限後再修改題庫");
+            return;
+          }
+          const idx = Number(actionBtn.dataset.idx);
+          const entry = batchLookupResults.find((r) => r.index === idx);
+          const target = entry?.matched ? questions.find((q) => q.id === entry.matched.id) : null;
+          if (!entry || !target) return;
+          const ok = window.confirm(
+            `確定要將題庫 #${target.id} 的題幹覆寫為本卷原題嗎？（將同步更新 Firebase 雲端資料庫）\n\n【原題庫題幹】\n${target.question}\n\n【本卷新題幹】\n${entry.examItem.question}`
+          );
+          if (!ok) return;
+          target.question = entry.examItem.question;
+          invalidateSearchTextCache(target);
+          saveQuestions();
+          render();
+          refreshBatchLookupPreservingExpanded();
+          showToast(`已更新題庫 #${target.id} 題幹並重新比對`);
+          return;
+        }
       }
 
       if (window.getSelection()?.toString().trim()) return;
@@ -5178,6 +5624,21 @@
       if (rowMain) {
         toggleBatchLookupRow(rowMain);
       }
+    });
+
+    openBackupFromBannerBtn?.addEventListener("click", () => {
+      openManageModal("backup");
+    });
+
+    applyDefaultFromBannerBtn?.addEventListener("click", () => {
+      performRestoreDefaultQuestions();
+    });
+
+    dismissDefaultSyncBtn?.addEventListener("click", () => {
+      try {
+        localStorage.setItem(DEFAULT_SYNC_DISMISSED_KEY, DEFAULT_SYNC_VERSION);
+      } catch {}
+      updateDefaultSyncBanner();
     });
 
     batchLookupList?.addEventListener("keydown", (e) => {
@@ -5204,26 +5665,124 @@
       }
     });
 
-    loadStarredKeys();
-    loadWrongKeys();
-    try {
-      applyLayoutMode(localStorage.getItem(LAYOUT_KEY) || "grid");
-      applyDensityMode(localStorage.getItem(DENSITY_KEY) || "normal");
-      applyFiltersCollapsed(localStorage.getItem(FILTERS_COLLAPSED_KEY) === "1");
-    } catch {
-      applyLayoutMode("grid");
-      applyDensityMode("normal");
-      applyFiltersCollapsed(false);
+    function computeQuestionsFingerprint(list = []) {
+      let h1 = 2166136261;
+      let h2 = 0;
+      for (let i = 0; i < list.length; i++) {
+        const q = list[i];
+        const sig = `${q.course || ""}|${q.chapter || ""}|${q.type || ""}|${q.isArrayProbe ? 1 : 0}|${q.question || ""}|${q.blanks || ""}|${(q.options || []).join("\u0001")}|${(q.answers || []).join("\u0001")}`;
+        h2 = (h2 + sig.length * (i + 1)) >>> 0;
+        for (let j = 0; j < sig.length; j++) {
+          h1 ^= sig.charCodeAt(j);
+          h1 = Math.imul(h1, 16777619);
+        }
+      }
+      return `${list.length}:${h1 >>> 0}:${h2 >>> 0}`;
     }
-    loadQuestions();
-    initCurrentCourse();
-    migrateLegacyCourseKeys();
-    bindCourseScopedSets();
+
+    let defaultBgCheckScheduled = false;
+    function getDefaultQuestionsFingerprint() {
+      if (!defaultQuestionsLoaded) return null;
+      if (!cachedDefaultQuestionsFingerprint) {
+        cachedDefaultQuestionsFingerprint = computeQuestionsFingerprint(DEFAULT_QUESTIONS);
+      }
+      return cachedDefaultQuestionsFingerprint;
+    }
+
+    function scheduleDefaultQuestionsBackgroundCheck() {
+      if (defaultQuestionsLoaded || defaultBgCheckScheduled) return;
+      defaultBgCheckScheduled = true;
+      const runBg = () => {
+        ensureDefaultQuestionsLoaded()
+          .then(() => updateDefaultSyncBanner())
+          .catch(() => {
+            defaultBgCheckScheduled = false;
+          });
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(runBg, { timeout: 2500 });
+      } else {
+        setTimeout(runBg, 1200);
+      }
+    }
+
+    function updateDefaultSyncBanner() {
+      if (!defaultSyncBanner) return;
+      const isAdmin = document.body.classList.contains("is-admin-logged-in");
+      const isCloudReady = cloudSyncStatus.state !== "offline" && cloudSyncStatus.state !== "connecting";
+      let dismissedVersion = "";
+      try {
+        dismissedVersion = localStorage.getItem(DEFAULT_SYNC_DISMISSED_KEY) || "";
+      } catch {}
+
+      if (!isAdmin || !isCloudReady || dismissedVersion === DEFAULT_SYNC_VERSION) {
+        defaultSyncBanner.hidden = true;
+        return;
+      }
+
+      if (!defaultQuestionsLoaded) {
+        defaultSyncBanner.hidden = true;
+        scheduleDefaultQuestionsBackgroundCheck();
+        return;
+      }
+
+      const hasDiff = computeQuestionsFingerprint(questions) !== getDefaultQuestionsFingerprint();
+      defaultSyncBanner.hidden = !hasDiff;
+      if (hasDiff && defaultSyncBannerText) {
+        defaultSyncBannerText.textContent = `偵測到新版預設題庫（${DEFAULT_QUESTIONS.length} 題），與目前雲端／本機題庫（${questions.length} 題）內容不同`;
+      }
+    }
+
+    loadMoreBtn?.addEventListener("click", () => appendNextRenderBatch(RENDER_BATCH_SIZE));
+    loadAllBtn?.addEventListener("click", () => {
+      const remaining = activeRenderedList.length - activeRenderedCount;
+      if (remaining > 0) appendNextRenderBatch(remaining);
+    });
+    if (loadMoreBar && "IntersectionObserver" in window) {
+      const loadMoreObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting) && activeRenderedCount < activeRenderedList.length) {
+            appendNextRenderBatch(RENDER_BATCH_SIZE);
+          }
+        },
+        { rootMargin: "600px 0px" }
+      );
+      loadMoreObserver.observe(loadMoreBar);
+    }
+
+    let initialQuestionsReady = false;
+    let pendingCloudQuestions = null;
+
+    function applyCloudQuestionsNow(cloudList) {
+      if (!Array.isArray(cloudList) || cloudList.length === 0) return;
+      const nextQuestions = cloudList.map((q) => ({
+        ...q,
+        course: normalizeCourseName(q.course),
+        chapter: normalizeChapterName(q.chapter),
+        answers: compactFillAnswers(q)
+      }));
+      if (computeQuestionsFingerprint(nextQuestions) === computeQuestionsFingerprint(questions)) {
+        updateDefaultSyncBanner();
+        return;
+      }
+      questions = nextQuestions;
+      reindexQuestions();
+      saveQuestions({ skipCloud: true });
+      render();
+      renderBackupStatusCard();
+      renderChapterManagerList();
+      updateDefaultSyncBanner();
+    }
+
     window.__QUIZ_CLOUD_BRIDGE__ = {
       getQuestions: () => questions,
       getBuiltinChapterId: (course, chapter) => {
         const cName = normalizeCourseName(course);
         const chName = normalizeChapterName(chapter);
+        const regMatch = BUILTIN_CHAPTER_REGISTRY.find(
+          (item) => normalizeCourseName(item.course) === cName && normalizeChapterName(item.name) === chName
+        );
+        if (regMatch?.id) return regMatch.id;
         const match = (window.QUIZ_CHAPTERS || []).find(
           (item) => normalizeCourseName(item.course) === cName && normalizeChapterName(item.name) === chName
         );
@@ -5231,57 +5790,102 @@
       },
       applyCloudQuestions: (cloudList) => {
         if (!Array.isArray(cloudList) || cloudList.length === 0) return;
-        questions = cloudList.map((q) => ({
-          ...q,
-          course: normalizeCourseName(q.course),
-          chapter: normalizeChapterName(q.chapter),
-          answers: compactFillAnswers(q)
-        }));
-        reindexQuestions();
-        saveQuestions({ skipCloud: true });
-        render();
-        renderBackupStatusCard();
-        renderChapterManagerList();
+        if (!initialQuestionsReady) {
+          pendingCloudQuestions = cloudList;
+          return;
+        }
+        applyCloudQuestionsNow(cloudList);
       },
       onCloudStatusChange: (status) => {
         if (status && typeof status === "object") {
           cloudSyncStatus = { ...cloudSyncStatus, ...status };
-          renderBackupStatusCard();
-          renderChapterManagerList();
+          if (initialQuestionsReady) {
+            renderBackupStatusCard();
+            renderChapterManagerList();
+            updateDefaultSyncBanner();
+          }
         }
       },
       showToast
     };
-    loadOcrSettings();
-    updateThemeUI(getStoredScheme());
-    render();
 
-    // 支援 URL 參數（?ocr=... 或 ?q=...）直接啟動查題或搜尋（方便瀏覽器擴充功能連動或分享題目）
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const ocrParam = urlParams.get("ocr");
-      const qParam = urlParams.get("q");
-      if (ocrParam && ocrParam.trim()) {
-        setOcrPanelOpen(true);
-        ocrResultWrap.hidden = false;
-        ocrThumb.hidden = true;
-        ocrTextPreview.value = ocrParam.trim();
-        applyOcrSearch(ocrParam.trim());
-        urlParams.delete("ocr");
-        const remaining = urlParams.toString();
-        const cleanUrl = window.location.pathname + (remaining ? `?${remaining}` : "") + window.location.hash;
-        window.history.replaceState(null, "", cleanUrl);
-      } else if (qParam && qParam.trim()) {
-        searchInput.value = qParam.trim();
-        render();
-        urlParams.delete("q");
-        const remaining = urlParams.toString();
-        const cleanUrl = window.location.pathname + (remaining ? `?${remaining}` : "") + window.location.hash;
-        window.history.replaceState(null, "", cleanUrl);
+    function applyStartupUrlParams() {
+      // 支援 URL 參數（?ocr=... 或 ?q=...）直接啟動查題或搜尋（方便瀏覽器擴充功能連動或分享題目）
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const ocrParam = urlParams.get("ocr");
+        const qParam = urlParams.get("q");
+        if (ocrParam && ocrParam.trim()) {
+          setOcrPanelOpen(true);
+          ocrResultWrap.hidden = false;
+          ocrThumb.hidden = true;
+          ocrTextPreview.value = ocrParam.trim();
+          applyOcrSearch(ocrParam.trim());
+          urlParams.delete("ocr");
+          const remaining = urlParams.toString();
+          const cleanUrl = window.location.pathname + (remaining ? `?${remaining}` : "") + window.location.hash;
+          window.history.replaceState(null, "", cleanUrl);
+        } else if (qParam && qParam.trim()) {
+          searchInput.value = qParam.trim();
+          render();
+          urlParams.delete("q");
+          const remaining = urlParams.toString();
+          const cleanUrl = window.location.pathname + (remaining ? `?${remaining}` : "") + window.location.hash;
+          window.history.replaceState(null, "", cleanUrl);
+        }
+      } catch {}
+    }
+
+    async function initApp() {
+      loadStarredKeys();
+      loadWrongKeys();
+      try {
+        applyLayoutMode(localStorage.getItem(LAYOUT_KEY) || "grid");
+        applyDensityMode(localStorage.getItem(DENSITY_KEY) || "normal");
+        applyFiltersCollapsed(localStorage.getItem(FILTERS_COLLAPSED_KEY) === "1");
+      } catch {
+        applyLayoutMode("grid");
+        applyDensityMode("normal");
+        applyFiltersCollapsed(false);
       }
-    } catch {}
+      loadOcrSettings();
+      updateThemeUI(getStoredScheme());
+
+      const fastLoaded = tryLoadCachedQuestionsSync();
+      if (!fastLoaded) {
+        if (questionList) {
+          questionList.innerHTML = `<div class="empty-state"><p>正在載入預設題庫中，請稍候...</p></div>`;
+        }
+        try {
+          await loadQuestions();
+        } catch {
+          if (questionList) {
+            questionList.innerHTML = `<div class="empty-state"><p>載入預設題庫失敗，請確認網路連線後重新整理頁面。</p></div>`;
+          }
+          return;
+        }
+      }
+
+      initialQuestionsReady = true;
+      initCurrentCourse();
+      migrateLegacyCourseKeys();
+      bindCourseScopedSets();
+      render();
+      applyStartupUrlParams();
+
+      if (pendingCloudQuestions) {
+        const queued = pendingCloudQuestions;
+        pendingCloudQuestions = null;
+        applyCloudQuestionsNow(queued);
+      }
+      renderBackupStatusCard();
+      renderChapterManagerList();
+      updateDefaultSyncBanner();
+    }
+
+    initApp();
   </script>
 
-  <script type="module" src="firebase-sync.js"></script>
+  <script type="module" src="firebase-sync.js?v=20261207-1"></script>
 </body>
 </html>
