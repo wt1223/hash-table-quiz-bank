@@ -1906,9 +1906,13 @@
       return results;
     }
 
+    function normalizeExactCompareToken(s) {
+      return String(s || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+    }
+
     function arraysEqual(a = [], b = []) {
       if (a.length !== b.length) return false;
-      const norm = (arr) => arr.map((s) => String(s).replace(/\s+/g, "").toLowerCase()).sort();
+      const norm = (arr) => arr.map((s) => normalizeExactCompareToken(s)).sort();
       const na = norm(a);
       const nb = norm(b);
       return na.every((v, i) => v === nb[i]);
@@ -1921,7 +1925,7 @@
         const splitNorm = (s) =>
           String(s || "")
             .split("|")
-            .map((p) => p.replace(/\s+/g, "").toLowerCase())
+            .map((p) => normalizeExactCompareToken(p))
             .filter(Boolean);
         const partsA = splitNorm(ansA[0]);
         const partsB = splitNorm(ansB[0]);
@@ -1981,10 +1985,10 @@
       const withoutOpts = optsA.length > 0 ? b : optsB.length > 0 ? a : null;
       if (withOpts && withoutOpts && withoutOpts.answers?.length > 0) {
         const optSet = new Set(
-          withOpts.options.map((o) => String(o).replace(/\s+/g, "").toLowerCase())
+          withOpts.options.map((o) => normalizeExactCompareToken(o))
         );
         const anyAnswerInOptions = withoutOpts.answers.some((ans) =>
-          optSet.has(String(ans).replace(/\s+/g, "").toLowerCase())
+          optSet.has(normalizeExactCompareToken(ans))
         );
         if (!anyAnswerInOptions) return false;
       }
