@@ -831,17 +831,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "作業系統中的『保護』服務與對 [__1__] 存取的控制有關。(用英文小寫回答)",
-      "options": [],
-      "answers": [
-        "system resources"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "The \"protection\" service in the operating system is concerned with controlling access to [__1__].(Please answer in lowercase English, leaving a space between each word)",
       "options": [],
       "answers": [
@@ -868,17 +857,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "errors"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "對於每個錯誤類型，作業系統應該採取適當行動來確保正確和 [__1__] 的運算。(英文小寫回答)",
-      "options": [],
-      "answers": [
-        "consistent"
       ]
     },
     {

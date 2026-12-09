@@ -15,7 +15,7 @@
   </script>
   <title>課程可查詢題庫</title>
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=20261207-1" />
+  <link rel="stylesheet" href="styles.css?v=20261208-1" />
 </head>
 <body>
   <div class="container">
@@ -25,7 +25,7 @@
           <span id="headerBrandIcon" class="brand-icon" aria-hidden="true"></span>
           <h1 id="headerTitle">課程可查詢題庫</h1>
         </div>
-        <p id="headerSubtitle">共 2532 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
+        <p id="headerSubtitle">共 2506 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
         <button id="cloudAuthBtn" class="btn" type="button" title="登入 Google 帳號以啟用雲端即時寫入同步">☁️ 雲端：連線中...</button>
@@ -178,7 +178,7 @@
               <button id="toggleDensityBtn" class="btn btn-sm" type="button" title="循環切換閱讀字體與密度（標準 → 大字 → 精簡）">Aa 標準</button>
             </div>
             <div class="result-count" id="resultCount" role="status" aria-live="polite">
-              顯示 <strong>2532</strong> / 2532 題
+              顯示 <strong>2506</strong> / 2506 題
             </div>
           </div>
         </div>
@@ -550,9 +550,9 @@
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
     const DEFAULT_SYNC_DISMISSED_KEY = "hash-table-quiz-bank-sync-banner-dismissed-v1";
-    const DEFAULT_SYNC_VERSION = "2026-12-07-fix-os-ch08-q2098-v1";
-    const CHAPTER_ASSET_VERSION = "20261207-1";
-    const DEFAULT_EXPECTED_COUNT = 2532;
+    const DEFAULT_SYNC_VERSION = "2026-12-08-dedupe-26-and-case-fix-v1";
+    const CHAPTER_ASSET_VERSION = "20261208-1";
+    const DEFAULT_EXPECTED_COUNT = 2506;
     const BUILTIN_CHAPTER_REGISTRY = [
       { id: "algo-ch02", course: "演算法", name: "第 2 章：基礎與漸進分析", src: "chapters/algo-ch02-fundamentals.js" },
       { id: "algo-ch03", course: "演算法", name: "第 3 章：遞迴關係式與分治分析", src: "chapters/algo-ch03-recurrences.js" },
@@ -1910,6 +1910,34 @@
       return String(s || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase();
     }
 
+    function normalizeOptionKeepCase(s) {
+      return String(s || "").normalize("NFKC").replace(/\s+/g, "");
+    }
+
+    function hasCaseSensitiveOptionCollision(options = []) {
+      const seen = new Map();
+      for (const opt of options) {
+        const lower = normalizeExactCompareToken(opt);
+        const exact = normalizeOptionKeepCase(opt);
+        if (!lower) continue;
+        if (seen.has(lower) && seen.get(lower) !== exact) {
+          return true;
+        }
+        seen.set(lower, exact);
+      }
+      return false;
+    }
+
+    function isOptionMatchedByAnswers(opt, answers = [], allOptions = []) {
+      if (!answers || answers.length === 0) return false;
+      if (hasCaseSensitiveOptionCollision(allOptions)) {
+        const optKeep = normalizeOptionKeepCase(opt);
+        return Boolean(optKeep) && answers.some((a) => normalizeOptionKeepCase(a) === optKeep);
+      }
+      const optNorm = normalizeExactCompareToken(opt);
+      return Boolean(optNorm) && answers.some((a) => normalizeExactCompareToken(a) === optNorm);
+    }
+
     function arraysEqual(a = [], b = []) {
       if (a.length !== b.length) return false;
       const norm = (arr) => arr.map((s) => normalizeExactCompareToken(s)).sort();
@@ -2448,7 +2476,7 @@
               .map((opt, idx) => {
                 const isCorrect =
                   hasAnswers &&
-                  item.answers.some((a) => a.trim().toLowerCase() === opt.trim().toLowerCase());
+                  isOptionMatchedByAnswers(opt, item.answers, item.options);
                 const tag = letters[idx] || String(idx + 1);
                 if (isCorrect) correctLetters.push(tag);
                 return `
@@ -3602,10 +3630,16 @@
     function mapAnswersToExamLetters(examOptions = [], officialAnswers = []) {
       if (!examOptions.length || !officialAnswers.length) return [];
       const letters = ["A", "B", "C", "D", "E", "F"];
-      const ansSet = new Set(officialAnswers.map((a) => toCompactSearchText(a)).filter(Boolean));
+      const caseSensitive = hasCaseSensitiveOptionCollision(examOptions);
+      const compactAnsSet = caseSensitive
+        ? null
+        : new Set(officialAnswers.map((a) => toCompactSearchText(a)).filter(Boolean));
       const matchedLetters = [];
       examOptions.forEach((opt, idx) => {
-        if (ansSet.has(toCompactSearchText(opt))) {
+        const matched =
+          isOptionMatchedByAnswers(opt, officialAnswers, examOptions) ||
+          (!caseSensitive && compactAnsSet?.has(toCompactSearchText(opt)));
+        if (matched) {
           matchedLetters.push(letters[idx] || String(idx + 1));
         }
       });
@@ -5890,6 +5924,6 @@
     initApp();
   </script>
 
-  <script type="module" src="firebase-sync.js?v=20261207-1"></script>
+  <script type="module" src="firebase-sync.js?v=20261208-1"></script>
 </body>
 </html>

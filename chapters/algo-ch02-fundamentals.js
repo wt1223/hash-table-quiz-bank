@@ -110,24 +110,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "演算法",
       "chapter": "第 2 章：基礎與漸進分析",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "下列關於漸進符號對稱性（Symmetry）與轉置對稱性（Transpose Symmetry）的敘述，哪些正確？",
-      "options": [
-        "f(n) = o(g(n)) 若且唯若 g(n) = ω(f(n))",
-        "f(n) = O(g(n)) 若且唯若 g(n) = O(f(n))",
-        "f(n) = Θ(g(n)) 若且唯若 g(n) = Θ(f(n))",
-        "f(n) = O(g(n)) 若且唯若 g(n) = Ω(f(n))"
-      ],
-      "answers": [
-        "f(n) = o(g(n)) 若且唯若 g(n) = ω(f(n))",
-        "f(n) = Θ(g(n)) 若且唯若 g(n) = Θ(f(n))",
-        "f(n) = O(g(n)) 若且唯若 g(n) = Ω(f(n))"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 2 章：基礎與漸進分析",
       "type": "填充題",
       "isArrayProbe": false,
       "question": "若且唯若 f(n)=O(g(n)) 且 f(n)=Ω(g(n))，則 f(n)= [__1__]。",
@@ -264,22 +246,6 @@ window.QUIZ_CHAPTERS.push({
         "若 (a mod n) = (b mod n)，則寫作 a ≡ b (mod n)",
         "a mod n 代表 a 除以 n 的餘數",
         "若 a ≡ b (mod n)，表示 a 與 b 模 n 等價"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 2 章：基礎與漸進分析",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "在計算機科學中，若無特別註明，「lg n」通常表示以下列哪一個數為底的對數？",
-      "options": [
-        "e",
-        "Infinity",
-        "2",
-        "10"
-      ],
-      "answers": [
-        "2"
       ]
     },
     {

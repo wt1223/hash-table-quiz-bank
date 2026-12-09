@@ -1,5 +1,4 @@
 // 作業系統題庫 — 第 8 章：死結（Deadlocks）
-// 後續新增其他章節時，可複製此檔結構並於 index.html 引入 <script src="chapters/os-chXX-xxx.js"></script>
 window.QUIZ_CHAPTERS = window.QUIZ_CHAPTERS || [];
 window.QUIZ_CHAPTERS.push({
   "id": "os-ch08",
@@ -2055,22 +2054,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Require a process to release all its resources before it starts"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 8 章：死結",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "以下哪一個條件在死結預防中最難解決的？",
-      "options": [
-        "互斥",
-        "循環等待",
-        "無搶佔",
-        "佔用與等待"
-      ],
-      "answers": [
-        "互斥"
       ]
     },
     {

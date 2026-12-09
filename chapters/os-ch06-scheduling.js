@@ -470,17 +470,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "CPU-I/O 連發週期是程序執行中，CPU 連發接著 [__1__] 連發的循環。\n（請用英文大寫字母）",
-      "options": [],
-      "answers": [
-        "I/O"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "The CPU-I/O burst cycle is a cycle of process execution where a CPU burst is followed by an [__1__] burst. (Please use uppercase English letters.)",
       "options": [],
       "answers": [
@@ -724,17 +713,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "[__1__] is the λ in Little's Formula (n = λ x W), representing the average arrival rate into the queue.(Please answer in lowercase English, leaving a space between each word)",
-      "options": [],
-      "answers": [
-        "average arrival rate"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "[__1__] is the \\lambda in Little's Formula (n = \\lambda \\times W), representing the average arrival rate into the queue.(Please answer in lowercase English, leaving a space between each word)",
       "options": [],
       "answers": [
@@ -802,17 +780,6 @@ window.QUIZ_CHAPTERS.push({
       "type": "填充題",
       "isArrayProbe": false,
       "question": "[__1__] time is the amount of time it takes from when a request was submitted until the first response is produced, not the output. (Please answer in lowercase English, leaving a space between each word)",
-      "options": [],
-      "answers": [
-        "response"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "響應時間是從提交請求到第一次 [__1__] 產生的時間。（請用小寫英文回答）",
       "options": [],
       "answers": [
         "response"
@@ -1369,17 +1336,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "迴圈排程（RR）演算法中，每個程序獲得一小段CPU時間的單位稱為 [__1__] 。（請用小寫英文回答，單字間留一個空白）",
-      "options": [],
-      "answers": [
-        "time quantum"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
       "type": "單選題",
       "isArrayProbe": false,
       "question": "當迴圈排程（RR）中的時間片 (q) 非常大時，該演算法的行為會趨近於哪種排程？",
@@ -1591,17 +1547,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：CPU 排程",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Process Burst Time P1 20 P2 3 P3 7 Use Round Robin (RR) to schedule the above process. The following is the process of scheduling time from left to right (A to H represent the processed block H. There may be a schedule after the block, which is ignored because it is not in the question to be asked. Do not show)\nA B C D E F G H\nI J K L M N O P Q\nIf TQ = 4, what is the order of A~H? Answer format: P0->P2->P4->P6->P5->P6 Format errors do not count",
-      "options": [],
-      "answers": [
-        "P1->P2->P3->P1->P3->P1->P1->P1"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "RR 排程：P1 的 CPU burst 為 20、P2 為 3、P3 為 7，時間片 TQ = 4。請依序填出 A～H 八個執行區段的程序；H 之後的區段不需作答。\nRound Robin (RR): burst times P1 = 20, P2 = 3, P3 = 7; time quantum = 4. What is the execution order for blocks A–H? Ignore blocks after H. Answer format: P0->P2->P4 (no spaces).",
       "options": [],
       "answers": [
@@ -1677,22 +1622,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "飢餓（Starvation）"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "In priority scheduling, what problem may cause low-priority processes to never execute?",
-      "options": [
-        "Convoy effect",
-        "Livelock",
-        "Starvation",
-        "Deadlock"
-      ],
-      "answers": [
-        "Starvation"
       ]
     },
     {
@@ -4002,24 +3931,6 @@ window.QUIZ_CHAPTERS.push({
         "模擬",
         "確定性建模",
         "實作"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "Little's Formula (n = λ x W) 的特性是什麼？",
-      "options": [
-        "在穩態下，離開佇列的程序數等於到達的程序數",
-        "可以計算 CPU 使用率",
-        "適用於任何排程演算法",
-        "適用於任何到達分佈"
-      ],
-      "answers": [
-        "在穩態下，離開佇列的程序數等於到達的程序數",
-        "適用於任何排程演算法",
-        "適用於任何到達分佈"
       ]
     },
     {

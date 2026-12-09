@@ -482,17 +482,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 5 章：執行緒與多執行緒",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "Amdahl's Law 的公式為 speedup = 1/(S+(1-S)/N)，其中 S 代表應用程式的 [__1__] 部分。（請用英文小寫回答，單字間留一空白）",
-      "options": [],
-      "answers": [
-        "serial portion"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 5 章：執行緒與多執行緒",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "Amdahl's Law is formulated as: speedup = 1/(S+(1-S)/N), where S represents the [__1__] of the application.(Please answer in lowercase English, leaving a space between each word)",
       "options": [],
       "answers": [
@@ -508,17 +497,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "serial portion"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 5 章：執行緒與多執行緒",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "Amdahl's Law 的公式為 speedup = 1/(S+(1-S)/N)，N 代表 [__1__] 的數量。（請用英文小寫回答，單字間留一空白）",
-      "options": [],
-      "answers": [
-        "processing cores"
       ]
     },
     {
@@ -837,17 +815,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 5 章：執行緒與多執行緒",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "在 [__1__] 模型中，每個使用者層級執行緒映射到一個核心執行緒。（請用小寫英文回答，以連字號連接單字）",
-      "options": [],
-      "answers": [
-        "one-to-one"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 5 章：執行緒與多執行緒",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "在 [__1__] 模型中，多個使用者層級執行緒映射到單一核心執行緒。（請用小寫英文回答，字母間用-連接）",
       "options": [],
       "answers": [
@@ -925,22 +892,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Android threads"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 5 章：執行緒與多執行緒",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "使用者層級執行緒（User-level threads）的管理主要由誰負責？",
-      "options": [
-        "應用程式",
-        "核心（Kernel）",
-        "硬體",
-        "使用者層級執行緒函式庫"
-      ],
-      "answers": [
-        "使用者層級執行緒函式庫"
       ]
     },
     {
@@ -1234,17 +1185,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 5 章：執行緒與多執行緒",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "The popularity of [__1__] techniques is due to the difficulty of ensuring program correctness as the number of threads increases. (Please answer in lowercase English.)",
-      "options": [],
-      "answers": [
-        "implicit threading"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 5 章：執行緒與多執行緒",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "The popularity of [__1__] techniques is due to the difficulty of ensuring program correctness as the number of threads increases. (請用英文小寫回答，單字間留一空白)",
       "options": [],
       "answers": [
@@ -1413,25 +1353,6 @@ window.QUIZ_CHAPTERS.push({
         "fork() 有時會複製所有執行緒",
         "fork() 有時只複製呼叫執行緒",
         "exec() 通常會替換整個正在運行的程序，包括所有執行緒"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 5 章：執行緒與多執行緒",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "在多執行緒環境中，處理信號的方式可以有哪些種？",
-      "options": [
-        "將信號傳遞給程序中的每個執行緒",
-        "將信號傳遞給程序中的某些特定執行緒",
-        "指定一個特定執行緒來接收所有信號",
-        "將信號傳遞給應用該信號的特定執行緒"
-      ],
-      "answers": [
-        "將信號傳遞給程序中的每個執行緒",
-        "將信號傳遞給程序中的某些特定執行緒",
-        "指定一個特定執行緒來接收所有信號",
-        "將信號傳遞給應用該信號的特定執行緒"
       ]
     },
     {

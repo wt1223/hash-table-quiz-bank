@@ -642,17 +642,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 4 章：程序與 IPC",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "The medium-term scheduler can remove a process from memory and store it on disk, then bring it back in, a process called [__1__].",
-      "options": [],
-      "answers": [
-        "swapping"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "The medium-term scheduler can remove a process from memory and store it on a disk, then bring it back in, a process called [__1__].",
       "options": [],
       "answers": [
@@ -1135,17 +1124,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 4 章：程序與 IPC",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "The [__1__] problem is a paradigm for cooperating processes, where one process produces information and another process consumes it. (Please answer in lowercase English; use hyphens between words.)",
-      "options": [],
-      "answers": [
-        "producer-consumer"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "The [__1__] problem is a paradigm for cooperating processes, where one process produces information and another process consumes that information. (Please answer in lowercase English. Use - between words. No spaces.)",
       "options": [],
       "answers": [
@@ -1495,17 +1473,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 4 章：程序與 IPC",
       "type": "填充題",
       "isArrayProbe": false,
-      "question": "訊息傳遞中的同步化可以是 [__1__] 或 non-blocking asynchronous。(Please answer in lowercase English and leave a blank between words)",
-      "options": [],
-      "answers": [
-        "blocking synchronous"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
       "question": "訊息傳遞中的同步化可以是 [__1__] 或 non-blocking synchronous。(Please answer in lowercase English and leave a blank between words)",
       "options": [],
       "answers": [
@@ -1521,28 +1488,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "blocking synchronous"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "連結上沒有訊息排隊，發送方必須等待接收方的這種無緩衝方式叫做[__1__]。",
-      "options": [],
-      "answers": [
-        "rendezvous"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 4 章：程序與 IPC",
-      "type": "填充題",
-      "isArrayProbe": false,
-      "question": "For a message queue, when no messages are queued on a link and the sender must wait for the receiver, this is called [__1__].",
-      "options": [],
-      "answers": [
-        "rendezvous"
       ]
     },
     {

@@ -1,5 +1,4 @@
 // 作業系統題庫 — 第 7 章：程序同步（Process Synchronization）
-// 後續新增其他章節時，可複製此檔結構並於 index.html 引入 <script src="chapters/os-chXX-xxx.js"></script>
 window.QUIZ_CHAPTERS = window.QUIZ_CHAPTERS || [];
 window.QUIZ_CHAPTERS.push({
   "id": "os-ch07",
@@ -259,23 +258,6 @@ window.QUIZ_CHAPTERS.push({
         "Adaptive mutexes",
         "Reader-writer locks",
         "Condition variables"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 7 章：程序同步",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "Reader-Writer問題的解決方案可能會有什麼問題？",
-      "options": [
-        "餓死",
-        "優先權反轉",
-        "死鎖",
-        "活鎖"
-      ],
-      "answers": [
-        "餓死",
-        "死鎖"
       ]
     },
     {
@@ -946,22 +928,6 @@ window.QUIZ_CHAPTERS.push({
         "它會原子地執行",
         "它會返回參數的原始值",
         "它會將參數的新值設定為TRUE"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 7 章：程序同步",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "在 Peterson's Solution 中，哪個變數用來指示一個程序i是否準備好進入臨界區？",
-      "options": [
-        "flag[i]",
-        "lock",
-        "turn",
-        "mutex"
-      ],
-      "answers": [
-        "flag[i]"
       ]
     },
     {

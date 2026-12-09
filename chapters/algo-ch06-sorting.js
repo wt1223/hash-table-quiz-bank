@@ -415,22 +415,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "任何基於比較的排序(comparison-based sorting)演算法，其最差時間複雜度下界為？",
-      "options": [
-        "Ω(n^2)",
-        "O(log n)",
-        "Ω(n log n)",
-        "O(n)"
-      ],
-      "answers": [
-        "Ω(n log n)"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "任何基於比較的排序(comparison-based sortin)演算法，其最差時間複雜度下界為？",
       "options": [
         "O(log n)",
