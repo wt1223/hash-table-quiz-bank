@@ -15,7 +15,7 @@
   </script>
   <title>課程可查詢題庫</title>
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=20261220-1" />
+  <link rel="stylesheet" href="styles.css?v=20261223-2" />
 </head>
 <body>
   <div class="container">
@@ -25,7 +25,7 @@
           <span id="headerBrandIcon" class="brand-icon" aria-hidden="true"></span>
           <h1 id="headerTitle">課程可查詢題庫</h1>
         </div>
-        <p id="headerSubtitle">共 2507 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
+        <p id="headerSubtitle">共 2654 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
         <button id="cloudAuthBtn" class="btn" type="button" title="登入 Google 帳號以啟用雲端即時寫入同步">☁️ 雲端：連線中...</button>
@@ -178,7 +178,7 @@
               <button id="toggleDensityBtn" class="btn btn-sm" type="button" title="循環切換閱讀字體與密度（標準 → 大字 → 精簡）">Aa 標準</button>
             </div>
             <div class="result-count" id="resultCount" role="status" aria-live="polite">
-              顯示 <strong>2507</strong> / 2507 題
+              顯示 <strong>2654</strong> / 2654 題
             </div>
           </div>
         </div>
@@ -561,9 +561,9 @@
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
     const DEFAULT_SYNC_DISMISSED_KEY = "hash-table-quiz-bank-sync-banner-dismissed-v1";
-    const DEFAULT_SYNC_VERSION = "2026-12-23-algo-ch11-add-1-v1";
-    const CHAPTER_ASSET_VERSION = "20261223-1";
-    const DEFAULT_EXPECTED_COUNT = 2507;
+    const DEFAULT_SYNC_VERSION = "2026-12-23-algo-ch12-14-add-147-v1";
+    const CHAPTER_ASSET_VERSION = "20261223-2";
+    const DEFAULT_EXPECTED_COUNT = 2654;
     const BUILTIN_CHAPTER_REGISTRY = [
       { id: "algo-ch02", course: "演算法", name: "第 2 章：基礎與漸進分析", src: "chapters/algo-ch02-fundamentals.js" },
       { id: "algo-ch03", course: "演算法", name: "第 3 章：遞迴關係式與分治分析", src: "chapters/algo-ch03-recurrences.js" },
@@ -575,6 +575,9 @@
       { id: "algo-ch09", course: "演算法", name: "第 9 章：雜湊表", src: "chapters/algo-ch09-hash-table.js" },
       { id: "algo-ch10", course: "演算法", name: "第 10 章：動態規劃", src: "chapters/algo-ch10-dynamic-programming.js" },
       { id: "algo-ch11", course: "演算法", name: "第 11 章：貪婪演算法", src: "chapters/algo-ch11-greedy.js" },
+      { id: "algo-ch12", course: "演算法", name: "第 12 章：最小生成樹", src: "chapters/algo-ch12-mst.js" },
+      { id: "algo-ch13", course: "演算法", name: "第 13 章：單源最短路徑", src: "chapters/algo-ch13-shortest-paths.js" },
+      { id: "algo-ch14", course: "演算法", name: "第 14 章：全點對最短路徑", src: "chapters/algo-ch14-all-pairs.js" },
       { id: "os-ch02", course: "作業系統", name: "第 2 章：作業系統基礎", src: "chapters/os-ch02-basics.js" },
       { id: "os-ch03", course: "作業系統", name: "第 3 章：作業系統架構", src: "chapters/os-ch03-architecture.js" },
       { id: "os-ch04", course: "作業系統", name: "第 4 章：程序與 IPC", src: "chapters/os-ch04-process.js" },
@@ -1653,16 +1656,65 @@
       return compact;
     }
 
+    function isAsciiGraphDiagramLine(line) {
+      if (!line || !line.trim()) return false;
+      if (/[\u4e00-\u9fff]/.test(line)) return false;
+      if (/\([A-Za-z]\)\s*[-=]{3,}/.test(line)) return true;
+      if (/^[\s()A-Za-z0-9/\\|\-=]+$/.test(line) && (/[/\\|]/.test(line) || (/\([A-Za-z]\)/.test(line) && /\s{2,}/.test(line)))) return true;
+      return false;
+    }
+
+    // 偵測並保留連續多行的無向圖 ASCII 圖形為 <pre class="question-diagram">，避免被 pre-line 壓縮空白
+    function formatSegmentWithDiagrams(segment) {
+      if (!segment || !segment.includes("\n")) {
+        return formatInlineCodeHtml(segment);
+      }
+      const lines = segment.split("\n");
+      let html = "";
+      let i = 0;
+      let textBuf = [];
+      const flushText = () => {
+        if (textBuf.length === 0) return;
+        html += formatInlineCodeHtml(textBuf.join("\n"));
+        textBuf = [];
+      };
+
+      while (i < lines.length) {
+        if (isAsciiGraphDiagramLine(lines[i])) {
+          let j = i;
+          while (j < lines.length && isAsciiGraphDiagramLine(lines[j])) j++;
+          const blockLines = lines.slice(i, j);
+          const blockText = blockLines.join("\n");
+          const vertices = blockText.match(/\([A-Za-z]\)/g) || [];
+          const hasEdge = /[-=]{3,}/.test(blockText);
+          if (blockLines.length >= 5 && hasEdge && vertices.length >= 2) {
+            flushText();
+            html += `<pre class="question-diagram">${escapeHtml(blockText)}</pre>`;
+            i = j;
+            if (i < lines.length && lines[i] === "") i++;
+            continue;
+          }
+          textBuf.push(...blockLines);
+          i = j;
+        } else {
+          textBuf.push(lines[i]);
+          i++;
+        }
+      }
+      flushText();
+      return html;
+    }
+
     // 將填充題答案直接嵌回 [1] / [__N__] 空格，並兼顧測驗模式隱藏與程式碼高亮
     function formatQuestionHtml(item, hasAnswers) {
       const rawText = String(item?.question || "");
       if (item?.type !== "填充題" && Array.isArray(item?.options) && item.options.length > 0) {
-        return formatInlineCodeHtml(rawText);
+        return formatSegmentWithDiagrams(rawText);
       }
       const blankRegex = getBlankTokenRegex(rawText);
       const matches = [...rawText.matchAll(blankRegex)];
       if (matches.length === 0) {
-        return formatInlineCodeHtml(rawText);
+        return formatSegmentWithDiagrams(rawText);
       }
 
       const blankParts = getBlankAnswersList(item, matches.length);
@@ -1670,7 +1722,7 @@
       let lastIndex = 0;
       matches.forEach((m, idx) => {
         if (m.index > lastIndex) {
-          html += formatInlineCodeHtml(rawText.slice(lastIndex, m.index));
+          html += formatSegmentWithDiagrams(rawText.slice(lastIndex, m.index));
         }
         const blankNum = m[1] || String(idx + 1);
         const ansText = blankParts[idx] ?? (blankParts.length === 1 ? blankParts[0] : "");
@@ -1682,7 +1734,7 @@
         lastIndex = m.index + m[0].length;
       });
       if (lastIndex < rawText.length) {
-        html += formatInlineCodeHtml(rawText.slice(lastIndex));
+        html += formatSegmentWithDiagrams(rawText.slice(lastIndex));
       }
       return html;
     }
@@ -1994,6 +2046,9 @@
       const aBlankSig = extractBlankSignature(a);
       const bBlankSig = extractBlankSignature(b);
       if (aBlankSig !== bBlankSig) return false;
+
+      // 1b. 若兩邊皆附題圖且圖片路徑不同，視為不同題
+      if (a.image && b.image && a.image !== b.image) return false;
 
       // 2. 若兩邊皆已有解答且題型明確不同（如單選題 vs 填充題），視為不同題
       const ansA = a.answers || [];
@@ -2605,6 +2660,10 @@
         `;
       }
 
+      const imageHtml = item.image
+        ? `<figure class="question-figure"><img class="question-image" src="${escapeHtml(item.image)}" alt="題目附圖" loading="lazy" /></figure>`
+        : "";
+
       return `
         <article class="card" data-id="${item.id}" data-type="${escapeHtml(item.type)}">
           <div class="card-header">
@@ -2630,7 +2689,8 @@
               <button class="btn btn-sm btn-danger card-admin-btn" type="button" data-action="delete" data-id="${item.id}">刪除</button>
             </div>
           </div>
-          <p class="question-text">${formatQuestionHtml(item, hasAnswers)}</p>
+          ${imageHtml}
+          <div class="question-text">${formatQuestionHtml(item, hasAnswers)}</div>
           ${arrayMetaHtml}
           ${optionsHtml}
           ${answerSectionHtml}
@@ -5903,7 +5963,7 @@
       let h2 = 0;
       for (let i = 0; i < list.length; i++) {
         const q = list[i];
-        const sig = `${q.course || ""}|${q.chapter || ""}|${q.type || ""}|${q.isArrayProbe ? 1 : 0}|${q.question || ""}|${q.blanks || ""}|${(q.options || []).join("\u0001")}|${(q.answers || []).join("\u0001")}`;
+        const sig = `${q.course || ""}|${q.chapter || ""}|${q.type || ""}|${q.isArrayProbe ? 1 : 0}|${q.question || ""}|${q.blanks || ""}|${q.image || ""}|${(q.options || []).join("\u0001")}|${(q.answers || []).join("\u0001")}`;
         h2 = (h2 + sig.length * (i + 1)) >>> 0;
         for (let j = 0; j < sig.length; j++) {
           h1 ^= sig.charCodeAt(j);

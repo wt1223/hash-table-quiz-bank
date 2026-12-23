@@ -6,7 +6,7 @@
 
 ---
 
-## 目前已收錄題庫（總計 2507 題，100% 附官方解答）
+## 目前已收錄題庫（總計 2654 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
@@ -20,6 +20,9 @@
 | 演算法 | 第 9 章：雜湊表（Hash Table） | `chapters/algo-ch09-hash-table.js` | 60 題 |
 | 演算法 | 第 10 章：動態規劃（Dynamic Programming） | `chapters/algo-ch10-dynamic-programming.js` | 60 題 |
 | 演算法 | 第 11 章：貪婪演算法（Greedy Algorithms） | `chapters/algo-ch11-greedy.js` | 61 題 |
+| 演算法 | 第 12 章：最小生成樹（Minimum Spanning Trees） | `chapters/algo-ch12-mst.js` | 59 題 |
+| 演算法 | 第 13 章：單源最短路徑（Single-Source Shortest Paths） | `chapters/algo-ch13-shortest-paths.js` | 60 題 |
+| 演算法 | 第 14 章：全點對最短路徑（All-Pairs Shortest Paths） | `chapters/algo-ch14-all-pairs.js` | 28 題 |
 | 作業系統 | 第 2 章：作業系統基礎（OS Fundamentals） | `chapters/os-ch02-basics.js` | 110 題 |
 | 作業系統 | 第 3 章：作業系統架構（OS Structures） | `chapters/os-ch03-architecture.js` | 263 題 |
 | 作業系統 | 第 4 章：程序與 IPC（Processes & IPC） | `chapters/os-ch04-process.js` | 151 題 |
