@@ -16,7 +16,7 @@
 - `algo-ch08-data-structures.js`：**演算法 — 第 8 章：基礎資料結構（Basic Data Structures）**（共 60 題）
 - `algo-ch09-hash-table.js`：**演算法 — 第 9 章：雜湊表（Hash Table）**（共 60 題）
 - `algo-ch10-dynamic-programming.js`：**演算法 — 第 10 章：動態規劃（Dynamic Programming）**（共 60 題）
-- `algo-ch11-greedy.js`：**演算法 — 第 11 章：貪婪演算法（Greedy Algorithms）**（共 60 題）
+- `algo-ch11-greedy.js`：**演算法 — 第 11 章：貪婪演算法（Greedy Algorithms）**（共 61 題）
 - `os-ch02-basics.js`：**作業系統 — 第 2 章：作業系統基礎（OS Fundamentals）**（共 110 題）
 - `os-ch03-architecture.js`：**作業系統 — 第 3 章：作業系統架構（OS Structures）**（共 263 題）
 - `os-ch04-process.js`：**作業系統 — 第 4 章：程序與 IPC（Processes & IPC）**（共 151 題）

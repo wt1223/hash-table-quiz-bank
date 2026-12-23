@@ -908,6 +908,17 @@ window.QUIZ_CHAPTERS.push({
       "answers": [
         "結合成一個新節點"
       ]
+    },
+    {
+      "course": "演算法",
+      "chapter": "第 11 章：貪婪演算法",
+      "type": "填充題",
+      "isArrayProbe": false,
+      "question": "已知某檔案中僅包含 6 個字元（a 到 f），其出現頻率如下表所示（單位：百次）。\n字元 a b c d e f\n出現頻率 (hundred) 45 13 12 16 9 5\n請使用霍夫曼編碼法（Huffman Coding）構建最優前綴碼（Optimal Prefix Code）樹\n字元 b 最終霍夫曼編碼 [__1__]\n字元 c 最終霍夫曼編碼 [__2__]\n字元 e 最終霍夫曼編碼 [__3__]\n用二進位表示",
+      "options": [],
+      "answers": [
+        "101/100/1101"
+      ]
     }
   ]
 });

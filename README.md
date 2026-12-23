@@ -6,7 +6,7 @@
 
 ---
 
-## 目前已收錄題庫（總計 2506 題，100% 附官方解答）
+## 目前已收錄題庫（總計 2507 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
@@ -19,7 +19,7 @@
 | 演算法 | 第 8 章：基礎資料結構（Basic Data Structures） | `chapters/algo-ch08-data-structures.js` | 60 題 |
 | 演算法 | 第 9 章：雜湊表（Hash Table） | `chapters/algo-ch09-hash-table.js` | 60 題 |
 | 演算法 | 第 10 章：動態規劃（Dynamic Programming） | `chapters/algo-ch10-dynamic-programming.js` | 60 題 |
-| 演算法 | 第 11 章：貪婪演算法（Greedy Algorithms） | `chapters/algo-ch11-greedy.js` | 60 題 |
+| 演算法 | 第 11 章：貪婪演算法（Greedy Algorithms） | `chapters/algo-ch11-greedy.js` | 61 題 |
 | 作業系統 | 第 2 章：作業系統基礎（OS Fundamentals） | `chapters/os-ch02-basics.js` | 110 題 |
 | 作業系統 | 第 3 章：作業系統架構（OS Structures） | `chapters/os-ch03-architecture.js` | 263 題 |
 | 作業系統 | 第 4 章：程序與 IPC（Processes & IPC） | `chapters/os-ch04-process.js` | 151 題 |

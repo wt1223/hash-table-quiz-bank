@@ -239,12 +239,7 @@ try {
       emitCloudStatus();
       if (cloudList.length === 0) return;
 
-      const localList = bridge?.getQuestions?.() || [];
-      const localComparable = JSON.stringify(localList.map(stripQuestionId));
-      const cloudComparable = JSON.stringify(cloudList.map(stripQuestionId));
-      if (localComparable !== cloudComparable) {
-        bridge?.applyCloudQuestions?.(cloudList);
-      }
+      bridge?.applyCloudQuestions?.(cloudList);
     },
     (err) => {
       console.warn("Firestore snapshot unavailable:", err);

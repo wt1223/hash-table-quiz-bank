@@ -15,7 +15,7 @@
   </script>
   <title>課程可查詢題庫</title>
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=20261208-1" />
+  <link rel="stylesheet" href="styles.css?v=20261220-1" />
 </head>
 <body>
   <div class="container">
@@ -25,7 +25,7 @@
           <span id="headerBrandIcon" class="brand-icon" aria-hidden="true"></span>
           <h1 id="headerTitle">課程可查詢題庫</h1>
         </div>
-        <p id="headerSubtitle">共 2506 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
+        <p id="headerSubtitle">共 2507 題｜支援課程／章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題</p>
       </div>
       <div class="header-actions">
         <button id="cloudAuthBtn" class="btn" type="button" title="登入 Google 帳號以啟用雲端即時寫入同步">☁️ 雲端：連線中...</button>
@@ -178,7 +178,7 @@
               <button id="toggleDensityBtn" class="btn btn-sm" type="button" title="循環切換閱讀字體與密度（標準 → 大字 → 精簡）">Aa 標準</button>
             </div>
             <div class="result-count" id="resultCount" role="status" aria-live="polite">
-              顯示 <strong>2506</strong> / 2506 題
+              顯示 <strong>2507</strong> / 2507 題
             </div>
           </div>
         </div>
@@ -493,14 +493,25 @@
     <div id="batchLookupResultSection" class="html-preview-section batch-lookup-result-section" hidden>
       <div id="batchLookupStats" class="html-stat-chips"></div>
       <div class="html-preview-toolbar">
-        <select id="batchLookupFilter" class="field-select html-preview-filter" aria-label="篩選批次查題結果">
-          <option value="all">全部顯示</option>
-          <option value="matched">僅看已命中正解</option>
-          <option value="unmatched">僅看未收錄與待補答案</option>
-        </select>
+        <div class="batch-lookup-toolbar-left">
+          <select id="batchLookupFilter" class="field-select html-preview-filter" aria-label="篩選批次查題結果">
+            <option value="all">全部顯示</option>
+            <option value="matched">僅看已命中正解</option>
+            <option value="unmatched">僅看未收錄與待補答案</option>
+          </select>
+          <input
+            id="batchLookupSearchInput"
+            class="field-input batch-lookup-search"
+            type="search"
+            placeholder="篩選題號(#7)或關鍵字..."
+            aria-label="搜尋批次查題結果"
+            autocomplete="off"
+          />
+        </div>
         <div class="html-preview-bulk-actions">
           <button id="toggleBatchExpandAllBtn" class="btn btn-sm" type="button">展開全部</button>
           <button id="toggleBatchInputBtn" class="btn btn-sm" type="button">＋ 重新匯入</button>
+          <button id="copyAllLookupCodesBtn" class="btn btn-sm" type="button">🏷️ 複製純代號</button>
           <button id="copyAllLookupAnsBtn" class="btn btn-sm" type="button">📋 複製全部答案</button>
           <button id="importMissingLookupBtn" class="btn btn-sm btn-primary" type="button" hidden>＋ 收錄未命中新題</button>
           <button id="clearBatchLookupBtn" class="btn btn-sm" type="button">清空重查</button>
@@ -550,9 +561,9 @@
     const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
     const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
     const DEFAULT_SYNC_DISMISSED_KEY = "hash-table-quiz-bank-sync-banner-dismissed-v1";
-    const DEFAULT_SYNC_VERSION = "2026-12-08-dedupe-26-and-case-fix-v1";
-    const CHAPTER_ASSET_VERSION = "20261208-1";
-    const DEFAULT_EXPECTED_COUNT = 2506;
+    const DEFAULT_SYNC_VERSION = "2026-12-23-algo-ch11-add-1-v1";
+    const CHAPTER_ASSET_VERSION = "20261223-1";
+    const DEFAULT_EXPECTED_COUNT = 2507;
     const BUILTIN_CHAPTER_REGISTRY = [
       { id: "algo-ch02", course: "演算法", name: "第 2 章：基礎與漸進分析", src: "chapters/algo-ch02-fundamentals.js" },
       { id: "algo-ch03", course: "演算法", name: "第 3 章：遞迴關係式與分治分析", src: "chapters/algo-ch03-recurrences.js" },
@@ -767,8 +778,10 @@
     const batchLookupResultSection = document.getElementById("batchLookupResultSection");
     const batchLookupStats = document.getElementById("batchLookupStats");
     const batchLookupFilter = document.getElementById("batchLookupFilter");
+    const batchLookupSearchInput = document.getElementById("batchLookupSearchInput");
     const toggleBatchExpandAllBtn = document.getElementById("toggleBatchExpandAllBtn");
     const toggleBatchInputBtn = document.getElementById("toggleBatchInputBtn");
+    const copyAllLookupCodesBtn = document.getElementById("copyAllLookupCodesBtn");
     const copyAllLookupAnsBtn = document.getElementById("copyAllLookupAnsBtn");
     const importMissingLookupBtn = document.getElementById("importMissingLookupBtn");
     const clearBatchLookupBtn = document.getElementById("clearBatchLookupBtn");
@@ -2051,8 +2064,12 @@
             }
             changed = true;
           }
-          if (changed) merged++;
-          else skipped++;
+          if (changed) {
+            invalidateSearchTextCache(existing);
+            merged++;
+          } else {
+            skipped++;
+          }
         } else {
           questions.push({
             id: questions.length + 1,
@@ -2075,29 +2092,52 @@
       return { added, merged, skipped };
     }
 
-    // 掃描現有題庫並合併清理重複題目
+    // 掃描現有題庫並依同課程同章節分桶合併清理重複題目
     function deduplicateExistingBank() {
-      const unique = [];
+      const chapterBuckets = new Map();
+      questions.forEach((item, origIdx) => {
+        const bucketKey = `${normalizeCourseName(item.course)}\u0000${normalizeChapterName(item.chapter)}`;
+        if (!chapterBuckets.has(bucketKey)) chapterBuckets.set(bucketKey, []);
+        chapterBuckets.get(bucketKey).push({ item, origIdx });
+      });
+
+      const mergedRecords = [];
       let removed = 0;
 
-      for (const item of questions) {
-        const existing = unique.find((u) => isSameQuestion(u, item));
-
-        if (existing) {
-          if ((!existing.options || !existing.options.length) && item.options?.length) {
-            existing.options = item.options;
+      for (const bucket of chapterBuckets.values()) {
+        let currentBucket = bucket;
+        let passRemoved = 0;
+        do {
+          passRemoved = 0;
+          const unique = [];
+          for (const entry of currentBucket) {
+            const match = unique.find((u) => isSameQuestion(u.item, entry.item));
+            if (match) {
+              const existing = match.item;
+              let changed = false;
+              if ((!existing.options || !existing.options.length) && entry.item.options?.length) {
+                existing.options = entry.item.options;
+                changed = true;
+              }
+              if ((!existing.answers || !existing.answers.length) && entry.item.answers?.length) {
+                existing.answers = entry.item.answers;
+                changed = true;
+              }
+              if (changed) invalidateSearchTextCache(existing);
+              passRemoved++;
+              removed++;
+            } else {
+              unique.push(entry);
+            }
           }
-          if ((!existing.answers || !existing.answers.length) && item.answers?.length) {
-            existing.answers = item.answers;
-          }
-          removed++;
-        } else {
-          unique.push(item);
-        }
+          currentBucket = unique;
+        } while (passRemoved > 0);
+        mergedRecords.push(...currentBucket);
       }
 
       if (removed > 0) {
-        questions = unique;
+        mergedRecords.sort((a, b) => a.origIdx - b.origIdx);
+        questions = mergedRecords.map((r) => r.item);
         reindexQuestions();
         saveQuestions();
         render();
@@ -3740,6 +3780,16 @@
       return entry.officialAnswers.join(" / ");
     }
 
+    function formatSingleLookupCodeOnly(entry) {
+      if (!entry.officialAnswers.length) {
+        return entry.status === "pending" ? "（待補答案）" : "（未收錄）";
+      }
+      if (entry.examLetters.length > 0) {
+        return entry.examLetters.join("、");
+      }
+      return entry.officialAnswers.join(" / ");
+    }
+
     function syncBatchLookupLayout() {
       const hasResults = batchLookupResults.length > 0;
       batchLookupDialog?.classList.toggle("has-results", hasResults);
@@ -3753,9 +3803,35 @@
 
     function getVisibleBatchLookupResults() {
       const filterVal = batchLookupFilter?.value || "all";
+      const rawSearch = batchLookupSearchInput?.value.trim() || "";
+      const hashMatch = rawSearch.match(/^#(\d+)$/);
+      const exactNum = hashMatch ? Number(hashMatch[1]) : null;
+      const searchTerms =
+        exactNum === null && rawSearch
+          ? rawSearch
+              .split(/\s+/)
+              .map((t) => normalizeSearchText(t))
+              .filter(Boolean)
+          : [];
+
       return batchLookupResults.filter((r) => {
-        if (filterVal === "matched") return r.status === "exact" || r.status === "similar";
-        if (filterVal === "unmatched") return r.status === "missing" || r.status === "pending";
+        if (filterVal === "matched" && r.status !== "exact" && r.status !== "similar") return false;
+        if (filterVal === "unmatched" && r.status !== "missing" && r.status !== "pending") return false;
+        if (exactNum !== null) return r.index + 1 === exactNum;
+        if (searchTerms.length > 0) {
+          const hay = normalizeSearchText(
+            [
+              String(r.index + 1),
+              `#${r.index + 1}`,
+              r.examItem.question || "",
+              r.examItem.blanks || "",
+              ...(r.examItem.options || []),
+              ...(r.officialAnswers || []),
+              ...(r.examLetters || [])
+            ].join(" ")
+          );
+          if (!searchTerms.every((term) => hay.includes(term))) return false;
+        }
         return true;
       });
     }
@@ -3941,6 +4017,7 @@
       batchLookupSourceLabel = label;
       batchLookupExpandedIndices.clear();
       batchLookupInputExpanded = false;
+      if (batchLookupSearchInput) batchLookupSearchInput.value = "";
       const lookupCtx = buildBatchLookupIndex(currentCourse);
       batchLookupResults = items.map((item, idx) => lookupSingleExamQuestion(item, idx, lookupCtx));
       renderBatchLookupResults();
@@ -4019,6 +4096,7 @@
       batchLookupFileInput.value = "";
       batchLookupTextarea.value = "";
       batchLookupFilter.value = "all";
+      if (batchLookupSearchInput) batchLookupSearchInput.value = "";
       renderBatchLookupResults();
     }
 
@@ -4445,8 +4523,11 @@
         let allCorrect = expected.length > 0 && inputs.length === expected.length;
         inputs.forEach((inp, idx) => {
           const userNorm = normFill(inp.value);
-          const expNorm = normFill(expected[idx] ?? "");
-          const ok = userNorm.length > 0 && userNorm === expNorm;
+          const rawExp = String(expected[idx] ?? "");
+          const candidates = rawExp.includes("|")
+            ? rawExp.split("|").map(normFill).filter(Boolean)
+            : [normFill(rawExp)];
+          const ok = userNorm.length > 0 && candidates.includes(userNorm);
           inp.classList.toggle("is-input-correct", ok);
           inp.classList.toggle("is-input-wrong", !ok);
           if (!ok) allCorrect = false;
@@ -4535,13 +4616,17 @@
         const id = Number(copyBtn.dataset.id);
         const item = questions.find((q) => q.id === id);
         if (!item) return;
-        navigator.clipboard?.writeText(compactFillAnswers(item).join(" / ")).then(() => {
-          const original = copyBtn.textContent;
-          copyBtn.textContent = "已複製 ✓";
-          setTimeout(() => {
-            copyBtn.textContent = original;
-          }, 1200);
-        });
+        navigator.clipboard?.writeText(compactFillAnswers(item).join(" / "))
+          .then(() => {
+            const original = copyBtn.textContent;
+            copyBtn.textContent = "已複製 ✓";
+            setTimeout(() => {
+              copyBtn.textContent = original;
+            }, 1200);
+          })
+          .catch(() => {
+            showToast("無法寫入剪貼簿");
+          });
         return;
       }
 
@@ -5595,9 +5680,30 @@
       showToast(`已解析 ${items.length} 題並完成對照`);
     });
     batchLookupFilter?.addEventListener("change", renderBatchLookupResults);
+    batchLookupSearchInput?.addEventListener("input", renderBatchLookupResults);
+    batchLookupSearchInput?.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && batchLookupSearchInput.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        batchLookupSearchInput.value = "";
+        renderBatchLookupResults();
+      }
+    });
     clearBatchLookupBtn?.addEventListener("click", () => {
       resetBatchLookupState();
       showToast("已清空批次查題結果");
+    });
+    copyAllLookupCodesBtn?.addEventListener("click", async () => {
+      if (batchLookupResults.length === 0) return;
+      const lines = batchLookupResults.map(
+        (r) => `${r.index + 1}. ${formatSingleLookupCodeOnly(r)}`
+      );
+      try {
+        await navigator.clipboard?.writeText(lines.join("\n"));
+        showToast(`已複製全部 ${lines.length} 題純代號`);
+      } catch {
+        showToast("無法寫入剪貼簿，請手動複製");
+      }
     });
     copyAllLookupAnsBtn?.addEventListener("click", async () => {
       if (batchLookupResults.length === 0) return;
@@ -5640,7 +5746,10 @@
       executeBatchLookupOnItems(batchLookupSourceItems, batchLookupSourceLabel);
       const courseNote =
         targetCourse !== currentCourse ? `（已存入「${targetCourse}」，切換分頁後可見）` : "";
-      showToast(`已收錄 ${added} 題新題至「${targetCourse} › ${targetChapter}」（答案留空${skipped > 0 ? `，略過 ${skipped} 題重複` : ""}）${courseNote}`);
+      const guestNote = !document.body.classList.contains("is-admin-logged-in")
+        ? "（目前未登入管理權限，僅暫存於本機，重整後將還原雲端資料）"
+        : "";
+      showToast(`已收錄 ${added} 題新題至「${targetCourse} › ${targetChapter}」（答案留空${skipped > 0 ? `，略過 ${skipped} 題重複` : ""}）${courseNote}${guestNote}`);
     });
     function toggleBatchLookupRow(rowMainEl) {
       const rowEl = rowMainEl?.closest(".batch-lookup-row");
@@ -5833,7 +5942,7 @@
     function updateDefaultSyncBanner() {
       if (!defaultSyncBanner) return;
       const isAdmin = document.body.classList.contains("is-admin-logged-in");
-      const isCloudReady = cloudSyncStatus.state !== "offline" && cloudSyncStatus.state !== "connecting";
+      const isCloudReady = Boolean(cloudSyncStatus.connected) && !cloudSyncStatus.error;
       let dismissedVersion = "";
       try {
         dismissedVersion = localStorage.getItem(DEFAULT_SYNC_DISMISSED_KEY) || "";
@@ -6010,6 +6119,6 @@
     initApp();
   </script>
 
-  <script type="module" src="firebase-sync.js?v=20261208-1"></script>
+  <script type="module" src="firebase-sync.js?v=20261220-1"></script>
 </body>
 </html>
