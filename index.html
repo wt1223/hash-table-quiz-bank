@@ -15,7 +15,7 @@
   </script>
   <title>課程可查詢題庫</title>
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=20261223-2" />
+  <link rel="stylesheet" href="styles.css?v=20261229-1" />
 </head>
 <body>
   <div class="container">
@@ -58,7 +58,7 @@
             aria-controls="filtersCollapse"
             aria-label="收合或展開章節／題型篩選列"
             title="收合或展開章節／題型篩選列"
-          ><span class="filter-toggle-icon" aria-hidden="true">🔽</span><span class="btn-label"> 篩選</span></button>
+          ><span class="filter-toggle-icon" aria-hidden="true">🔽</span><span class="btn-label"> 篩選</span><span id="filterActiveBadge" class="filter-active-badge" hidden>0</span></button>
           <button
             id="toggleOcrBtn"
             class="ocr-trigger-btn"
@@ -161,17 +161,19 @@
         </div>
 
         <div class="filter-row">
-          <div class="pills" id="filterPills" role="group" aria-label="題型篩選">
-            <button class="pill" data-filter="all" type="button" aria-pressed="true">全部</button>
-            <button class="pill" data-filter="單選題" type="button" aria-pressed="false">單選題</button>
-            <button class="pill" data-filter="多選題" type="button" aria-pressed="false">多選題</button>
-            <button class="pill" data-filter="填充題" type="button" aria-pressed="false">填充題</button>
-            <button class="pill" data-filter="陣列探測" type="button" aria-pressed="false">陣列探測題</button>
-            <button class="pill" data-filter="待補答案" type="button" aria-pressed="false">待補答案</button>
-            <button class="pill" id="starredFilterPill" data-filter="星號收藏" type="button" aria-pressed="false">⭐ 收藏</button>
-            <button class="pill" id="wrongFilterPill" data-filter="錯題本" type="button" aria-pressed="false">❌ 錯題</button>
+          <div class="pills" id="filterPills" role="group" aria-label="題型與狀態篩選（章節與題型皆可多選）">
+            <button class="pill" data-filter-reset="all" type="button" aria-pressed="true">全部</button>
+            <button class="pill" data-filter="單選題" data-filter-kind="type" type="button" aria-pressed="false">單選題</button>
+            <button class="pill" data-filter="多選題" data-filter-kind="type" type="button" aria-pressed="false">多選題</button>
+            <button class="pill" data-filter="填充題" data-filter-kind="type" type="button" aria-pressed="false">填充題</button>
+            <span class="pill-divider" aria-hidden="true"></span>
+            <button class="pill" data-filter="陣列探測" data-filter-kind="tag" type="button" aria-pressed="false">陣列探測題</button>
+            <button class="pill" data-filter="待補答案" data-filter-kind="tag" type="button" aria-pressed="false">待補答案</button>
+            <button class="pill" id="starredFilterPill" data-filter="星號收藏" data-filter-kind="tag" type="button" aria-pressed="false">⭐ 收藏</button>
+            <button class="pill" id="wrongFilterPill" data-filter="錯題本" data-filter-kind="tag" type="button" aria-pressed="false">❌ 錯題</button>
           </div>
           <div class="filter-meta-actions">
+            <button id="resetFiltersBtn" class="btn btn-sm" type="button" title="清除已選的章節、題型與狀態篩選條件" hidden>↺ 重設篩選</button>
             <div class="view-controls">
               <button id="toggleShuffleBtn" class="btn btn-sm" type="button" aria-pressed="false" title="隨機打亂題目順序">🔀 隨機</button>
               <button id="toggleLayoutBtn" class="btn btn-sm" type="button" aria-pressed="false" title="切換雙欄／單欄顯示">▦ 雙欄</button>
@@ -188,30 +190,80 @@
     <section id="quizStatsBar" class="quiz-stats-bar" aria-label="測驗進度與抽題控制" hidden>
       <div class="quiz-stats-main">
         <div class="quiz-stats-numbers">
-          <span class="quiz-stat-item">進度 <strong id="quizProgressText">0 / 0</strong></span>
-          <span class="quiz-stat-item is-correct">✓ 答對 <strong id="quizCorrectText">0</strong></span>
-          <span class="quiz-stat-item is-wrong">✕ 答錯 <strong id="quizWrongText">0</strong></span>
-          <span class="quiz-stat-item is-rate">正確率 <strong id="quizRateText">—</strong></span>
+          <span class="quiz-stat-item"><span id="quizProgressLabel">進度</span> <strong id="quizProgressText">0 / 0</strong></span>
+          <span class="quiz-stat-item is-correct" id="quizCorrectWrap">✓ 答對 <strong id="quizCorrectText">0</strong></span>
+          <span class="quiz-stat-item is-wrong" id="quizWrongWrap">✕ 答錯 <strong id="quizWrongText">0</strong></span>
+          <span class="quiz-stat-item is-rate" id="quizRateWrap"><span id="quizRateLabel">正確率</span> <strong id="quizRateText">—</strong></span>
+          <span class="quiz-stat-item is-flag" id="quizFlagStatWrap" hidden>🚩 標記 <strong id="quizFlagText">0</strong></span>
+          <button id="quizTimerBtn" class="quiz-timer-btn" type="button" title="點擊暫停或繼續計時">⏱ <span id="quizTimerText">00:00</span></button>
         </div>
         <div class="quiz-progress-track" aria-hidden="true">
           <div id="quizProgressFill" class="quiz-progress-fill" style="width: 0%"></div>
         </div>
       </div>
       <div class="quiz-stats-controls">
+        <div class="quiz-segmented" role="group" aria-label="測驗模式">
+          <button id="quizModeInstantBtn" class="quiz-seg-btn" type="button" aria-pressed="true" title="作答後立即核對答案與顯示正解">即時練習</button>
+          <button id="quizModeExamBtn" class="quiz-seg-btn" type="button" aria-pressed="false" title="全部作答完成後統一交卷計分">模擬考</button>
+        </div>
+        <div class="quiz-segmented" role="group" aria-label="測驗視圖">
+          <button id="quizViewListBtn" class="quiz-seg-btn" type="button" aria-pressed="true" title="以卡片列表同時瀏覽多題">列表</button>
+          <button id="quizViewFocusBtn" class="quiz-seg-btn" type="button" aria-pressed="false" title="一次專注作答一題並搭配題號導覽格">單題</button>
+        </div>
         <label for="quizLimitSelect" class="sr-only">隨機抽題數量</label>
         <select id="quizLimitSelect" class="quiz-limit-select" title="選擇本次測驗隨機抽題上限">
           <option value="0">全部題目</option>
-          <option value="10">隨機抽 10 題</option>
-          <option value="20">隨機抽 20 題</option>
-          <option value="30">隨機抽 30 題</option>
+          <option value="10">10 題</option>
+          <option value="20">20 題</option>
+          <option value="30">30 題</option>
+          <option value="50">50 題</option>
         </select>
+        <label for="quizReviewFilterSelect" class="sr-only">檢討篩選</label>
+        <select id="quizReviewFilterSelect" class="quiz-limit-select" title="檢討時篩選本輪錯題或標記題目" hidden>
+          <option value="all">檢視全部</option>
+          <option value="wrong">僅看錯題</option>
+          <option value="flagged">僅看標記</option>
+        </select>
+        <button id="quizSubmitExamBtn" class="btn btn-sm btn-primary" type="button" hidden>📝 交卷計分</button>
+        <button id="quizOpenSummaryBtn" class="btn btn-sm btn-primary" type="button" hidden>📊 結算總覽</button>
+        <button id="quizOpenSettingsBtn" class="btn btn-sm" type="button" title="選項洗牌、限時倒數、自訂題數與進階規則">⚙️ 設定</button>
+        <button id="quizOpenHistoryBtn" class="btn btn-sm" type="button" title="檢視本課程最近 20 筆測驗紀錄">📜 紀錄</button>
         <button id="quizResampleBtn" class="btn btn-sm" type="button" title="從目前篩選範圍重新隨機抽題並重置作答">🎲 重抽</button>
-        <button id="quizResetSessionBtn" class="btn btn-sm" type="button" title="清空本次作答紀錄重新練習">↻ 重設作答</button>
+        <button id="quizResetSessionBtn" class="btn btn-sm" type="button" title="清空本次作答紀錄重新練習">↻ 重設</button>
         <button id="clearWrongBankBtn" class="btn btn-sm btn-danger" type="button" title="清空錯題本所有紀錄" hidden>🗑 清空錯題</button>
       </div>
     </section>
 
+    <section id="quizFocusNav" class="quiz-focus-nav" aria-label="單題測驗題號導覽" hidden>
+      <div class="quiz-focus-nav-head">
+        <div class="quiz-focus-nav-info">
+          <strong id="quizFocusCounter">第 0 / 0 題</strong>
+          <span id="quizFocusLegend" class="quiz-focus-legend">
+            <span class="legend-dot is-answered">已答</span>
+            <span class="legend-dot is-correct">答對</span>
+            <span class="legend-dot is-wrong">答錯</span>
+            <span class="legend-dot is-flagged">標記</span>
+          </span>
+        </div>
+        <div class="quiz-focus-nav-actions">
+          <button id="quizFocusFlagBtn" class="btn btn-sm" type="button" aria-pressed="false" title="標記目前題目以便稍後檢查（快捷鍵 M）">🚩 標記待檢查</button>
+          <button id="quizToggleNavGridBtn" class="btn btn-sm" type="button" aria-expanded="true" aria-controls="quizNavGrid">收合題號格</button>
+        </div>
+      </div>
+      <div id="quizNavGrid" class="quiz-nav-grid" role="group" aria-label="跳轉題號"></div>
+    </section>
+
     <main id="questionList" class="question-list" aria-label="題目列表"></main>
+
+    <nav id="quizFocusFooter" class="quiz-focus-footer" aria-label="單題作答導覽" hidden>
+      <div class="quiz-focus-footer-btns">
+        <button id="quizPrevBtn" class="btn" type="button">← 上一題</button>
+        <button id="quizFocusFooterFlagBtn" class="btn" type="button" aria-pressed="false">🚩 標記待檢查</button>
+        <button id="quizNextBtn" class="btn btn-primary" type="button">下一題 →</button>
+        <button id="quizFooterSubmitBtn" class="btn btn-primary" type="button" hidden>📝 交卷計分</button>
+      </div>
+      <p class="quiz-shortcut-hint">快捷鍵：<kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> 切題 · <kbd class="kbd">A–F</kbd> / <kbd class="kbd">1–6</kbd> 作答 · <kbd class="kbd">Enter</kbd> 核對／下一題 · <kbd class="kbd">M</kbd> 標記</p>
+    </nav>
     <div id="loadMoreBar" class="load-more-bar" hidden>
       <span id="loadMoreInfo" class="load-more-info"></span>
       <div class="load-more-actions">
@@ -551,6 +603,107 @@
     </form>
   </dialog>
 
+  <!-- 測驗進階設定彈窗 -->
+  <dialog id="quizSettingsDialog" class="quiz-dialog" closedby="any" aria-labelledby="quizSettingsTitle">
+    <div class="dialog-header">
+      <h2 id="quizSettingsTitle">⚙️ 測驗進階設定</h2>
+      <button id="closeQuizSettingsBtn" class="btn btn-sm" type="button" aria-label="關閉測驗設定視窗">✕</button>
+    </div>
+    <form id="quizSettingsForm">
+      <div class="field-row-2">
+        <div class="field-group">
+          <label for="qsModeSelect" class="field-label">作答模式</label>
+          <select id="qsModeSelect" class="field-select">
+            <option value="instant">即時練習（作答後立即核對）</option>
+            <option value="exam">模擬考（統一交卷計分）</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="qsViewSelect" class="field-label">作答視圖</label>
+          <select id="qsViewSelect" class="field-select">
+            <option value="list">列表瀏覽</option>
+            <option value="focus">單題專注＋題號導覽格</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label for="qsLimitInput" class="field-label">抽題數量（0 = 全部題目）</label>
+          <input id="qsLimitInput" class="field-input" type="number" min="0" max="5000" step="1" value="0" />
+        </div>
+        <div class="field-group">
+          <label for="qsPrioritySelect" class="field-label">抽題優先策略</label>
+          <select id="qsPrioritySelect" class="field-select">
+            <option value="random">純隨機抽題</option>
+            <option value="wrong-first">優先抽錯題（不足再隨機補足）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="qsTimerMinutesInput" class="field-label">計時器模式（分鐘，0 = 正向計時；模擬考倒數歸零會自動交卷）</label>
+        <input id="qsTimerMinutesInput" class="field-input" type="number" min="0" max="240" step="1" value="0" />
+        <div class="quiz-preset-chips">
+          <button class="pill" type="button" data-timer-preset="0">正向計時</button>
+          <button class="pill" type="button" data-timer-preset="10">10 分鐘</button>
+          <button class="pill" type="button" data-timer-preset="20">20 分鐘</button>
+          <button class="pill" type="button" data-timer-preset="30">30 分鐘</button>
+          <button class="pill" type="button" data-timer-preset="60">60 分鐘</button>
+        </div>
+      </div>
+
+      <div class="quiz-toggle-list">
+        <label class="quiz-toggle-item">
+          <input id="qsShuffleOptionsCheck" type="checkbox" checked />
+          <span>測驗時隨機打亂選擇題選項順序（預設開啟，同一輪內維持穩定）</span>
+        </label>
+        <label class="quiz-toggle-item">
+          <input id="qsFillCaseInsensitiveCheck" type="checkbox" />
+          <span>填充題核對忽略英文字母大小寫（預設嚴格區分）</span>
+        </label>
+      </div>
+
+      <p class="hint-box" style="margin-top: 12px; margin-bottom: 0;">
+        提示：測驗模式會自動略過尚未附官方解答的「待補答案」題目，除非您主動勾選「待補答案」標籤。
+      </p>
+
+      <div class="dialog-footer">
+        <button id="resetQuizPrefsBtn" class="btn" type="button">回復預設</button>
+        <button class="btn btn-primary" type="submit">套用設定</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 測驗結算總覽彈窗 -->
+  <dialog id="quizSummaryDialog" class="quiz-dialog" closedby="any" aria-labelledby="quizSummaryTitle">
+    <div class="dialog-header">
+      <h2 id="quizSummaryTitle">📊 測驗結算總覽</h2>
+      <button id="closeQuizSummaryBtn" class="btn btn-sm" type="button" aria-label="關閉結算總覽視窗">✕</button>
+    </div>
+    <div id="quizSummaryBody" class="quiz-summary-body"></div>
+    <div class="dialog-footer quiz-summary-footer">
+      <button id="summaryReviewWrongBtn" class="btn btn-danger" type="button">🔎 只看本輪錯題檢討</button>
+      <button id="summaryRetryWrongBtn" class="btn btn-primary" type="button">🔁 重練本輪錯題</button>
+      <button id="summaryViewAllBtn" class="btn" type="button">📋 檢視完整試卷</button>
+      <button id="summaryNewRoundBtn" class="btn" type="button">🎲 新一輪測驗</button>
+    </div>
+  </dialog>
+
+  <!-- 測驗歷史紀錄彈窗 -->
+  <dialog id="quizHistoryDialog" class="quiz-dialog" closedby="any" aria-labelledby="quizHistoryTitle">
+    <div class="dialog-header">
+      <h2 id="quizHistoryTitle">📜 測驗紀錄</h2>
+      <button id="closeQuizHistoryBtn" class="btn btn-sm" type="button" aria-label="關閉測驗紀錄視窗">✕</button>
+    </div>
+    <p id="quizHistorySubtitle" class="quiz-history-subtitle"></p>
+    <div id="quizHistoryList" class="quiz-history-list"></div>
+    <div class="dialog-footer" style="justify-content: space-between;">
+      <button id="clearQuizHistoryBtn" class="btn btn-danger" type="button">🗑 清空本課程紀錄</button>
+      <button id="doneQuizHistoryBtn" class="btn btn-primary" type="button">關閉</button>
+    </div>
+  </dialog>
+
   <datalist id="courseSuggestions"></datalist>
   <datalist id="chapterSuggestions"></datalist>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -702,19 +855,73 @@
     const courseTabs = document.getElementById("courseTabs");
     const chapterPills = document.getElementById("chapterPills");
     const filterPills = document.getElementById("filterPills");
+    const filterActiveBadge = document.getElementById("filterActiveBadge");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
     const arrayProbeFilterPill = filterPills.querySelector('[data-filter="陣列探測"]');
     const starredFilterPill = document.getElementById("starredFilterPill");
     const wrongFilterPill = document.getElementById("wrongFilterPill");
     const quizStatsBar = document.getElementById("quizStatsBar");
+    const quizProgressLabel = document.getElementById("quizProgressLabel");
     const quizProgressText = document.getElementById("quizProgressText");
+    const quizCorrectWrap = document.getElementById("quizCorrectWrap");
     const quizCorrectText = document.getElementById("quizCorrectText");
+    const quizWrongWrap = document.getElementById("quizWrongWrap");
     const quizWrongText = document.getElementById("quizWrongText");
+    const quizRateWrap = document.getElementById("quizRateWrap");
+    const quizRateLabel = document.getElementById("quizRateLabel");
     const quizRateText = document.getElementById("quizRateText");
+    const quizFlagStatWrap = document.getElementById("quizFlagStatWrap");
+    const quizFlagText = document.getElementById("quizFlagText");
+    const quizTimerBtn = document.getElementById("quizTimerBtn");
+    const quizTimerText = document.getElementById("quizTimerText");
     const quizProgressFill = document.getElementById("quizProgressFill");
+    const quizModeInstantBtn = document.getElementById("quizModeInstantBtn");
+    const quizModeExamBtn = document.getElementById("quizModeExamBtn");
+    const quizViewListBtn = document.getElementById("quizViewListBtn");
+    const quizViewFocusBtn = document.getElementById("quizViewFocusBtn");
     const quizLimitSelect = document.getElementById("quizLimitSelect");
+    const quizReviewFilterSelect = document.getElementById("quizReviewFilterSelect");
+    const quizSubmitExamBtn = document.getElementById("quizSubmitExamBtn");
+    const quizOpenSummaryBtn = document.getElementById("quizOpenSummaryBtn");
+    const quizOpenSettingsBtn = document.getElementById("quizOpenSettingsBtn");
+    const quizOpenHistoryBtn = document.getElementById("quizOpenHistoryBtn");
     const quizResampleBtn = document.getElementById("quizResampleBtn");
     const quizResetSessionBtn = document.getElementById("quizResetSessionBtn");
     const clearWrongBankBtn = document.getElementById("clearWrongBankBtn");
+    const quizFocusNav = document.getElementById("quizFocusNav");
+    const quizFocusCounter = document.getElementById("quizFocusCounter");
+    const quizFocusFlagBtn = document.getElementById("quizFocusFlagBtn");
+    const quizToggleNavGridBtn = document.getElementById("quizToggleNavGridBtn");
+    const quizNavGrid = document.getElementById("quizNavGrid");
+    const quizFocusFooter = document.getElementById("quizFocusFooter");
+    const quizPrevBtn = document.getElementById("quizPrevBtn");
+    const quizFocusFooterFlagBtn = document.getElementById("quizFocusFooterFlagBtn");
+    const quizNextBtn = document.getElementById("quizNextBtn");
+    const quizFooterSubmitBtn = document.getElementById("quizFooterSubmitBtn");
+    const quizSettingsDialog = document.getElementById("quizSettingsDialog");
+    const closeQuizSettingsBtn = document.getElementById("closeQuizSettingsBtn");
+    const quizSettingsForm = document.getElementById("quizSettingsForm");
+    const qsModeSelect = document.getElementById("qsModeSelect");
+    const qsViewSelect = document.getElementById("qsViewSelect");
+    const qsLimitInput = document.getElementById("qsLimitInput");
+    const qsPrioritySelect = document.getElementById("qsPrioritySelect");
+    const qsTimerMinutesInput = document.getElementById("qsTimerMinutesInput");
+    const qsShuffleOptionsCheck = document.getElementById("qsShuffleOptionsCheck");
+    const qsFillCaseInsensitiveCheck = document.getElementById("qsFillCaseInsensitiveCheck");
+    const resetQuizPrefsBtn = document.getElementById("resetQuizPrefsBtn");
+    const quizSummaryDialog = document.getElementById("quizSummaryDialog");
+    const closeQuizSummaryBtn = document.getElementById("closeQuizSummaryBtn");
+    const quizSummaryBody = document.getElementById("quizSummaryBody");
+    const summaryReviewWrongBtn = document.getElementById("summaryReviewWrongBtn");
+    const summaryRetryWrongBtn = document.getElementById("summaryRetryWrongBtn");
+    const summaryViewAllBtn = document.getElementById("summaryViewAllBtn");
+    const summaryNewRoundBtn = document.getElementById("summaryNewRoundBtn");
+    const quizHistoryDialog = document.getElementById("quizHistoryDialog");
+    const closeQuizHistoryBtn = document.getElementById("closeQuizHistoryBtn");
+    const quizHistorySubtitle = document.getElementById("quizHistorySubtitle");
+    const quizHistoryList = document.getElementById("quizHistoryList");
+    const clearQuizHistoryBtn = document.getElementById("clearQuizHistoryBtn");
+    const doneQuizHistoryBtn = document.getElementById("doneQuizHistoryBtn");
     const toggleShuffleBtn = document.getElementById("toggleShuffleBtn");
     const toggleLayoutBtn = document.getElementById("toggleLayoutBtn");
     const toggleDensityBtn = document.getElementById("toggleDensityBtn");
@@ -800,10 +1007,26 @@
     const DEFAULT_LOCAL_OCR_BASE = "http://127.0.0.1:8765";
     const TESSERACT_CDN_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
 
+    const QUIZ_PREFS_KEY = "hash-table-quiz-bank-quiz-prefs-v1";
+    const QUIZ_HISTORY_KEY = "hash-table-quiz-bank-history-v1";
+    const QUIZ_TYPE_VALUES = new Set(["單選題", "多選題", "填充題"]);
+    const QUIZ_TAG_VALUES = new Set(["陣列探測", "待補答案", "星號收藏", "錯題本"]);
+    const DEFAULT_QUIZ_PREFS = {
+      mode: "instant",
+      view: "list",
+      limit: 0,
+      shuffleOptions: true,
+      timerMinutes: 0,
+      priority: "random",
+      fillCaseInsensitive: false
+    };
+
     let questions = [];
+    let questionsRevision = 0;
     let currentCourse = "all";
-    let currentChapter = "all";
-    let currentFilter = "all";
+    let selectedChapters = new Set();
+    let selectedTypes = new Set();
+    let selectedTags = new Set();
     let isQuizMode = false;
     let editingId = null;
     let ocrScoreMap = null; // Map<questionId, matchScorePercent> | null
@@ -821,10 +1044,28 @@
     let legacyWrong = null;
     let isShuffled = false;
     let shuffleSeedOrder = new Map();
-    let quizLimit = 0;
-    let quizSampleIds = null;
-    let quizSampleScopeSig = "";
-    let quizSessionResults = new Map();
+    let quizPrefs = { ...DEFAULT_QUIZ_PREFS };
+    let quizHistoryByCourse = new Map();
+    let quizNavGridCollapsed = false;
+    let quizState = {
+      poolIds: [],
+      scopeSig: "",
+      overrideIds: null,
+      optionOrderMap: new Map(),
+      userAnswers: new Map(),
+      revealedIds: new Set(),
+      flaggedIds: new Set(),
+      results: new Map(),
+      examSubmitted: false,
+      reviewFilter: "all",
+      focusIndex: 0,
+      timerElapsedSec: 0,
+      timerPaused: false,
+      timerIntervalId: null,
+      sessionRecorded: false,
+      totalPoolBeforeLimit: 0,
+      activeScopeLabel: ""
+    };
     let lastRenderedQuizTotal = 0;
     let cloudSyncStatus = {
       connected: false,
@@ -964,14 +1205,11 @@
       const target = courses.includes(course) ? course : courses[0];
       if (!target || target === currentCourse) return;
       currentCourse = target;
-      currentChapter = "all";
-      currentFilter = "all";
-      filterPills.querySelectorAll(".pill").forEach((p) => {
-        p.setAttribute("aria-pressed", String(p.dataset.filter === "all"));
-      });
-      quizSessionResults.clear();
-      quizSampleIds = null;
-      quizSampleScopeSig = "";
+      selectedChapters.clear();
+      selectedTypes.clear();
+      selectedTags.clear();
+      syncFilterPillsUI();
+      resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
       searchInput.value = "";
       ocrScoreMap = null;
       ocrHighlightTerms = [];
@@ -1057,8 +1295,9 @@
 
     function renderChapterControls(precomputedChapters = null, precomputedCounts = null, precomputedScopedTotal = null) {
       const chapters = precomputedChapters || getAllChapters(currentCourse);
-      if (currentChapter !== "all" && !chapters.includes(currentChapter)) {
-        currentChapter = "all";
+      const validChapterSet = new Set(chapters);
+      for (const ch of [...selectedChapters]) {
+        if (!validChapterSet.has(ch)) selectedChapters.delete(ch);
       }
 
       let counts = precomputedCounts;
@@ -1076,21 +1315,63 @@
         }
       }
 
-      const sig = `${currentCourse}|${currentChapter}|${scopedTotal}|${chapters.map((ch) => `${ch}:${counts.get(ch) || 0}`).join(",")}`;
+      const selectedKey = [...selectedChapters].sort().join("\u0001");
+      const sig = `${currentCourse}|${selectedKey}|${scopedTotal}|${chapters.map((ch) => `${ch}:${counts.get(ch) || 0}`).join(",")}`;
       if (sig === lastChapterControlsSig) return;
       lastChapterControlsSig = sig;
 
+      const isAllSelected = selectedChapters.size === 0;
       chapterPills.innerHTML = [
-        `<button class="pill" data-chapter="all" type="button" aria-pressed="${currentChapter === "all"}">全部章節 (${scopedTotal})</button>`,
+        `<button class="pill" data-chapter="all" type="button" aria-pressed="${isAllSelected}">全部章節 (${scopedTotal})</button>`,
         ...chapters.map(
           (ch) =>
-            `<button class="pill" data-chapter="${escapeHtml(ch)}" type="button" aria-pressed="${currentChapter === ch}">${escapeHtml(ch)} (${counts.get(ch) || 0})</button>`
+            `<button class="pill" data-chapter="${escapeHtml(ch)}" type="button" aria-pressed="${selectedChapters.has(ch)}">${escapeHtml(ch)} (${counts.get(ch) || 0})</button>`
         )
       ].join("");
 
       chapterSuggestions.innerHTML = chapters
         .map((ch) => `<option value="${escapeHtml(ch)}"></option>`)
         .join("");
+    }
+
+    function getActiveFilterCount() {
+      return selectedChapters.size + selectedTypes.size + selectedTags.size;
+    }
+
+    function syncFilterPillsUI() {
+      const noTypeOrTag = selectedTypes.size === 0 && selectedTags.size === 0;
+      filterPills?.querySelectorAll(".pill").forEach((pill) => {
+        if (pill.dataset.filterReset === "all") {
+          pill.setAttribute("aria-pressed", String(noTypeOrTag));
+          return;
+        }
+        const val = pill.dataset.filter || "";
+        const kind = pill.dataset.filterKind;
+        const active =
+          kind === "type"
+            ? selectedTypes.has(val)
+            : kind === "tag"
+              ? selectedTags.has(val)
+              : false;
+        pill.setAttribute("aria-pressed", String(active));
+      });
+      const totalActive = getActiveFilterCount();
+      if (filterActiveBadge) {
+        filterActiveBadge.hidden = totalActive === 0;
+        filterActiveBadge.textContent = String(totalActive);
+      }
+      if (resetFiltersBtn) {
+        resetFiltersBtn.hidden = totalActive === 0;
+      }
+    }
+
+    function resetAllFilters() {
+      selectedChapters.clear();
+      selectedTypes.clear();
+      selectedTags.clear();
+      quizState.overrideIds = null;
+      syncFilterPillsUI();
+      render();
     }
 
     // 讀取與儲存題庫至 localStorage（支援同版快速路徑與按需載入預設題庫）
@@ -1244,6 +1525,10 @@
       }
 
       questions = structuredClone(DEFAULT_QUESTIONS);
+      questionsRevision++;
+      if (isQuizMode) {
+        resetQuizSessionState({ keepOverride: false, restartTimer: false });
+      }
       try {
         localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
       } catch {}
@@ -1262,13 +1547,21 @@
     }
 
     function reindexQuestions() {
+      let idChanged = false;
       questions.forEach((q, i) => {
         const nextId = i + 1;
         if (q.id !== nextId) {
           q.id = nextId;
+          idChanged = true;
           invalidateSearchTextCache(q);
         }
       });
+      if (idChanged) {
+        questionsRevision++;
+        if (isQuizMode) {
+          resetQuizSessionState({ keepOverride: false, restartTimer: false });
+        }
+      }
     }
 
     // Toast 提示
@@ -1318,18 +1611,22 @@
     });
 
     // 依 light-dismiss-a-dialog 規範：Safari 等不支援 closedby 瀏覽器的點擊背景關閉回退
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      manageDialog.addEventListener("click", (event) => {
-        if (event.target !== manageDialog) return;
-        const rect = manageDialog.getBoundingClientRect();
+    function attachDialogLightDismissFallback(dialogEl) {
+      if (!dialogEl || "closedBy" in HTMLDialogElement.prototype) return;
+      dialogEl.addEventListener("click", (event) => {
+        if (event.target !== dialogEl) return;
+        const rect = dialogEl.getBoundingClientRect();
         const inside =
           rect.top <= event.clientY &&
           event.clientY <= rect.top + rect.height &&
           rect.left <= event.clientX &&
           event.clientX <= rect.left + rect.width;
-        if (!inside) manageDialog.close();
+        if (!inside) dialogEl.close();
       });
     }
+    [manageDialog, batchLookupDialog, quizSettingsDialog, quizSummaryDialog, quizHistoryDialog].forEach(
+      attachDialogLightDismissFallback
+    );
 
     function escapeHtml(str) {
       return String(str)
@@ -1467,37 +1764,452 @@
       }
     }
 
+    function loadQuizPrefs() {
+      try {
+        const raw = localStorage.getItem(QUIZ_PREFS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+        quizPrefs = {
+          mode: parsed.mode === "exam" ? "exam" : "instant",
+          view: parsed.view === "focus" ? "focus" : "list",
+          limit: Math.max(0, Math.min(5000, Math.floor(Number(parsed.limit) || 0))),
+          shuffleOptions: parsed.shuffleOptions !== false,
+          timerMinutes: Math.max(0, Math.min(240, Math.floor(Number(parsed.timerMinutes) || 0))),
+          priority: parsed.priority === "wrong-first" ? "wrong-first" : "random",
+          fillCaseInsensitive: Boolean(parsed.fillCaseInsensitive)
+        };
+      } catch {}
+    }
+
+    function saveQuizPrefs() {
+      try {
+        localStorage.setItem(QUIZ_PREFS_KEY, JSON.stringify(quizPrefs));
+      } catch {}
+    }
+
+    function loadQuizHistory() {
+      quizHistoryByCourse.clear();
+      try {
+        const raw = localStorage.getItem(QUIZ_HISTORY_KEY);
+        if (!raw) return;
+        const obj = JSON.parse(raw);
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+        for (const [course, arr] of Object.entries(obj)) {
+          if (Array.isArray(arr)) {
+            quizHistoryByCourse.set(normalizeCourseName(course), arr.slice(0, 20));
+          }
+        }
+      } catch {}
+    }
+
+    function saveQuizHistory() {
+      try {
+        const obj = {};
+        for (const [course, arr] of quizHistoryByCourse.entries()) {
+          if (arr.length > 0) obj[course] = arr.slice(0, 20);
+        }
+        localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(obj));
+      } catch {}
+    }
+
+    function recordQuizHistoryEntry(summary) {
+      if (!summary || summary.total <= 0) return;
+      const courseKey = normalizeCourseName(currentCourse);
+      const list = quizHistoryByCourse.get(courseKey) || [];
+      list.unshift({
+        ts: Date.now(),
+        mode: summary.mode,
+        scopeLabel: summary.scopeLabel,
+        total: summary.total,
+        correct: summary.correct,
+        wrong: summary.wrong,
+        unanswered: summary.unanswered,
+        score: summary.score,
+        elapsedSec: summary.elapsedSec,
+        chapterStats: summary.chapterStats
+      });
+      quizHistoryByCourse.set(courseKey, list.slice(0, 20));
+      saveQuizHistory();
+    }
+
+    function shuffleArrayInPlace(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function formatDurationMmSs(totalSeconds) {
+      const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const mm = String(m).padStart(2, "0");
+      const ss = String(s).padStart(2, "0");
+      return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function stopQuizTimer() {
+      if (quizState.timerIntervalId) {
+        clearInterval(quizState.timerIntervalId);
+        quizState.timerIntervalId = null;
+      }
+    }
+
+    function startQuizTimer() {
+      stopQuizTimer();
+      if (
+        !isQuizMode ||
+        quizState.poolIds.length === 0 ||
+        quizState.timerPaused ||
+        quizState.sessionRecorded ||
+        quizState.examSubmitted
+      ) {
+        return;
+      }
+      quizState.timerIntervalId = setInterval(() => {
+        if (
+          !isQuizMode ||
+          quizState.poolIds.length === 0 ||
+          quizState.timerPaused ||
+          quizState.examSubmitted ||
+          quizState.sessionRecorded
+        ) {
+          stopQuizTimer();
+          return;
+        }
+        quizState.timerElapsedSec++;
+        updateQuizTimerUI();
+        if (quizPrefs.timerMinutes > 0) {
+          const remaining = quizPrefs.timerMinutes * 60 - quizState.timerElapsedSec;
+          if (remaining <= 0) {
+            stopQuizTimer();
+            if (quizPrefs.mode === "exam") {
+              showToast("⏰ 測驗時間已到，系統已自動交卷計分");
+              submitExam({ auto: true });
+            } else {
+              showToast("⏰ 倒數時間已到（即時練習不中斷作答）");
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function updateQuizTimerUI() {
+      if (!quizTimerBtn || !quizTimerText) return;
+      const isCountdown = quizPrefs.timerMinutes > 0;
+      if (isCountdown) {
+        const remaining = Math.max(0, quizPrefs.timerMinutes * 60 - quizState.timerElapsedSec);
+        quizTimerText.textContent = formatDurationMmSs(remaining);
+        quizTimerBtn.classList.toggle("is-urgent", remaining <= 60 && !quizState.examSubmitted && !quizState.sessionRecorded);
+      } else {
+        quizTimerText.textContent = formatDurationMmSs(quizState.timerElapsedSec);
+        quizTimerBtn.classList.remove("is-urgent");
+      }
+      quizTimerBtn.classList.toggle("is-paused", quizState.timerPaused);
+      quizTimerBtn.title = quizState.timerPaused
+        ? "已暫停，點擊繼續計時"
+        : isCountdown
+          ? "倒數計時中（點擊暫停／繼續）"
+          : "正向計時中（點擊暫停／繼續）";
+    }
+
+    function resetQuizSessionState({ keepOverride = false, keepPool = false, restartTimer = false } = {}) {
+      stopQuizTimer();
+      if (!keepPool) {
+        quizState.poolIds = [];
+        quizState.scopeSig = "";
+        quizState.optionOrderMap.clear();
+        quizState.totalPoolBeforeLimit = 0;
+      }
+      if (!keepOverride) {
+        quizState.overrideIds = null;
+      }
+      quizState.userAnswers.clear();
+      quizState.revealedIds.clear();
+      quizState.flaggedIds.clear();
+      quizState.results.clear();
+      quizState.examSubmitted = false;
+      quizState.reviewFilter = "all";
+      quizState.focusIndex = 0;
+      quizState.timerElapsedSec = 0;
+      quizState.timerPaused = false;
+      quizState.sessionRecorded = false;
+      updateQuizTimerUI();
+      if (restartTimer && isQuizMode) startQuizTimer();
+    }
+
+    function getQuestionOptionOrder(item) {
+      const options = Array.isArray(item?.options) ? item.options : [];
+      const len = options.length;
+      if (len === 0) return [];
+      const base = Array.from({ length: len }, (_, idx) => idx);
+      if (!isQuizMode || !quizPrefs.shuffleOptions) return base;
+      const existing = quizState.optionOrderMap.get(item.id);
+      if (Array.isArray(existing) && existing.length === len) return existing;
+      const shuffled = shuffleArrayInPlace([...base]);
+      quizState.optionOrderMap.set(item.id, shuffled);
+      return shuffled;
+    }
+
+    function syncQuizModeClasses() {
+      const examPending = isQuizMode && quizPrefs.mode === "exam" && !quizState.examSubmitted;
+      const examSubmitted = isQuizMode && quizPrefs.mode === "exam" && quizState.examSubmitted;
+      const focusMode = isQuizMode && quizPrefs.view === "focus";
+      document.body.classList.toggle("quiz-mode", isQuizMode);
+      document.body.classList.toggle("quiz-exam-pending", examPending);
+      document.body.classList.toggle("quiz-exam-submitted", examSubmitted);
+      document.body.classList.toggle("quiz-focus-mode", focusMode);
+    }
+
+    function syncQuizLimitSelectOptions() {
+      if (!quizLimitSelect) return;
+      const presets = [0, 10, 20, 30, 50];
+      const cur = Number(quizPrefs.limit) || 0;
+      const opts = presets.map((v) => ({
+        value: String(v),
+        label: v === 0 ? "全部題目" : `${v} 題`
+      }));
+      if (cur > 0 && !presets.includes(cur)) {
+        opts.push({ value: String(cur), label: `自訂 ${cur} 題` });
+      }
+      quizLimitSelect.innerHTML = opts
+        .map((o) => `<option value="${o.value}">${o.label}</option>`)
+        .join("");
+      quizLimitSelect.value = String(cur);
+    }
+
+    function buildQuizScopeSummary() {
+      const parts = [normalizeCourseName(currentCourse)];
+      if (selectedChapters.size > 0) {
+        parts.push([...selectedChapters].join("、"));
+      } else {
+        parts.push("全部章節");
+      }
+      if (selectedTypes.size > 0) {
+        parts.push([...selectedTypes].join("／"));
+      }
+      if (selectedTags.size > 0) {
+        parts.push([...selectedTags].join("＋"));
+      }
+      if (quizState.overrideIds?.length) {
+        parts.push(`重練錯題（${quizState.overrideIds.length} 題）`);
+      }
+      return parts.join(" · ");
+    }
+
+    function isQuizItemAnswered(item) {
+      if (!item) return false;
+      const ans = quizState.userAnswers.get(item.id);
+      if (!ans) return false;
+      if (Array.isArray(item.options) && item.options.length > 0) {
+        return Array.isArray(ans.selectedIndices) && ans.selectedIndices.length > 0;
+      }
+      return Array.isArray(ans.fillValues) && ans.fillValues.some((v) => String(v || "").trim().length > 0);
+    }
+
+    function hasAnyQuizProgress() {
+      if (quizState.results.size > 0 || quizState.revealedIds.size > 0) return true;
+      if (quizState.userAnswers.size === 0) return false;
+      const idMap = new Map(questions.map((q) => [q.id, q]));
+      for (const id of quizState.userAnswers.keys()) {
+        if (isQuizItemAnswered(idMap.get(id))) return true;
+      }
+      return false;
+    }
+
+    function normalizeFillValueForCompare(val) {
+      const normalized = String(val || "").trim().replace(/\s+/g, " ");
+      return quizPrefs.fillCaseInsensitive ? normalized.toLowerCase() : normalized;
+    }
+
+    function evaluateQuizItem(item) {
+      if (!item) return { result: "wrong", answered: false, fillStatuses: [] };
+      const hasOptions = Array.isArray(item.options) && item.options.length > 0;
+      const ans = quizState.userAnswers.get(item.id) || {};
+      if (hasOptions) {
+        const selected = Array.isArray(ans.selectedIndices) ? ans.selectedIndices : [];
+        if (selected.length === 0) return { result: "wrong", answered: false, fillStatuses: [] };
+        const correctOrigSet = new Set();
+        item.options.forEach((opt, origIdx) => {
+          if (isOptionMatchedByAnswers(opt, item.answers, item.options)) {
+            correctOrigSet.add(origIdx);
+          }
+        });
+        const selectedSet = new Set(selected);
+        const ok =
+          correctOrigSet.size > 0 &&
+          selectedSet.size === correctOrigSet.size &&
+          [...selectedSet].every((idx) => correctOrigSet.has(idx));
+        return { result: ok ? "correct" : "wrong", answered: true, fillStatuses: [] };
+      }
+
+      const expected = getExpectedFillAnswers(item);
+      const userVals = Array.isArray(ans.fillValues) ? ans.fillValues : [];
+      const answered = userVals.some((v) => String(v || "").trim().length > 0);
+      let allCorrect = expected.length > 0;
+      const fillStatuses = expected.map((rawExp, idx) => {
+        const userNorm = normalizeFillValueForCompare(userVals[idx] ?? "");
+        const candidates = String(rawExp ?? "").includes("|")
+          ? String(rawExp).split("|").map(normalizeFillValueForCompare).filter(Boolean)
+          : [normalizeFillValueForCompare(rawExp)];
+        const ok = userNorm.length > 0 && candidates.includes(userNorm);
+        if (!ok) allCorrect = false;
+        return ok;
+      });
+      return { result: allCorrect ? "correct" : "wrong", answered, fillStatuses };
+    }
+
+    function buildQuizSummaryData() {
+      const idMap = new Map(questions.map((q) => [q.id, q]));
+      const poolItems = quizState.poolIds.map((id) => idMap.get(id)).filter(Boolean);
+      const total = poolItems.length;
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+      const wrongIds = [];
+      const chapterMap = new Map();
+
+      for (const item of poolItems) {
+        const res = quizState.results.get(item.id) || evaluateQuizItem(item).result;
+        const answered = isQuizItemAnswered(item);
+        const ch = normalizeChapterName(item.chapter);
+        if (!chapterMap.has(ch)) {
+          chapterMap.set(ch, { chapter: ch, total: 0, correct: 0, wrong: 0 });
+        }
+        const stat = chapterMap.get(ch);
+        stat.total++;
+        if (res === "correct") {
+          correct++;
+          stat.correct++;
+        } else {
+          wrong++;
+          stat.wrong++;
+          wrongIds.push(item.id);
+          if (!answered) unanswered++;
+        }
+      }
+
+      const chapterStats = [...chapterMap.values()]
+        .map((st) => ({
+          ...st,
+          rate: st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0
+        }))
+        .sort((a, b) => a.rate - b.rate || b.wrong - a.wrong);
+
+      return {
+        mode: quizPrefs.mode,
+        scopeLabel: quizState.activeScopeLabel || buildQuizScopeSummary(),
+        total,
+        correct,
+        wrong,
+        unanswered,
+        score: total > 0 ? Math.round((correct / total) * 100) : 0,
+        elapsedSec: quizState.timerElapsedSec,
+        wrongIds,
+        chapterStats
+      };
+    }
+
+    function syncQuizControlsUI() {
+      syncQuizModeClasses();
+      syncQuizLimitSelectOptions();
+      const isExam = quizPrefs.mode === "exam";
+      const isFocus = quizPrefs.view === "focus";
+      const examPending = isExam && !quizState.examSubmitted;
+
+      quizModeInstantBtn?.setAttribute("aria-pressed", String(!isExam));
+      quizModeExamBtn?.setAttribute("aria-pressed", String(isExam));
+      quizViewListBtn?.setAttribute("aria-pressed", String(!isFocus));
+      quizViewFocusBtn?.setAttribute("aria-pressed", String(isFocus));
+
+      if (quizSubmitExamBtn) {
+        quizSubmitExamBtn.hidden = !isQuizMode || !examPending || quizState.poolIds.length === 0;
+      }
+      const canShowSummary =
+        isQuizMode &&
+        quizState.poolIds.length > 0 &&
+        (quizState.examSubmitted ||
+          quizState.sessionRecorded ||
+          (!isExam &&
+            (quizState.results.size === quizState.poolIds.length ||
+              quizState.revealedIds.size === quizState.poolIds.length)));
+      if (quizOpenSummaryBtn) {
+        quizOpenSummaryBtn.hidden = !canShowSummary;
+      }
+      if (quizReviewFilterSelect) {
+        const hasReviewable =
+          quizState.examSubmitted ||
+          quizState.flaggedIds.size > 0 ||
+          [...quizState.results.values()].includes("wrong") ||
+          quizState.revealedIds.size > quizState.results.size ||
+          quizState.reviewFilter !== "all";
+        quizReviewFilterSelect.hidden = !isQuizMode || !hasReviewable;
+        quizReviewFilterSelect.value = quizState.reviewFilter;
+      }
+      updateQuizTimerUI();
+    }
+
     function updateQuizStatsUI(options = {}) {
       if (!quizStatsBar) return;
       quizStatsBar.hidden = !isQuizMode;
       if (!options.skipWrongPill) {
         updateWrongPillUI();
       }
-      if (!isQuizMode) return;
+      if (!isQuizMode) {
+        syncQuizModeClasses();
+        return;
+      }
+
+      const isExam = quizPrefs.mode === "exam";
+      const examPending = isExam && !quizState.examSubmitted;
+      const total = lastRenderedQuizTotal;
 
       let correctCount = 0;
       let wrongCount = 0;
-      for (const res of quizSessionResults.values()) {
+      for (const res of quizState.results.values()) {
         if (res === "correct") correctCount++;
         else if (res === "wrong") wrongCount++;
       }
-      const answeredCount = correctCount + wrongCount;
-      const total = lastRenderedQuizTotal;
+
+      let answeredCount = correctCount + wrongCount;
+      if (examPending) {
+        const idMap = new Map(questions.map((q) => [q.id, q]));
+        answeredCount = 0;
+        for (const id of quizState.poolIds) {
+          if (isQuizItemAnswered(idMap.get(id))) answeredCount++;
+        }
+      } else if (!isExam) {
+        answeredCount = Math.max(answeredCount, quizState.revealedIds.size);
+      }
       const pct = total > 0 ? Math.min(100, Math.round((answeredCount / total) * 100)) : 0;
 
+      if (quizProgressLabel) quizProgressLabel.textContent = examPending ? "已作答" : "進度";
       if (quizProgressText) quizProgressText.textContent = `${answeredCount} / ${total}`;
+      if (quizCorrectWrap) quizCorrectWrap.hidden = examPending;
+      if (quizWrongWrap) quizWrongWrap.hidden = examPending;
+      if (quizRateWrap) quizRateWrap.hidden = examPending;
       if (quizCorrectText) quizCorrectText.textContent = String(correctCount);
       if (quizWrongText) quizWrongText.textContent = String(wrongCount);
+      if (quizRateLabel) quizRateLabel.textContent = quizState.examSubmitted ? "得分" : "正確率";
       if (quizRateText) {
+        const denom = quizState.examSubmitted ? total : correctCount + wrongCount;
         quizRateText.textContent =
-          answeredCount > 0 ? `${Math.round((correctCount / answeredCount) * 100)}%` : "—";
+          denom > 0 ? `${Math.round((correctCount / denom) * 100)}${quizState.examSubmitted ? " 分" : "%"}` : "—";
       }
+      if (quizFlagStatWrap) quizFlagStatWrap.hidden = quizState.flaggedIds.size === 0 && !examPending;
+      if (quizFlagText) quizFlagText.textContent = String(quizState.flaggedIds.size);
       if (quizProgressFill) quizProgressFill.style.width = `${pct}%`;
+
+      syncQuizControlsUI();
     }
 
     function recordQuizOutcome(item, result) {
       if (!item || (result !== "correct" && result !== "wrong")) return;
-      quizSessionResults.set(item.id, result);
+      quizState.results.set(item.id, result);
+      quizState.revealedIds.add(item.id);
       const key = getQuestionStableKey(item);
       if (result === "wrong") {
         if (!wrongKeys.has(key)) {
@@ -1508,10 +2220,302 @@
         if (wrongKeys.has(key)) {
           wrongKeys.delete(key);
           saveWrongKeys();
-          showToast("答對！已自動移出錯題本 ✓");
+          if (quizPrefs.mode === "instant") showToast("答對！已自動移出錯題本 ✓");
         }
       }
       updateQuizStatsUI();
+      if (quizPrefs.view === "focus") renderQuizFocusUI(activeRenderedList);
+      if (quizPrefs.mode === "instant") maybeFinishInstantQuiz();
+    }
+
+    function maybeFinishInstantQuiz() {
+      if (quizPrefs.mode !== "instant" || quizState.sessionRecorded) return;
+      if (quizState.poolIds.length === 0) return;
+      if (quizState.revealedIds.size < quizState.poolIds.length) return;
+      quizState.sessionRecorded = true;
+      stopQuizTimer();
+      const summary = buildQuizSummaryData();
+      recordQuizHistoryEntry(summary);
+      syncQuizControlsUI();
+      openQuizSummaryDialog(summary);
+    }
+
+    function submitExam({ auto = false } = {}) {
+      if (!isQuizMode || quizPrefs.mode !== "exam" || quizState.examSubmitted) return;
+      const idMap = new Map(questions.map((q) => [q.id, q]));
+      const poolItems = quizState.poolIds.map((id) => idMap.get(id)).filter(Boolean);
+      if (poolItems.length === 0) return;
+
+      if (!auto) {
+        const unansweredCount = poolItems.filter((item) => !isQuizItemAnswered(item)).length;
+        const msg =
+          unansweredCount > 0
+            ? `尚有 ${unansweredCount} 題未作答（未作答將計為答錯）。確定要現在交卷計分嗎？`
+            : `確定要交卷並結算本次 ${poolItems.length} 題的成績嗎？`;
+        if (!window.confirm(msg)) return;
+      }
+
+      stopQuizTimer();
+      let wrongBookChanged = false;
+      for (const item of poolItems) {
+        const evalRes = evaluateQuizItem(item);
+        quizState.results.set(item.id, evalRes.result);
+        quizState.revealedIds.add(item.id);
+        const sk = getQuestionStableKey(item);
+        if (evalRes.result === "wrong") {
+          if (!wrongKeys.has(sk)) {
+            wrongKeys.add(sk);
+            wrongBookChanged = true;
+          }
+        } else if (wrongKeys.has(sk)) {
+          wrongKeys.delete(sk);
+          wrongBookChanged = true;
+        }
+      }
+      if (wrongBookChanged) saveWrongKeys();
+
+      quizState.examSubmitted = true;
+      quizState.sessionRecorded = true;
+      quizState.reviewFilter = "all";
+      quizState.focusIndex = 0;
+      const summary = buildQuizSummaryData();
+      recordQuizHistoryEntry(summary);
+      render();
+      openQuizSummaryDialog(summary);
+    }
+
+    function renderQuizFocusUI(displayList = []) {
+      const showFocus = isQuizMode && quizPrefs.view === "focus" && displayList.length > 0;
+      if (quizFocusNav) quizFocusNav.hidden = !showFocus;
+      if (quizFocusFooter) quizFocusFooter.hidden = !showFocus;
+      if (!showFocus) return;
+
+      if (quizState.focusIndex >= displayList.length) quizState.focusIndex = displayList.length - 1;
+      if (quizState.focusIndex < 0) quizState.focusIndex = 0;
+
+      const curItem = displayList[quizState.focusIndex];
+      const curFlagged = curItem ? quizState.flaggedIds.has(curItem.id) : false;
+      const idMap = new Map(questions.map((q) => [q.id, q]));
+
+      if (quizFocusCounter) {
+        quizFocusCounter.textContent = `第 ${quizState.focusIndex + 1} / ${displayList.length} 題`;
+      }
+      [quizFocusFlagBtn, quizFocusFooterFlagBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.setAttribute("aria-pressed", String(curFlagged));
+        btn.textContent = curFlagged ? "🚩 已標記" : "🚩 標記待檢查";
+        btn.classList.toggle("is-flagged", curFlagged);
+      });
+      if (quizToggleNavGridBtn) {
+        quizToggleNavGridBtn.setAttribute("aria-expanded", String(!quizNavGridCollapsed));
+        quizToggleNavGridBtn.textContent = quizNavGridCollapsed ? "展開題號格" : "收合題號格";
+      }
+      if (quizNavGrid) {
+        quizNavGrid.hidden = quizNavGridCollapsed;
+        const examPending = quizPrefs.mode === "exam" && !quizState.examSubmitted;
+        const poolSig = displayList.map((item) => item.id).join(",");
+        const existingBtns = quizNavGrid.querySelectorAll(".quiz-nav-btn");
+        const canReuse =
+          quizNavGrid.dataset?.poolSig === poolSig &&
+          existingBtns.length === displayList.length;
+
+        const computeNavMeta = (item, idx) => {
+          const res = quizState.results.get(item.id);
+          const answered = isQuizItemAnswered(idMap.get(item.id) || item);
+          const revealedOnly = !res && quizState.revealedIds.has(item.id);
+          const flagged = quizState.flaggedIds.has(item.id);
+          const cls = ["quiz-nav-btn"];
+          if (idx === quizState.focusIndex) cls.push("is-current");
+          if (res === "correct") cls.push("is-correct");
+          else if (res === "wrong") cls.push("is-wrong");
+          else if (revealedOnly) cls.push("is-revealed");
+          else if (answered && examPending) cls.push("is-answered");
+          if (flagged) cls.push("is-flagged");
+          return {
+            className: cls.join(" "),
+            ariaLabel: `前往第 ${idx + 1} 題${revealedOnly ? "（已查看答案）" : ""}${flagged ? "（已標記）" : ""}`,
+            ariaCurrent: idx === quizState.focusIndex ? "true" : "false"
+          };
+        };
+
+        if (canReuse) {
+          displayList.forEach((item, idx) => {
+            const btn = existingBtns[idx];
+            const meta = computeNavMeta(item, idx);
+            if (btn.className !== meta.className) btn.className = meta.className;
+            btn.setAttribute("aria-label", meta.ariaLabel);
+            btn.setAttribute("aria-current", meta.ariaCurrent);
+          });
+        } else {
+          if (quizNavGrid.dataset) quizNavGrid.dataset.poolSig = poolSig;
+          quizNavGrid.innerHTML = displayList
+            .map((item, idx) => {
+              const meta = computeNavMeta(item, idx);
+              return `<button class="${meta.className}" type="button" data-nav-idx="${idx}" aria-label="${meta.ariaLabel}" aria-current="${meta.ariaCurrent}">${idx + 1}</button>`;
+            })
+            .join("");
+        }
+      }
+
+      if (quizPrevBtn) quizPrevBtn.disabled = quizState.focusIndex <= 0;
+      const isLast = quizState.focusIndex >= displayList.length - 1;
+      if (quizNextBtn) {
+        quizNextBtn.disabled = isLast;
+        quizNextBtn.hidden = isLast && quizPrefs.mode === "exam" && !quizState.examSubmitted;
+      }
+      if (quizFooterSubmitBtn) {
+        quizFooterSubmitBtn.hidden = !(isLast && quizPrefs.mode === "exam" && !quizState.examSubmitted);
+      }
+    }
+
+    function renderCurrentFocusCard() {
+      if (!activeRenderContext || activeRenderedList.length === 0) return;
+      if (quizState.focusIndex >= activeRenderedList.length) quizState.focusIndex = activeRenderedList.length - 1;
+      if (quizState.focusIndex < 0) quizState.focusIndex = 0;
+      const focusItem = activeRenderedList[quizState.focusIndex];
+      questionList.innerHTML = buildQuestionCardHtml(focusItem, activeRenderContext);
+      activeRenderedCount = 1;
+      if (loadMoreBar) loadMoreBar.hidden = true;
+      const terms = activeRenderContext.activeHighlightTerms || [];
+      if (terms.length > 0) {
+        applySearchHighlights(questionList, terms);
+      } else if (CSS.highlights) {
+        CSS.highlights.clear();
+      }
+      renderQuizFocusUI(activeRenderedList);
+    }
+
+    function jumpToFocusQuestion(nextIdx) {
+      if (!isQuizMode || quizPrefs.view !== "focus") return;
+      if (activeRenderedList.length === 0) return;
+      const clamped = Math.max(0, Math.min(activeRenderedList.length - 1, nextIdx));
+      if (clamped === quizState.focusIndex) return;
+      quizState.focusIndex = clamped;
+      renderCurrentFocusCard();
+      if (!quizNavGridCollapsed) {
+        quizNavGrid?.querySelector(".quiz-nav-btn.is-current")?.scrollIntoView?.({
+          block: "nearest",
+          inline: "nearest"
+        });
+      }
+      const firstCardTop = quizFocusNav?.getBoundingClientRect().top ?? 0;
+      if (firstCardTop < 0 || window.scrollY > 260) {
+        quizFocusNav?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function toggleFlagQuestion(itemId) {
+      if (!itemId) return;
+      const flagged = !quizState.flaggedIds.has(itemId);
+      if (flagged) quizState.flaggedIds.add(itemId);
+      else quizState.flaggedIds.delete(itemId);
+      if (quizState.reviewFilter === "flagged") {
+        render();
+        return;
+      }
+      const cardBtn = questionList.querySelector(`.card[data-id="${itemId}"] [data-action="flag"]`);
+      if (cardBtn) {
+        cardBtn.classList.toggle("is-flagged", flagged);
+        cardBtn.setAttribute("aria-pressed", String(flagged));
+        cardBtn.title = flagged ? "取消待檢查標記" : "標記待檢查";
+      }
+      updateQuizStatsUI();
+      if (quizPrefs.view === "focus") renderQuizFocusUI(activeRenderedList);
+    }
+
+    function openQuizSettingsDialog() {
+      if (!quizSettingsDialog) return;
+      qsModeSelect.value = quizPrefs.mode;
+      qsViewSelect.value = quizPrefs.view;
+      qsLimitInput.value = String(quizPrefs.limit || 0);
+      qsPrioritySelect.value = quizPrefs.priority;
+      qsTimerMinutesInput.value = String(quizPrefs.timerMinutes || 0);
+      qsShuffleOptionsCheck.checked = Boolean(quizPrefs.shuffleOptions);
+      qsFillCaseInsensitiveCheck.checked = Boolean(quizPrefs.fillCaseInsensitive);
+      quizSettingsDialog.showModal();
+    }
+
+    function openQuizSummaryDialog(summary = null) {
+      if (!quizSummaryDialog || !quizSummaryBody) return;
+      const data = summary || buildQuizSummaryData();
+      const chRows = data.chapterStats
+        .map((st) => {
+          const level = st.rate >= 80 ? "is-good" : st.rate >= 60 ? "is-mid" : "is-low";
+          return `
+            <div class="quiz-summary-ch-row">
+              <div class="quiz-summary-ch-head">
+                <span class="quiz-summary-ch-name">${escapeHtml(st.chapter)}</span>
+                <span class="quiz-summary-ch-stat ${level}">${st.correct}/${st.total}（${st.rate}%）</span>
+              </div>
+              <div class="quiz-progress-track">
+                <div class="quiz-progress-fill ${level}" style="width: ${st.rate}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      quizSummaryBody.innerHTML = `
+        <div class="quiz-summary-hero">
+          <div class="quiz-summary-score">${data.score}<span>分</span></div>
+          <div class="quiz-summary-meta">
+            <div><strong>${data.mode === "exam" ? "模擬考結算" : "即時練習完成"}</strong> · ${escapeHtml(data.scopeLabel)}</div>
+            <div class="quiz-summary-chips">
+              <span class="html-stat-chip is-new">✓ 答對 ${data.correct} 題</span>
+              <span class="html-stat-chip is-warn">✕ 答錯 ${data.wrong} 題</span>
+              ${data.unanswered > 0 ? `<span class="html-stat-chip is-dup">未作答 ${data.unanswered} 題</span>` : ""}
+              <span class="html-stat-chip is-merge">⏱ 耗時 ${formatDurationMmSs(data.elapsedSec)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="quiz-summary-chapters">
+          <h3>各章節正確率分布（由低到高）</h3>
+          ${chRows || '<p class="chapter-manager-hint">無章節資料</p>'}
+        </div>
+      `;
+
+      const hasWrong = data.wrongIds.length > 0;
+      if (summaryReviewWrongBtn) summaryReviewWrongBtn.disabled = !hasWrong;
+      if (summaryRetryWrongBtn) summaryRetryWrongBtn.disabled = !hasWrong;
+      quizSummaryDialog.dataset.wrongIds = data.wrongIds.join(",");
+      quizSummaryDialog.showModal();
+    }
+
+    function openQuizHistoryDialog() {
+      if (!quizHistoryDialog || !quizHistoryList) return;
+      const courseKey = normalizeCourseName(currentCourse);
+      const list = quizHistoryByCourse.get(courseKey) || [];
+      if (quizHistorySubtitle) {
+        quizHistorySubtitle.textContent = `「${courseKey}」最近保存 ${list.length} / 20 筆本機測驗紀錄`;
+      }
+      if (clearQuizHistoryBtn) clearQuizHistoryBtn.hidden = list.length === 0;
+      if (list.length === 0) {
+        quizHistoryList.innerHTML = `<div class="chapter-manager-empty">目前「${escapeHtml(courseKey)}」尚無測驗紀錄，完成一輪即時練習或模擬考後將自動保存！</div>`;
+      } else {
+        quizHistoryList.innerHTML = list
+          .map((rec) => {
+            const dt = new Date(rec.ts);
+            const dateStr = `${dt.getFullYear()}/${String(dt.getMonth() + 1).padStart(2, "0")}/${String(dt.getDate()).padStart(2, "0")} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+            const scoreCls = rec.score >= 80 ? "is-good" : rec.score >= 60 ? "is-mid" : "is-low";
+            return `
+              <div class="quiz-history-item">
+                <div class="quiz-history-main">
+                  <div class="quiz-history-top">
+                    <span class="badge ${rec.mode === "exam" ? "badge-type-multi" : "badge-type-single"}">${rec.mode === "exam" ? "模擬考" : "即時練習"}</span>
+                    <span class="quiz-history-date">${dateStr}</span>
+                  </div>
+                  <div class="quiz-history-scope">${escapeHtml(rec.scopeLabel || courseKey)}</div>
+                </div>
+                <div class="quiz-history-stats">
+                  <strong class="quiz-history-score ${scoreCls}">${rec.score} 分</strong>
+                  <span>${rec.correct}/${rec.total} 題 · ${formatDurationMmSs(rec.elapsedSec)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+      quizHistoryDialog.showModal();
     }
 
     // 依空格數量解析填充題各格對應的官方解答（僅多格時才依 / 拆分）
@@ -1532,26 +2536,6 @@
       if (arrLabels.length === count && count > 0) return arrLabels;
       if (count <= 1) return ["輸入答案（區分大小寫）"];
       return Array.from({ length: count }, (_, idx) => `第 ${idx + 1} 格`);
-    }
-
-    function buildFillQuizControlsHtml(item, revealBtnLabel) {
-      const expected = getExpectedFillAnswers(item);
-      const labels = getFillPlaceholderLabels(item, expected.length);
-      const inputsHtml = labels
-        .map(
-          (label, idx) =>
-            `<input type="text" class="fill-quiz-input" data-blank-idx="${idx}" placeholder="${escapeHtml(label)}" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(label)}" />`
-        )
-        .join("");
-      return `
-        <div class="quiz-actions-row is-fill-quiz">
-          <div class="fill-quiz-inputs">${inputsHtml}</div>
-          <div class="fill-quiz-btns">
-            <button class="btn btn-sm btn-primary" type="button" data-action="check-fill">核對答案</button>
-            <button class="reveal-btn" type="button" data-action="reveal">${revealBtnLabel}</button>
-          </div>
-        </div>
-      `;
     }
 
     function applyLayoutMode(mode) {
@@ -2142,6 +3126,7 @@
       }
 
       reindexQuestions();
+      questionsRevision++;
       saveQuestions();
       render();
       return { added, merged, skipped };
@@ -2194,6 +3179,7 @@
         mergedRecords.sort((a, b) => a.origIdx - b.origIdx);
         questions = mergedRecords.map((r) => r.item);
         reindexQuestions();
+        questionsRevision++;
         saveQuestions();
         render();
       }
@@ -2507,21 +3493,18 @@
       if (currentCourse !== "all" && normalizeCourseName(item.course) !== currentCourse) {
         return false;
       }
-      if (currentChapter !== "all" && normalizeChapterName(item.chapter) !== currentChapter) {
+      if (selectedChapters.size > 0 && !selectedChapters.has(normalizeChapterName(item.chapter))) {
         return false;
       }
-      if (currentFilter === "星號收藏" && !starredKeys.has(getQuestionStableKey(item))) return false;
-      if (currentFilter === "錯題本" && !wrongKeys.has(getQuestionStableKey(item))) return false;
-      if (currentFilter === "陣列探測" && !item.isArrayProbe) return false;
-      if (currentFilter === "待補答案" && item.answers && item.answers.length > 0) return false;
-      if (
-        currentFilter !== "all" &&
-        currentFilter !== "星號收藏" &&
-        currentFilter !== "錯題本" &&
-        currentFilter !== "陣列探測" &&
-        currentFilter !== "待補答案" &&
-        item.type !== currentFilter
-      ) {
+      if (selectedTypes.size > 0 && !selectedTypes.has(item.type)) {
+        return false;
+      }
+      if (selectedTags.has("星號收藏") && !starredKeys.has(getQuestionStableKey(item))) return false;
+      if (selectedTags.has("錯題本") && !wrongKeys.has(getQuestionStableKey(item))) return false;
+      if (selectedTags.has("陣列探測") && !item.isArrayProbe) return false;
+      if (selectedTags.has("待補答案") && item.answers && item.answers.length > 0) return false;
+      // 測驗模式自動略過「待補答案」題目（除非使用者明確勾選「待補答案」）
+      if (isQuizMode && !selectedTags.has("待補答案") && (!item.answers || item.answers.length === 0)) {
         return false;
       }
       return true;
@@ -2538,6 +3521,12 @@
       const hasOptions = Boolean(item.options && item.options.length > 0);
       const hasInlineBlanks = !hasOptions && getBlankTokenRegex(item.question || "").test(item.question || "");
       const isStarred = starredKeys.has(getQuestionStableKey(item));
+      const isFlagged = quizState.flaggedIds.has(item.id);
+      const isRevealed = isQuizMode && quizState.revealedIds.has(item.id);
+      const savedQuizResult = isQuizMode ? quizState.results.get(item.id) || "" : "";
+      const savedUserAns = isQuizMode ? quizState.userAnswers.get(item.id) || {} : {};
+      const selectedOrigSet = new Set(Array.isArray(savedUserAns.selectedIndices) ? savedUserAns.selectedIndices : []);
+      const fillEval = isRevealed && !hasOptions ? evaluateQuizItem(item) : null;
       const typeBadgeClass =
         item.type === "多選題"
           ? "badge-type-multi"
@@ -2569,18 +3558,26 @@
         : "";
 
       const correctLetters = [];
+      const optionOrder = hasOptions ? getQuestionOptionOrder(item) : [];
       const optionsHtml = hasOptions
         ? `
           <ul class="options-list">
-            ${item.options
-              .map((opt, idx) => {
+            ${optionOrder
+              .map((origIdx, dispIdx) => {
+                const opt = item.options[origIdx];
                 const isCorrect =
                   hasAnswers &&
                   isOptionMatchedByAnswers(opt, item.answers, item.options);
-                const tag = letters[idx] || String(idx + 1);
+                const isSelected = selectedOrigSet.has(origIdx);
+                const isWrongSelected = isRevealed && isSelected && !isCorrect;
+                const tag = letters[dispIdx] || String(dispIdx + 1);
                 if (isCorrect) correctLetters.push(tag);
+                const liCls = ["option-item"];
+                if (isCorrect) liCls.push("is-correct");
+                if (isSelected) liCls.push("is-selected");
+                if (isWrongSelected) liCls.push("is-wrong");
                 return `
-                  <li class="option-item ${isCorrect ? "is-correct" : ""}" data-option-idx="${idx}" data-correct="${isCorrect ? "1" : "0"}">
+                  <li class="${liCls.join(" ")}" data-option-idx="${dispIdx}" data-orig-idx="${origIdx}" data-correct="${isCorrect ? "1" : "0"}">
                     <span class="option-tag">${tag}</span>
                     <span class="option-text">${formatInlineCodeHtml(opt)}</span>
                     ${isCorrect ? '<span class="option-check" aria-hidden="true">✓</span>' : ""}
@@ -2591,6 +3588,34 @@
           </ul>
         `
         : "";
+
+      const fillControlsHtml = (revealLabel) => {
+        const expected = getExpectedFillAnswers(item);
+        const labels = getFillPlaceholderLabels(item, expected.length);
+        const savedVals = Array.isArray(savedUserAns.fillValues) ? savedUserAns.fillValues : [];
+        const inputsHtml = labels
+          .map((label, idx) => {
+            const val = savedVals[idx] ?? "";
+            const cls = ["fill-quiz-input"];
+            if (fillEval && Array.isArray(fillEval.fillStatuses) && idx < fillEval.fillStatuses.length) {
+              cls.push(fillEval.fillStatuses[idx] ? "is-input-correct" : "is-input-wrong");
+            }
+            return `<input type="text" class="${cls.join(" ")}" data-blank-idx="${idx}" value="${escapeHtml(val)}" placeholder="${escapeHtml(label)}" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(label)}"${isRevealed ? " readonly" : ""} />`;
+          })
+          .join("");
+        return `
+          <div class="quiz-actions-row is-fill-quiz">
+            <div class="fill-quiz-inputs">${inputsHtml}</div>
+            <div class="fill-quiz-btns">
+              <button class="btn btn-sm btn-primary" type="button" data-action="check-fill">核對答案</button>
+              <button class="reveal-btn" type="button" data-action="reveal">${revealLabel}</button>
+            </div>
+          </div>
+        `;
+      };
+
+      const quizResultBadgeText =
+        savedQuizResult === "correct" ? "✓ 答對" : savedQuizResult === "wrong" ? "✕ 答錯" : "";
 
       let answerSectionHtml = "";
       if (!hasAnswers) {
@@ -2614,7 +3639,7 @@
           </div>
           <div class="card-footer-bar">
             <div class="footer-answer-main">
-              <span class="quiz-result-badge" aria-live="polite"></span>
+              <span class="quiz-result-badge" aria-live="polite">${quizResultBadgeText}</span>
               <span class="footer-answer-summary">✓ 正解：<strong>${escapeHtml(summaryText)}</strong></span>
             </div>
             <div class="card-footer-actions">
@@ -2625,10 +3650,10 @@
         `;
       } else if (hasInlineBlanks) {
         answerSectionHtml = `
-          ${buildFillQuizControlsHtml(item, `顯示第 ${item.id} 題填充答案`)}
+          ${fillControlsHtml(`顯示第 ${item.id} 題填充答案`)}
           <div class="card-footer-bar">
             <div class="footer-answer-main">
-              <span class="quiz-result-badge" aria-live="polite"></span>
+              <span class="quiz-result-badge" aria-live="polite">${quizResultBadgeText}</span>
               <span class="footer-answer-summary">✓ 填空：<strong>${escapeHtml(compactFillAnswers(item).join(" / "))}</strong></span>
             </div>
             <div class="card-footer-actions">
@@ -2639,11 +3664,11 @@
         `;
       } else {
         answerSectionHtml = `
-          ${buildFillQuizControlsHtml(item, `顯示第 ${item.id} 題正確答案`)}
+          ${fillControlsHtml(`顯示第 ${item.id} 題正確答案`)}
           <div class="answer-box">
             <div class="answer-content">
               <div class="answer-label-row">
-                <span class="quiz-result-badge" aria-live="polite"></span>
+                <span class="quiz-result-badge" aria-live="polite">${quizResultBadgeText}</span>
                 <span class="answer-label">正確答案</span>
               </div>
               <div class="answer-values">
@@ -2664,8 +3689,12 @@
         ? `<figure class="question-figure"><img class="question-image" src="${escapeHtml(item.image)}" alt="題目附圖" loading="lazy" /></figure>`
         : "";
 
+      const cardClasses = ["card"];
+      if (isRevealed) cardClasses.push("revealed");
+      const quizResultAttr = savedQuizResult ? ` data-quiz-result="${savedQuizResult}"` : "";
+
       return `
-        <article class="card" data-id="${item.id}" data-type="${escapeHtml(item.type)}">
+        <article class="${cardClasses.join(" ")}" data-id="${item.id}" data-type="${escapeHtml(item.type)}"${quizResultAttr}>
           <div class="card-header">
             <div class="badges">
               <span class="badge badge-id">#${item.id}</span>
@@ -2677,6 +3706,14 @@
               ${pendingBadge}
             </div>
             <div class="card-tools">
+              <button
+                class="icon-btn flag-btn ${isFlagged ? "is-flagged" : ""}"
+                type="button"
+                data-action="flag"
+                data-id="${item.id}"
+                aria-pressed="${isFlagged}"
+                title="${isFlagged ? "取消待檢查標記" : "標記待檢查"}"
+              >🚩</button>
               <button
                 class="icon-btn star-btn ${isStarred ? "is-starred" : ""}"
                 type="button"
@@ -2716,6 +3753,10 @@
     }
 
     function appendNextRenderBatch(count = RENDER_BATCH_SIZE) {
+      if (isQuizMode && quizPrefs.view === "focus") {
+        if (loadMoreBar) loadMoreBar.hidden = true;
+        return;
+      }
       if (!activeRenderContext || activeRenderedCount >= activeRenderedList.length) {
         updateLoadMoreBar();
         return;
@@ -2800,12 +3841,10 @@
       if (arrayProbeFilterPill) {
         arrayProbeFilterPill.hidden = !hasArrayProbe;
       }
-      if (!hasArrayProbe && currentFilter === "陣列探測") {
-        currentFilter = "all";
-        filterPills.querySelectorAll(".pill").forEach((p) => {
-          p.setAttribute("aria-pressed", String(p.dataset.filter === "all"));
-        });
+      if (!hasArrayProbe && selectedTags.has("陣列探測")) {
+        selectedTags.delete("陣列探測");
       }
+      syncFilterPillsUI();
 
       if (starredFilterPill) {
         starredFilterPill.textContent = starredCount > 0 ? `⭐ 收藏 (${starredCount})` : "⭐ 收藏";
@@ -2816,7 +3855,7 @@
       if (headerTitle) {
         headerTitle.textContent = `${currentCourse}題庫`;
       }
-      headerSubtitle.innerHTML = `「${escapeHtml(currentCourse)}」共 ${currentCourseCount} 題（${currentChapterCount} 個章節）｜支援章節篩選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題`;
+      headerSubtitle.innerHTML = `「${escapeHtml(currentCourse)}」共 ${currentCourseCount} 題（${currentChapterCount} 個章節）｜支援章節／題型多選、多關鍵字搜尋與 <kbd class="kbd">Ctrl+V</kbd> 貼上截圖查題`;
       document.title = `${currentCourse}題庫`;
 
       const rawQuery = searchInput.value.trim();
@@ -2863,7 +3902,7 @@
       const hasHiddenMatches =
         isMatchMode &&
         matchedTotalCount > filtered.length &&
-        (currentChapter !== "all" || currentFilter !== "all");
+        getActiveFilterCount() > 0;
 
       ocrActiveBanner.hidden = !isMatchMode;
       if (usedSmartSearch && activeScoreMap) {
@@ -2892,43 +3931,109 @@
         filtered.sort((a, b) => (shuffleSeedOrder.get(a.id) ?? a.id) - (shuffleSeedOrder.get(b.id) ?? b.id));
       }
 
-      const totalBeforeLimit = filtered.length;
-      if (isQuizMode && quizLimit > 0 && filtered.length > 0) {
-        const scopeSig = `${currentCourse}|${currentChapter}|${currentFilter}|${rawQuery}|${useOcrMode ? "ocr" : usedSmartSearch ? "smart" : ""}|${quizLimit}|${filtered.length}`;
-        const idMap = new Map(filtered.map((q) => [q.id, q]));
-        let sampled = Array.isArray(quizSampleIds) && quizSampleScopeSig === scopeSig
-          ? quizSampleIds.map((id) => idMap.get(id)).filter(Boolean)
-          : [];
-        if (sampled.length === 0) {
-          const pool = filtered.map((q) => q.id);
-          for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [pool[i], pool[j]] = [pool[j], pool[i]];
+      let totalBeforeLimit = filtered.length;
+      if (isQuizMode) {
+        const allIdMap = new Map(questions.map((q) => [q.id, q]));
+        const hasOverride = Array.isArray(quizState.overrideIds) && quizState.overrideIds.length > 0;
+        if (hasOverride) {
+          const overrideItems = quizState.overrideIds.map((id) => allIdMap.get(id)).filter(Boolean);
+          const overrideSig = `override:${quizState.overrideIds.join(",")}|${quizPrefs.shuffleOptions ? 1 : 0}|r${questionsRevision}`;
+          if (quizState.scopeSig !== overrideSig || quizState.poolIds.length === 0) {
+            quizState.poolIds = overrideItems.map((q) => q.id);
+            quizState.scopeSig = overrideSig;
+            quizState.optionOrderMap.clear();
+            quizState.totalPoolBeforeLimit = overrideItems.length;
+            quizState.activeScopeLabel = buildQuizScopeSummary();
+            startQuizTimer();
           }
-          quizSampleIds = pool.slice(0, Math.min(quizLimit, pool.length));
-          quizSampleScopeSig = scopeSig;
-          quizSessionResults.clear();
-          sampled = quizSampleIds.map((id) => idMap.get(id)).filter(Boolean);
+          totalBeforeLimit = overrideItems.length;
+          filtered = overrideItems;
+        } else {
+          const chapSig = [...selectedChapters].sort().join(",");
+          const typeSig = [...selectedTypes].sort().join(",");
+          const tagSig = [...selectedTags].sort().join(",");
+          const scopeSig = `${currentCourse}|${chapSig}|${typeSig}|${tagSig}|${rawQuery}|${useOcrMode ? "ocr" : usedSmartSearch ? "smart" : ""}|${quizPrefs.limit}|${quizPrefs.priority}|${quizPrefs.shuffleOptions ? 1 : 0}|${isShuffled ? "shuf" : "ord"}|r${questionsRevision}`;
+          if (quizState.scopeSig !== scopeSig) {
+            let pool = filtered.map((q) => q.id);
+            totalBeforeLimit = pool.length;
+            if (quizPrefs.limit > 0) {
+              if (quizPrefs.priority === "wrong-first") {
+                const wrongPool = shuffleArrayInPlace(
+                  pool.filter((id) => wrongKeys.has(getQuestionStableKey(allIdMap.get(id))))
+                );
+                const otherPool = shuffleArrayInPlace(
+                  pool.filter((id) => !wrongKeys.has(getQuestionStableKey(allIdMap.get(id))))
+                );
+                pool = [...wrongPool, ...otherPool].slice(0, quizPrefs.limit);
+              } else {
+                pool = shuffleArrayInPlace([...pool]).slice(0, quizPrefs.limit);
+              }
+            } else if (quizPrefs.priority === "wrong-first") {
+              const wrongPool = pool.filter((id) => wrongKeys.has(getQuestionStableKey(allIdMap.get(id))));
+              const otherPool = pool.filter((id) => !wrongKeys.has(getQuestionStableKey(allIdMap.get(id))));
+              pool = [...wrongPool, ...otherPool];
+            }
+            quizState.poolIds = pool;
+            quizState.scopeSig = scopeSig;
+            quizState.totalPoolBeforeLimit = totalBeforeLimit;
+            quizState.optionOrderMap.clear();
+            quizState.userAnswers.clear();
+            quizState.revealedIds.clear();
+            quizState.flaggedIds.clear();
+            quizState.results.clear();
+            quizState.examSubmitted = false;
+            quizState.reviewFilter = "all";
+            quizState.focusIndex = 0;
+            quizState.timerElapsedSec = 0;
+            quizState.timerPaused = false;
+            quizState.sessionRecorded = false;
+            quizState.activeScopeLabel = buildQuizScopeSummary();
+            startQuizTimer();
+          } else {
+            totalBeforeLimit = quizState.totalPoolBeforeLimit || filtered.length;
+          }
+          filtered = quizState.poolIds.map((id) => allIdMap.get(id)).filter(Boolean);
         }
-        filtered = sampled;
-      } else if (!isQuizMode || quizLimit === 0) {
-        quizSampleIds = null;
-        quizSampleScopeSig = "";
+      } else {
+        stopQuizTimer();
+        quizState.poolIds = [];
+        quizState.scopeSig = "";
+        quizState.overrideIds = null;
+        quizState.totalPoolBeforeLimit = 0;
       }
 
       lastRenderedQuizTotal = filtered.length;
+
+      let displayList = filtered;
+      if (isQuizMode && quizState.reviewFilter === "wrong") {
+        displayList = filtered.filter(
+          (item) =>
+            quizState.results.get(item.id) === "wrong" ||
+            (quizState.revealedIds.has(item.id) && quizState.results.get(item.id) !== "correct")
+        );
+      } else if (isQuizMode && quizState.reviewFilter === "flagged") {
+        displayList = filtered.filter((item) => quizState.flaggedIds.has(item.id));
+      }
+
       updateQuizStatsUI({ skipWrongPill: true });
 
       const courseScopedTotal = currentCourseCount;
       const limitNote =
-        isQuizMode && quizLimit > 0 && totalBeforeLimit > filtered.length
-          ? `（自 ${totalBeforeLimit} 題隨機抽 ${filtered.length} 題）`
+        isQuizMode && quizPrefs.limit > 0 && totalBeforeLimit > filtered.length && !quizState.overrideIds
+          ? `（自 ${totalBeforeLimit} 題${quizPrefs.priority === "wrong-first" ? "錯題優先" : "隨機"}抽 ${filtered.length} 題）`
           : "";
-      resultCount.innerHTML = `顯示 <strong>${filtered.length}</strong> / ${courseScopedTotal} 題${
+      const reviewNote =
+        isQuizMode && quizState.reviewFilter === "wrong"
+          ? `・僅看錯題 ${displayList.length} 題`
+          : isQuizMode && quizState.reviewFilter === "flagged"
+            ? `・僅看標記 ${displayList.length} 題`
+            : "";
+      resultCount.innerHTML = `顯示 <strong>${displayList.length}</strong> / ${courseScopedTotal} 題${
         usedFuzzySearch ? "（容錯模糊匹配）" : usedSmartSearch ? "（智慧相似度匹配）" : ""
-      }${limitNote}`;
+      }${limitNote}${reviewNote}`;
 
-      questionList.classList.toggle("is-single-result", filtered.length === 1);
+      const isFocusView = isQuizMode && quizPrefs.view === "focus";
+      questionList.classList.toggle("is-single-result", displayList.length === 1 || isFocusView);
 
       const syncAutoCollapseAfterRender = () => {
         if (!isScrollAutoCollapsed) return;
@@ -2940,12 +4045,14 @@
         }
       };
 
-      if (filtered.length === 0) {
+      if (displayList.length === 0) {
+        if (isQuizMode && quizState.poolIds.length === 0) stopQuizTimer();
         if (CSS.highlights) CSS.highlights.clear();
         activeRenderedList = [];
         activeRenderedCount = 0;
         activeRenderContext = null;
         updateLoadMoreBar();
+        renderQuizFocusUI([]);
         const isCourseEmpty =
           currentCourse !== "all" &&
           !isMatchMode &&
@@ -2956,15 +4063,19 @@
             <p>${
               isCourseEmpty
                 ? `目前「${escapeHtml(currentCourse)}」尚未收錄題目，可點右上角「＋ 新增／匯入題目」或直接傳截圖整理加入！`
-                : hasHiddenMatches
-                  ? `已比對到 ${matchedTotalCount} 題相近題目，但被目前的章節／題型篩選隱藏，可點擊上方「切換至全部範圍檢視」按鈕查看。`
-                  : useOcrMode
-                    ? "截圖辨識文字在現有題庫中找不到相近題目，請改用上方關鍵字標籤或手動輸入關鍵字搜尋。"
-                    : currentFilter === "星號收藏"
-                      ? "目前尚未加入任何星號收藏題目，點擊題目卡片右上角的 ☆ 即可收藏！"
-                      : currentFilter === "錯題本"
-                        ? "目前錯題本是空的，表現很棒！"
-                        : "找不到符合條件的題目，請試著更換關鍵字或切換分類。"
+                : isQuizMode && quizState.reviewFilter === "wrong"
+                  ? "太棒了！目前本輪沒有答錯的題目。"
+                  : isQuizMode && quizState.reviewFilter === "flagged"
+                    ? "目前沒有標記待檢查的題目。"
+                    : hasHiddenMatches
+                      ? `已比對到 ${matchedTotalCount} 題相近題目，但被目前的章節／題型篩選隱藏，可點擊上方「切換至全部範圍檢視」按鈕查看。`
+                      : useOcrMode
+                        ? "截圖辨識文字在現有題庫中找不到相近題目，請改用上方關鍵字標籤或手動輸入關鍵字搜尋。"
+                        : selectedTags.has("星號收藏")
+                          ? "目前條件下找不到星號收藏題目，點擊題目卡片右上角的 ☆ 即可收藏！"
+                          : selectedTags.has("錯題本")
+                            ? "目前條件下錯題本是空的，表現很棒！"
+                            : "找不到符合條件的題目，請試著更換關鍵字或重設篩選條件。"
             }</p>
           </div>
         `;
@@ -2972,7 +4083,7 @@
         return;
       }
 
-      activeRenderedList = filtered;
+      activeRenderedList = displayList;
       activeRenderedCount = 0;
       activeRenderContext = {
         letters: ["A", "B", "C", "D", "E", "F"],
@@ -2982,7 +4093,12 @@
         activeHighlightTerms
       };
       questionList.innerHTML = "";
-      appendNextRenderBatch(RENDER_BATCH_SIZE);
+      if (isFocusView) {
+        renderCurrentFocusCard();
+      } else {
+        renderQuizFocusUI([]);
+        appendNextRenderBatch(RENDER_BATCH_SIZE);
+      }
       syncAutoCollapseAfterRender();
     }
 
@@ -3019,7 +4135,11 @@
       manageDialogTitle.textContent = "新增／匯入題目";
       singleForm.reset();
       const activeCourse = currentCourse !== "all" ? currentCourse : DEFAULT_COURSE_NAME;
-      const activeCh = currentChapter !== "all" ? currentChapter : DEFAULT_CHAPTER_NAME;
+      const courseChapters = getAllChapters(activeCourse);
+      const activeCh =
+        selectedChapters.size === 1
+          ? [...selectedChapters][0]
+          : courseChapters[0] || DEFAULT_CHAPTER_NAME;
       batchCourse.value = activeCourse;
       singleCourse.value = activeCourse;
       batchChapter.value = activeCh;
@@ -4188,6 +5308,8 @@
           target.options = opts;
           target.answers = ans;
           invalidateSearchTextCache(target);
+          questionsRevision++;
+          quizState.optionOrderMap.delete(target.id);
           saveQuestions();
           render();
           if (batchLookupDialog?.open && batchLookupSourceItems.length > 0) {
@@ -4407,6 +5529,10 @@
       );
       if (!ok) return false;
       questions = structuredClone(DEFAULT_QUESTIONS);
+      questionsRevision++;
+      if (isQuizMode) {
+        resetQuizSessionState({ keepOverride: false, restartTimer: false });
+      }
       try {
         localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
         localStorage.setItem(DEFAULT_SYNC_DISMISSED_KEY, DEFAULT_SYNC_VERSION);
@@ -4491,10 +5617,22 @@
           if (removed > 0) questions = kept;
         }
         reindexQuestions();
+        questionsRevision++;
         saveQuestions();
-        if (currentCourse === oldCourse && currentChapter === oldChapter) {
-          currentCourse = nextCourse;
-          currentChapter = nextChapter;
+        if (currentCourse === oldCourse && selectedChapters.has(oldChapter)) {
+          if (nextCourse !== oldCourse) {
+            currentCourse = nextCourse;
+            selectedChapters.clear();
+            selectedChapters.add(nextChapter);
+            try {
+              localStorage.setItem(COURSE_KEY, nextCourse);
+            } catch {}
+            syncCourseUrlParam(nextCourse);
+            bindCourseScopedSets();
+          } else {
+            selectedChapters.delete(oldChapter);
+            selectedChapters.add(nextChapter);
+          }
         }
         render();
         renderBackupStatusCard();
@@ -4513,10 +5651,14 @@
         questions = questions.filter(
           (q) => !(normalizeCourseName(q.course) === oldCourse && normalizeChapterName(q.chapter) === oldChapter)
         );
-        if (currentChapter === oldChapter && (currentCourse === "all" || currentCourse === oldCourse)) {
-          currentChapter = "all";
+        if (selectedChapters.has(oldChapter) && (currentCourse === "all" || currentCourse === oldCourse)) {
+          selectedChapters.delete(oldChapter);
         }
         reindexQuestions();
+        questionsRevision++;
+        if (isQuizMode) {
+          resetQuizSessionState({ keepOverride: false, restartTimer: false });
+        }
         saveQuestions();
         render();
         renderBackupStatusCard();
@@ -4539,18 +5681,56 @@
     }
 
     // 題目卡片事件委派
+    questionList.addEventListener("input", (e) => {
+      const inp = e.target.closest(".fill-quiz-input");
+      if (!inp || !isQuizMode) return;
+      const card = inp.closest(".card");
+      if (!card || card.classList.contains("revealed")) return;
+      const id = Number(card.dataset.id);
+      const item = questions.find((q) => q.id === id);
+      const wasAnswered = isQuizItemAnswered(item);
+      const values = [...card.querySelectorAll(".fill-quiz-input")].map((el) => el.value);
+      const prev = quizState.userAnswers.get(id) || {};
+      quizState.userAnswers.set(id, { ...prev, fillValues: values });
+      const nowAnswered = isQuizItemAnswered(item);
+      if (quizPrefs.mode === "exam" && !quizState.examSubmitted && wasAnswered !== nowAnswered) {
+        updateQuizStatsUI({ skipWrongPill: true });
+        if (quizPrefs.view === "focus") renderQuizFocusUI(activeRenderedList);
+      }
+    });
+
     questionList.addEventListener("click", (e) => {
+      const flagBtn = e.target.closest('[data-action="flag"]');
+      if (flagBtn) {
+        toggleFlagQuestion(Number(flagBtn.dataset.id));
+        return;
+      }
+
       const revealBtn = e.target.closest('[data-action="reveal"]');
       if (revealBtn) {
         const card = revealBtn.closest(".card");
         if (!card) return;
+        const id = Number(card.dataset.id);
         setCardQuizResult(card, "");
         card.classList.add("revealed");
+        card.querySelectorAll(".fill-quiz-input").forEach((inp) => inp.setAttribute("readonly", ""));
+        quizState.revealedIds.add(id);
+        if (
+          quizPrefs.mode === "instant" &&
+          quizState.poolIds.length > 0 &&
+          quizState.revealedIds.size === quizState.poolIds.length
+        ) {
+          stopQuizTimer();
+        }
+        updateQuizStatsUI();
+        if (quizPrefs.view === "focus") renderQuizFocusUI(activeRenderedList);
+        if (quizPrefs.mode === "instant") maybeFinishInstantQuiz();
         return;
       }
 
       const retryBtn = e.target.closest('[data-action="retry-card"]');
       if (retryBtn) {
+        if (quizPrefs.mode === "exam" && quizState.examSubmitted) return;
         const card = retryBtn.closest(".card");
         if (!card) return;
         const id = Number(card.dataset.id);
@@ -4562,51 +5742,61 @@
         const fillInputs = [...card.querySelectorAll(".fill-quiz-input")];
         fillInputs.forEach((inp) => {
           inp.value = "";
+          inp.removeAttribute("readonly");
           inp.classList.remove("is-input-correct", "is-input-wrong");
         });
         if (fillInputs[0]) fillInputs[0].focus();
-        if (quizSessionResults.delete(id)) updateQuizStatsUI();
+        quizState.revealedIds.delete(id);
+        quizState.userAnswers.delete(id);
+        quizState.results.delete(id);
+        updateQuizStatsUI();
+        if (quizPrefs.view === "focus") renderQuizFocusUI(activeRenderedList);
         return;
       }
 
       const checkFillBtn = e.target.closest('[data-action="check-fill"]');
       if (checkFillBtn) {
         const card = checkFillBtn.closest(".card");
-        if (!card) return;
+        if (!card || card.classList.contains("revealed")) return;
         const id = Number(card.dataset.id);
         const item = questions.find((q) => q.id === id);
         if (!item) return;
-        const expected = getExpectedFillAnswers(item);
         const inputs = [...card.querySelectorAll(".fill-quiz-input")];
-        const normFill = (val) => String(val || "").trim().replace(/\s+/g, " ");
-
-        let allCorrect = expected.length > 0 && inputs.length === expected.length;
+        const values = inputs.map((el) => el.value);
+        if (!values.some((v) => String(v || "").trim().length > 0)) {
+          showToast("請先輸入答案，或點擊「顯示答案」");
+          inputs[0]?.focus();
+          return;
+        }
+        quizState.userAnswers.set(id, { fillValues: values });
+        const evalRes = evaluateQuizItem(item);
         inputs.forEach((inp, idx) => {
-          const userNorm = normFill(inp.value);
-          const rawExp = String(expected[idx] ?? "");
-          const candidates = rawExp.includes("|")
-            ? rawExp.split("|").map(normFill).filter(Boolean)
-            : [normFill(rawExp)];
-          const ok = userNorm.length > 0 && candidates.includes(userNorm);
+          const ok = Boolean(evalRes.fillStatuses[idx]);
           inp.classList.toggle("is-input-correct", ok);
           inp.classList.toggle("is-input-wrong", !ok);
-          if (!ok) allCorrect = false;
+          inp.setAttribute("readonly", "");
         });
-
-        const result = allCorrect ? "correct" : "wrong";
-        setCardQuizResult(card, result);
+        setCardQuizResult(card, evalRes.result);
         card.classList.add("revealed");
-        recordQuizOutcome(item, result);
+        recordQuizOutcome(item, evalRes.result);
         return;
       }
 
       const checkMultiBtn = e.target.closest('[data-action="check-multi"]');
       if (checkMultiBtn) {
         const card = checkMultiBtn.closest(".card");
-        if (!card) return;
+        if (!card || card.classList.contains("revealed")) return;
         const id = Number(card.dataset.id);
         const item = questions.find((q) => q.id === id);
         const selected = [...card.querySelectorAll(".option-item.is-selected")];
+        if (selected.length === 0) {
+          showToast("請先點選至少一個選項，或點擊「顯示答案」");
+          return;
+        }
+        const selectedOrigIndices = selected
+          .map((li) => Number(li.dataset.origIdx))
+          .filter((n) => !Number.isNaN(n));
+        quizState.userAnswers.set(id, { selectedIndices: selectedOrigIndices });
         const correctItems = [...card.querySelectorAll('.option-item[data-correct="1"]')];
         selected.forEach((li) => {
           if (li.dataset.correct !== "1") li.classList.add("is-wrong");
@@ -4642,7 +5832,7 @@
         if (starredFilterPill) {
           starredFilterPill.textContent = starredCount > 0 ? `⭐ 收藏 (${starredCount})` : "⭐ 收藏";
         }
-        if (currentFilter === "星號收藏") render();
+        if (!isQuizMode && selectedTags.has("星號收藏")) render();
         return;
       }
 
@@ -4650,13 +5840,31 @@
       if (optItem && isQuizMode) {
         const card = optItem.closest(".card");
         if (!card || card.classList.contains("revealed")) return;
+        const id = Number(card.dataset.id);
+        const origIdx = Number(optItem.dataset.origIdx);
+        const examPending = quizPrefs.mode === "exam" && !quizState.examSubmitted;
+
         if (card.dataset.type === "多選題") {
           optItem.classList.toggle("is-selected");
+          const selectedOrigIndices = [...card.querySelectorAll(".option-item.is-selected")]
+            .map((li) => Number(li.dataset.origIdx))
+            .filter((n) => !Number.isNaN(n));
+          quizState.userAnswers.set(id, { selectedIndices: selectedOrigIndices });
+          if (examPending) {
+            updateQuizStatsUI({ skipWrongPill: true });
+            if (quizPrefs.view === "focus") renderQuizFocusUI(activeRenderedList);
+          }
         } else {
           card.querySelectorAll(".option-item.is-selected, .option-item.is-wrong").forEach((li) => {
             li.classList.remove("is-selected", "is-wrong");
           });
           optItem.classList.add("is-selected");
+          quizState.userAnswers.set(id, { selectedIndices: [origIdx] });
+          if (examPending) {
+            updateQuizStatsUI({ skipWrongPill: true });
+            if (quizPrefs.view === "focus") renderQuizFocusUI(activeRenderedList);
+            return;
+          }
           const isCorrect = optItem.dataset.correct === "1";
           if (!isCorrect) {
             optItem.classList.add("is-wrong");
@@ -4664,7 +5872,6 @@
           const result = isCorrect ? "correct" : "wrong";
           setCardQuizResult(card, result);
           card.classList.add("revealed");
-          const id = Number(card.dataset.id);
           const item = questions.find((q) => q.id === id);
           if (item) recordQuizOutcome(item, result);
         }
@@ -4708,6 +5915,7 @@
         );
         if (!confirmed) return;
         questions = questions.filter((q) => q.id !== id);
+        questionsRevision++;
         reindexQuestions();
         saveQuestions();
         render();
@@ -5114,6 +6322,7 @@
       }
 
       searchInput.value = "";
+      quizState.overrideIds = null;
       ocrScoreMap = scoreMap;
       ocrHighlightTerms = keywords.slice(0, 5);
 
@@ -5437,12 +6646,7 @@
     });
 
     ocrShowAllScopeBtn?.addEventListener("click", () => {
-      currentChapter = "all";
-      currentFilter = "all";
-      filterPills.querySelectorAll(".pill").forEach((p) => {
-        p.setAttribute("aria-pressed", String(p.dataset.filter === "all"));
-      });
-      render();
+      resetAllFilters();
     });
 
     ocrEditTextBtn?.addEventListener("click", () => {
@@ -5462,6 +6666,7 @@
       }
       if (searchInput.value.trim()) {
         ocrScoreMap = null;
+        quizState.overrideIds = null;
       }
       if (immediate || !searchInput.value.trim()) {
         render();
@@ -5506,28 +6711,50 @@
     chapterPills.addEventListener("click", (e) => {
       const btn = e.target.closest(".pill");
       if (!btn) return;
-      currentChapter = btn.dataset.chapter || "all";
+      const ch = btn.dataset.chapter || "all";
+      if (ch === "all") {
+        selectedChapters.clear();
+      } else if (selectedChapters.has(ch)) {
+        selectedChapters.delete(ch);
+      } else {
+        selectedChapters.add(ch);
+      }
+      quizState.overrideIds = null;
+      syncFilterPillsUI();
       render();
     });
 
     filterPills.addEventListener("click", (e) => {
       const btn = e.target.closest(".pill");
       if (!btn) return;
-      currentFilter = btn.dataset.filter;
-      filterPills.querySelectorAll(".pill").forEach((p) => {
-        p.setAttribute("aria-pressed", String(p === btn));
-      });
+      if (btn.dataset.filterReset === "all") {
+        selectedTypes.clear();
+        selectedTags.clear();
+      } else {
+        const val = btn.dataset.filter || "";
+        const kind = btn.dataset.filterKind;
+        const targetSet = kind === "type" ? selectedTypes : kind === "tag" ? selectedTags : null;
+        if (targetSet && val) {
+          if (targetSet.has(val)) targetSet.delete(val);
+          else targetSet.add(val);
+        }
+      }
+      quizState.overrideIds = null;
+      syncFilterPillsUI();
       render();
+    });
+
+    resetFiltersBtn?.addEventListener("click", () => {
+      quizState.overrideIds = null;
+      resetAllFilters();
+      showToast("已重設所有篩選條件");
     });
 
     toggleQuizBtn.addEventListener("click", () => {
       isQuizMode = !isQuizMode;
-      document.body.classList.toggle("quiz-mode", isQuizMode);
       toggleQuizBtn.setAttribute("aria-pressed", String(isQuizMode));
       toggleQuizBtn.textContent = isQuizMode ? "顯示全部答案" : "隱藏答案（測驗模式）";
-      quizSessionResults.clear();
-      quizSampleIds = null;
-      quizSampleScopeSig = "";
+      resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
       render();
     });
 
@@ -5543,24 +6770,88 @@
       const nextEmpty = inputs.slice(idx + 1).find((el) => !el.value.trim());
       if (nextEmpty) {
         nextEmpty.focus();
+      } else if (card.classList.contains("revealed") || inp.hasAttribute("readonly")) {
+        if (quizPrefs.view === "focus" && quizState.focusIndex < activeRenderedList.length - 1) {
+          jumpToFocusQuestion(quizState.focusIndex + 1);
+        }
+        return;
+      } else if (quizPrefs.mode === "exam" && !quizState.examSubmitted) {
+        if (quizPrefs.view === "focus" && quizState.focusIndex < activeRenderedList.length - 1) {
+          jumpToFocusQuestion(quizState.focusIndex + 1);
+        }
       } else {
         card.querySelector('[data-action="check-fill"]')?.click();
       }
     });
 
-    quizLimitSelect?.addEventListener("change", () => {
-      quizLimit = Number(quizLimitSelect.value) || 0;
-      quizSampleIds = null;
-      quizSampleScopeSig = "";
-      quizSessionResults.clear();
+    quizTimerBtn?.addEventListener("click", () => {
+      if (!isQuizMode || quizState.examSubmitted || quizState.sessionRecorded) return;
+      quizState.timerPaused = !quizState.timerPaused;
+      if (quizState.timerPaused) stopQuizTimer();
+      else startQuizTimer();
+      updateQuizTimerUI();
+      showToast(quizState.timerPaused ? "計時已暫停" : "計時已繼續");
+    });
+
+    quizModeInstantBtn?.addEventListener("click", () => {
+      if (quizPrefs.mode === "instant") return;
+      if (isQuizMode && !quizState.examSubmitted && hasAnyQuizProgress()) {
+        if (!window.confirm("切換為「即時練習」將重置本輪作答進度，確定要切換嗎？")) return;
+      }
+      quizPrefs.mode = "instant";
+      saveQuizPrefs();
+      resetQuizSessionState({ keepOverride: true, restartTimer: isQuizMode });
       render();
     });
 
+    quizModeExamBtn?.addEventListener("click", () => {
+      if (quizPrefs.mode === "exam") return;
+      if (isQuizMode && hasAnyQuizProgress()) {
+        if (!window.confirm("切換為「模擬考」將重置本輪作答進度，確定要切換嗎？")) return;
+      }
+      quizPrefs.mode = "exam";
+      saveQuizPrefs();
+      resetQuizSessionState({ keepOverride: true, restartTimer: isQuizMode });
+      render();
+    });
+
+    quizViewListBtn?.addEventListener("click", () => {
+      if (quizPrefs.view === "list") return;
+      quizPrefs.view = "list";
+      saveQuizPrefs();
+      render();
+    });
+
+    quizViewFocusBtn?.addEventListener("click", () => {
+      if (quizPrefs.view === "focus") return;
+      quizPrefs.view = "focus";
+      saveQuizPrefs();
+      render();
+    });
+
+    quizLimitSelect?.addEventListener("change", () => {
+      quizPrefs.limit = Math.max(0, Math.floor(Number(quizLimitSelect.value) || 0));
+      saveQuizPrefs();
+      resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
+      render();
+    });
+
+    quizReviewFilterSelect?.addEventListener("change", () => {
+      quizState.reviewFilter = quizReviewFilterSelect.value || "all";
+      quizState.focusIndex = 0;
+      render();
+    });
+
+    quizSubmitExamBtn?.addEventListener("click", () => submitExam({ auto: false }));
+    quizFooterSubmitBtn?.addEventListener("click", () => submitExam({ auto: false }));
+    quizOpenSummaryBtn?.addEventListener("click", () => openQuizSummaryDialog());
+    quizOpenSettingsBtn?.addEventListener("click", () => openQuizSettingsDialog());
+    quizOpenHistoryBtn?.addEventListener("click", () => openQuizHistoryDialog());
+
     quizResampleBtn?.addEventListener("click", () => {
-      quizSampleIds = null;
-      quizSampleScopeSig = "";
-      quizSessionResults.clear();
-      if (quizLimit === 0) {
+      quizState.overrideIds = null;
+      resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
+      if (quizPrefs.limit === 0) {
         isShuffled = true;
         rebuildShuffleOrder();
         if (toggleShuffleBtn) {
@@ -5573,20 +6864,120 @@
     });
 
     quizResetSessionBtn?.addEventListener("click", () => {
-      quizSessionResults.clear();
-      document.querySelectorAll("#questionList .card").forEach((c) => {
-        c.classList.remove("revealed");
-        setCardQuizResult(c, "");
-        c.querySelectorAll(".option-item.is-selected, .option-item.is-wrong").forEach((li) => {
-          li.classList.remove("is-selected", "is-wrong");
-        });
-        c.querySelectorAll(".fill-quiz-input").forEach((inp) => {
-          inp.value = "";
-          inp.classList.remove("is-input-correct", "is-input-wrong");
-        });
+      resetQuizSessionState({ keepOverride: true, keepPool: true, restartTimer: isQuizMode });
+      render();
+      showToast("已重設本輪作答紀錄");
+    });
+
+    quizNavGrid?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-nav-idx]");
+      if (!btn) return;
+      jumpToFocusQuestion(Number(btn.dataset.navIdx));
+    });
+
+    quizToggleNavGridBtn?.addEventListener("click", () => {
+      quizNavGridCollapsed = !quizNavGridCollapsed;
+      renderQuizFocusUI(activeRenderedList);
+    });
+
+    [quizFocusFlagBtn, quizFocusFooterFlagBtn].forEach((btn) => {
+      btn?.addEventListener("click", () => {
+        const cur = activeRenderedList[quizState.focusIndex];
+        if (cur) toggleFlagQuestion(cur.id);
       });
-      updateQuizStatsUI();
-      showToast("已重設本次作答紀錄");
+    });
+
+    quizPrevBtn?.addEventListener("click", () => jumpToFocusQuestion(quizState.focusIndex - 1));
+    quizNextBtn?.addEventListener("click", () => jumpToFocusQuestion(quizState.focusIndex + 1));
+
+    // 測驗設定彈窗事件
+    closeQuizSettingsBtn?.addEventListener("click", () => quizSettingsDialog?.close());
+    quizSettingsDialog?.querySelectorAll("[data-timer-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (qsTimerMinutesInput) qsTimerMinutesInput.value = btn.dataset.timerPreset || "0";
+      });
+    });
+    resetQuizPrefsBtn?.addEventListener("click", () => {
+      qsModeSelect.value = DEFAULT_QUIZ_PREFS.mode;
+      qsViewSelect.value = DEFAULT_QUIZ_PREFS.view;
+      qsLimitInput.value = String(DEFAULT_QUIZ_PREFS.limit);
+      qsPrioritySelect.value = DEFAULT_QUIZ_PREFS.priority;
+      qsTimerMinutesInput.value = String(DEFAULT_QUIZ_PREFS.timerMinutes);
+      qsShuffleOptionsCheck.checked = DEFAULT_QUIZ_PREFS.shuffleOptions;
+      qsFillCaseInsensitiveCheck.checked = DEFAULT_QUIZ_PREFS.fillCaseInsensitive;
+    });
+    quizSettingsForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const next = {
+        mode: qsModeSelect.value === "exam" ? "exam" : "instant",
+        view: qsViewSelect.value === "focus" ? "focus" : "list",
+        limit: Math.max(0, Math.min(5000, Math.floor(Number(qsLimitInput.value) || 0))),
+        priority: qsPrioritySelect.value === "wrong-first" ? "wrong-first" : "random",
+        timerMinutes: Math.max(0, Math.min(240, Math.floor(Number(qsTimerMinutesInput.value) || 0))),
+        shuffleOptions: Boolean(qsShuffleOptionsCheck.checked),
+        fillCaseInsensitive: Boolean(qsFillCaseInsensitiveCheck.checked)
+      };
+      const needReset =
+        next.mode !== quizPrefs.mode ||
+        next.limit !== quizPrefs.limit ||
+        next.priority !== quizPrefs.priority ||
+        next.shuffleOptions !== quizPrefs.shuffleOptions ||
+        next.timerMinutes !== quizPrefs.timerMinutes;
+      quizPrefs = next;
+      saveQuizPrefs();
+      quizSettingsDialog?.close();
+      if (needReset) {
+        quizState.overrideIds = null;
+        resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
+      }
+      render();
+      showToast("已套用測驗設定");
+    });
+
+    // 測驗結算總覽彈窗事件
+    closeQuizSummaryBtn?.addEventListener("click", () => quizSummaryDialog?.close());
+    summaryReviewWrongBtn?.addEventListener("click", () => {
+      quizSummaryDialog?.close();
+      quizState.reviewFilter = "wrong";
+      quizState.focusIndex = 0;
+      render();
+    });
+    summaryRetryWrongBtn?.addEventListener("click", () => {
+      const wrongIds = String(quizSummaryDialog?.dataset.wrongIds || "")
+        .split(",")
+        .map(Number)
+        .filter((n) => !Number.isNaN(n) && n > 0);
+      quizSummaryDialog?.close();
+      if (wrongIds.length === 0) return;
+      quizState.overrideIds = wrongIds;
+      resetQuizSessionState({ keepOverride: true, restartTimer: isQuizMode });
+      render();
+      showToast(`已開啟錯題重練（共 ${wrongIds.length} 題）`);
+    });
+    summaryViewAllBtn?.addEventListener("click", () => {
+      quizSummaryDialog?.close();
+      quizState.reviewFilter = "all";
+      quizState.focusIndex = 0;
+      render();
+    });
+    summaryNewRoundBtn?.addEventListener("click", () => {
+      quizSummaryDialog?.close();
+      quizState.overrideIds = null;
+      resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
+      render();
+      showToast("已開始新一輪測驗");
+    });
+
+    // 測驗歷史紀錄彈窗事件
+    closeQuizHistoryBtn?.addEventListener("click", () => quizHistoryDialog?.close());
+    doneQuizHistoryBtn?.addEventListener("click", () => quizHistoryDialog?.close());
+    clearQuizHistoryBtn?.addEventListener("click", () => {
+      const courseKey = normalizeCourseName(currentCourse);
+      if (!window.confirm(`確定要清空「${courseKey}」的所有測驗歷史紀錄嗎？`)) return;
+      quizHistoryByCourse.delete(courseKey);
+      saveQuizHistory();
+      openQuizHistoryDialog();
+      showToast("已清空本課程測驗紀錄");
     });
 
     clearWrongBankBtn?.addEventListener("click", () => {
@@ -5595,7 +6986,7 @@
       wrongKeys.clear();
       saveWrongKeys();
       updateWrongPillUI();
-      if (currentFilter === "錯題本") render();
+      if (selectedTags.has("錯題本")) render();
       showToast("已清空錯題本");
     });
 
@@ -5637,6 +7028,14 @@
       const y = window.scrollY || 0;
       if (backToTopBtn) {
         backToTopBtn.hidden = y <= 360;
+      }
+      if (isQuizMode && quizPrefs.view === "focus") {
+        if (isScrollAutoCollapsed && y < 40) {
+          isScrollAutoCollapsed = false;
+          isScrollExpandOverride = false;
+          syncFiltersCollapseUI();
+        }
+        return;
       }
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
       if (now < scrollCollapseLockUntil) return;
@@ -5781,7 +7180,11 @@
       const missingEntries = batchLookupResults.filter((r) => r.status === "missing");
       if (missingEntries.length === 0) return;
       const defaultCourse = currentCourse !== "all" ? currentCourse : DEFAULT_COURSE_NAME;
-      const defaultChapter = currentChapter !== "all" ? currentChapter : DEFAULT_CHAPTER_NAME;
+      const courseChapters = getAllChapters(defaultCourse);
+      const defaultChapter =
+        selectedChapters.size === 1
+          ? [...selectedChapters][0]
+          : courseChapters[0] || DEFAULT_CHAPTER_NAME;
       const inputCourse = window.prompt(
         `即將收錄 ${missingEntries.length} 題未命中新題（answers 欄位將一律留空 []）。\n請輸入所屬課程名稱：`,
         defaultCourse
@@ -5862,11 +7265,12 @@
           if (currentCourse !== targetCourse) {
             setCurrentCourse(targetCourse, { skipRender: true });
           }
-          currentChapter = "all";
-          currentFilter = "all";
-          filterPills.querySelectorAll(".pill").forEach((p) => {
-            p.setAttribute("aria-pressed", String(p.dataset.filter === "all"));
-          });
+          selectedChapters.clear();
+          selectedTypes.clear();
+          selectedTags.clear();
+          quizState.overrideIds = null;
+          quizState.reviewFilter = "all";
+          syncFilterPillsUI();
           ocrScoreMap = null;
           ocrHighlightTerms = [];
           if (searchInputTimer) {
@@ -5904,6 +7308,7 @@
           if (!ok) return;
           target.question = entry.examItem.question;
           invalidateSearchTextCache(target);
+          questionsRevision++;
           saveQuestions();
           render();
           refreshBatchLookupPreservingExpanded();
@@ -5943,18 +7348,80 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (manageDialog.open || batchLookupDialog.open || document.getElementById("cloudAuthDialog")?.open) return;
+      if (
+        manageDialog.open ||
+        batchLookupDialog.open ||
+        quizSettingsDialog?.open ||
+        quizSummaryDialog?.open ||
+        quizHistoryDialog?.open ||
+        document.getElementById("cloudAuthDialog")?.open
+      ) {
+        return;
+      }
       const tag = document.activeElement?.tagName;
       const isEditingField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
       if (e.key === "/" && !isEditingField) {
         e.preventDefault();
         searchInput.focus();
         searchInput.select();
-      } else if (e.key === "Escape" && (searchInput.value.trim() || ocrScoreMap)) {
+        return;
+      }
+      if (e.key === "Escape" && (searchInput.value.trim() || ocrScoreMap)) {
         searchInput.value = "";
         ocrScoreMap = null;
         ocrHighlightTerms = [];
         render();
+        return;
+      }
+
+      // 單題專注視圖快捷鍵（←/→ 切題、A–F / 1–6 作答、Enter 核對／下一題、M 標記）
+      if (isQuizMode && quizPrefs.view === "focus" && !isEditingField && activeRenderedList.length > 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          jumpToFocusQuestion(quizState.focusIndex - 1);
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          jumpToFocusQuestion(quizState.focusIndex + 1);
+          return;
+        }
+        if (e.key === "m" || e.key === "M") {
+          e.preventDefault();
+          const cur = activeRenderedList[quizState.focusIndex];
+          if (cur) toggleFlagQuestion(cur.id);
+          return;
+        }
+        const curCard = questionList.querySelector(".card");
+        if (!curCard) return;
+        const optKeys = ["a", "b", "c", "d", "e", "f"];
+        const lowerKey = e.key.toLowerCase();
+        let optDispIdx = -1;
+        if (/^[1-6]$/.test(e.key)) {
+          optDispIdx = Number(e.key) - 1;
+        } else if (optKeys.includes(lowerKey)) {
+          optDispIdx = optKeys.indexOf(lowerKey);
+        }
+        if (optDispIdx >= 0) {
+          const targetOpt = curCard.querySelector(`.option-item[data-option-idx="${optDispIdx}"]`);
+          if (targetOpt) {
+            e.preventDefault();
+            targetOpt.click();
+          }
+          return;
+        }
+        if (e.key === "Enter" && tag !== "BUTTON" && tag !== "A") {
+          const isRevealed = curCard.classList.contains("revealed");
+          const examPending = quizPrefs.mode === "exam" && !quizState.examSubmitted;
+          const checkMulti = curCard.querySelector('[data-action="check-multi"]');
+          if (!isRevealed && !examPending && checkMulti && curCard.querySelector(".option-item.is-selected")) {
+            e.preventDefault();
+            checkMulti.click();
+          } else if (quizState.focusIndex < activeRenderedList.length - 1 && (isRevealed || examPending)) {
+            e.preventDefault();
+            jumpToFocusQuestion(quizState.focusIndex + 1);
+          }
+        }
       }
     });
 
@@ -6034,6 +7501,10 @@
     if (loadMoreBar && "IntersectionObserver" in window) {
       const loadMoreObserver = new IntersectionObserver(
         (entries) => {
+          if (isQuizMode && quizPrefs.view === "focus") {
+            if (loadMoreBar) loadMoreBar.hidden = true;
+            return;
+          }
           if (entries.some((entry) => entry.isIntersecting) && activeRenderedCount < activeRenderedList.length) {
             appendNextRenderBatch(RENDER_BATCH_SIZE);
           }
@@ -6059,6 +7530,7 @@
         return;
       }
       questions = nextQuestions;
+      questionsRevision++;
       reindexQuestions();
       saveQuestions({ skipCloud: true });
       render();
@@ -6132,6 +7604,8 @@
     async function initApp() {
       loadStarredKeys();
       loadWrongKeys();
+      loadQuizPrefs();
+      loadQuizHistory();
       try {
         applyLayoutMode(localStorage.getItem(LAYOUT_KEY) || "grid");
         applyDensityMode(localStorage.getItem(DENSITY_KEY) || "normal");
