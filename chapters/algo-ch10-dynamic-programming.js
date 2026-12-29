@@ -107,7 +107,6 @@ window.QUIZ_CHAPTERS.push({
         "CCC 是 c[i, j-1]"
       ],
       "answers": [
-        "BBB 是 c[i-1, j]",
         "CCC 是 c[i, j-1]"
       ]
     },
