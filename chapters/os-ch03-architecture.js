@@ -801,21 +801,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 3 章：作業系統架構",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "下列哪些屬於作業系統提供的通訊模型機制？",
-      "options": [
-        "共用記憶體模型(Shared memory)",
-        "訊息傳遞模型(Message passing)"
-      ],
-      "answers": [
-        "共用記憶體模型(Shared memory)",
-        "訊息傳遞模型(Message passing)"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "多選題",
-      "isArrayProbe": false,
       "question": "Which mechanisms are mentioned as models for communication between processes?",
       "options": [
         "Shared-memory model",
@@ -2566,25 +2551,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 3 章：作業系統架構",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "Which statements accurately describe the multitasking program execution in FreeBSD/Unix?",
-      "options": [
-        "User login invokes user's choice of shell",
-        "Shell executes fork() to create process",
-        "Executes exec() to load program into process",
-        "Process can only return error code 100",
-        "Process exits must always return error code 100"
-      ],
-      "answers": [
-        "User login invokes user's choice of shell",
-        "Shell executes fork() to create process",
-        "Executes exec() to load program into process"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
       "type": "單選題",
       "isArrayProbe": false,
       "question": "Which device is not possible for the I/O operation to involve?",
@@ -3281,24 +3247,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 3 章：作業系統架構",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "Which statements accurately describe the multitasking program execution in FreeBSD/Unix?",
-      "options": [
-        "User login invokes user's choice of shell",
-        "Process exits must always return error code 100",
-        "Executes exec() to load program into process",
-        "Shell executes fork() to create process"
-      ],
-      "answers": [
-        "User login invokes user's choice of shell",
-        "Executes exec() to load program into process",
-        "Shell executes fork() to create process"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
       "type": "單選題",
       "isArrayProbe": false,
       "question": "用來獲取特定硬體組態資訊，以建構出客製化或最佳化核心的程式稱為什麼？",
@@ -3675,25 +3623,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "write()"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 3 章：作業系統架構",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "作業系統的「保護與安全」服務包括哪些內容？",
-      "options": [
-        "控制對資訊的存取",
-        "確保所有對系統資源的存取都受到控制",
-        "透過使用者驗證來防禦外部人員",
-        "防止並行程序相互干擾"
-      ],
-      "answers": [
-        "控制對資訊的存取",
-        "確保所有對系統資源的存取都受到控制",
-        "透過使用者驗證來防禦外部人員",
-        "防止並行程序相互干擾"
       ]
     },
     {

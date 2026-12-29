@@ -1515,23 +1515,6 @@ window.QUIZ_CHAPTERS.push({
       "isArrayProbe": false,
       "question": "當時間片（TQ）相對於上下文切換時間非常小時，迴圈排程（RR）的缺點是什麼？",
       "options": [
-        "迴轉時間會變得分非常長",
-        "系統開銷會很高",
-        "CPU利用率會降低",
-        "響應時間會變差"
-      ],
-      "answers": [
-        "系統開銷會很高",
-        "CPU利用率會降低"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "當時間片（TQ）相對於上下文切換時間非常小時，迴圈排程（RR）的缺點是什麼？",
-      "options": [
         "CPU利用率會降低",
         "系統開銷會很高",
         "響應時間會變差",
@@ -1794,22 +1777,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "透過讓程序在佇列之間移動"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "在多層級回饋佇列 (Multilevel Feedback Queue) 排程中，老化 (aging) 是如何實現的？",
-      "options": [
-        "通過讓程序在佇列之間移動",
-        "通過減少程序的佇列數量",
-        "透過為每個行程分配固定的時間量",
-        "通過增加等待時間"
-      ],
-      "answers": [
-        "通過讓程序在佇列之間移動"
       ]
     },
     {
@@ -2680,25 +2647,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [
         "硬即時系統的任務必須在截止時間內完成",
         "中斷延遲會影響性能",
-        "配置(Dispatch)延遲會影響效能",
-        "軟體實時系統沒有排程保證"
-      ],
-      "answers": [
-        "硬即時系統的任務必須在截止時間內完成",
-        "中斷延遲會影響性能",
-        "配置(Dispatch)延遲會影響效能",
-        "軟體實時系統沒有排程保證"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "即時CPU排程面臨哪些挑戰？",
-      "options": [
-        "硬即時系統的任務必須在截止時間內完成",
-        "中斷延遲會影響性能",
         "軟體即時系統沒有排程保證",
         "配置(Dispatch)延遲會影響效能"
       ],
@@ -3051,22 +2999,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "REALTIME_PRIORITY_CLASS"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "在 Windows 排程中，哪個功能允許應用程式獨立於核心來創建和管理執行緒？",
-      "options": [
-        "使用者模式排程 (UMS)",
-        "多層級行列",
-        "處理器親和性",
-        "完全公平排程器"
-      ],
-      "answers": [
-        "使用者模式排程 (UMS)"
       ]
     },
     {
@@ -4071,24 +4003,6 @@ window.QUIZ_CHAPTERS.push({
         "It is a dynamic priority algorithm",
         "It ensures each application receives N / T of the total processor time",
         "Each application receives N shares where N < T"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 6 章：CPU 排程",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "虛擬化 (Virtualization) 環境中的排程有什麼潛在問題？",
-      "options": [
-        "可能抵消客戶端良好排程演算法的努力",
-        "可能導致不良的響應時間",
-        "可能影響客戶端 (guests) 中的時鐘",
-        "虛擬機器無法執行 CPU 密集型任務"
-      ],
-      "answers": [
-        "可能抵消客戶端良好排程演算法的努力",
-        "可能導致不良的響應時間",
-        "可能影響客戶端 (guests) 中的時鐘"
       ]
     },
     {

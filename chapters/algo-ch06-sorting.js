@@ -567,24 +567,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 6 章：排序演算法",
       "type": "多選題",
       "isArrayProbe": false,
-      "question": "下列關於排序演算法複雜度的敘述，正確的有？",
-      "options": [
-        "計數排序可以做到 Θ(n+k)",
-        "比較排序下界 Ω(n log n)",
-        "所有排序都能做到 O(n)",
-        "桶排序平均情況為 O(n)"
-      ],
-      "answers": [
-        "計數排序可以做到 Θ(n+k)",
-        "比較排序下界 Ω(n log n)",
-        "桶排序平均情況為 O(n)"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "多選題",
-      "isArrayProbe": false,
       "question": "關於線性時間排序，下列何者正確？",
       "options": [
         "不適用於任意物件",
@@ -646,38 +628,6 @@ window.QUIZ_CHAPTERS.push({
       "options": [],
       "answers": [
         "n!"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "計數排序(Counting Sort)中，陣列 C 的作用是？",
-      "options": [
-        "儲存指標",
-        "儲存每個鍵的出現次數或累積計數",
-        "儲存原始資料",
-        "作為樞紐"
-      ],
-      "answers": [
-        "儲存每個鍵的出現次數或累積計數"
-      ]
-    },
-    {
-      "course": "演算法",
-      "chapter": "第 6 章：排序演算法",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "計數排序(Counting Sort)中，陣列 C 的作用是？",
-      "options": [
-        "儲存原始資料",
-        "作為桶",
-        "儲存指標",
-        "儲存每個值的出現次數或累積計數"
-      ],
-      "answers": [
-        "儲存每個值的出現次數或累積計數"
       ]
     },
     {

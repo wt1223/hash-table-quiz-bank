@@ -2027,22 +2027,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 7 章：程序同步",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "在忙碌等待（busy waiting）中，一個程序會做什麼來等待鎖定？",
-      "options": [
-        "發送信號",
-        "不斷地測試鎖的可用性",
-        "釋放CPU給其他程序",
-        "進入休眠狀態"
-      ],
-      "answers": [
-        "不斷地測試鎖的可用性"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 7 章：程序同步",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "下列哪種同步工具屬於一種忙碌等待（busy waiting）的鎖定機制？",
       "options": [
         "具有等待佇列的信號量",
@@ -2590,22 +2574,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "To allow processes to wait for a specific condition"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 7 章：程序同步",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "下列哪種機制確保只有一個程序可以同時在監視器（monitor）內活躍？",
-      "options": [
-        "抽象資料型別",
-        "網絡量",
-        "互斥鎖",
-        "條件變數"
-      ],
-      "answers": [
-        "互斥鎖"
       ]
     },
     {
@@ -3303,22 +3271,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "Using a monitor"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 7 章：程序同步",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "哲學家進餐問題（Dining-Philosophers Problem）是用來測試什麼的經典同步問題？",
-      "options": [
-        "網路傳遞機制",
-        "新的同步方案",
-        "資源分配演算法",
-        "鎖定效能"
-      ],
-      "answers": [
-        "新的同步方案"
       ]
     },
     {
@@ -4646,22 +4598,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "The ready queue"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 7 章：程序同步",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "在Reader-Writer問題中，允許多個Reader同時存取共享資料集，但Writer則如何？",
-      "options": [
-        "必須與其他讀者競爭",
-        "優先於讀者存取",
-        "只能在沒有讀者或寫者時存取",
-        "隨時可以存取"
-      ],
-      "answers": [
-        "只能在沒有讀者或寫者時存取"
       ]
     },
     {

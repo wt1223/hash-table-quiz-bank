@@ -1329,25 +1329,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 8 章：死結",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "在死結恢復中，以下哪些因素可能會影響選擇被終止的犧牲程序？",
-      "options": [
-        "程序已使用的資源數量",
-        "程序優先順序",
-        "程序已運行時間",
-        "終止程序所需的開銷"
-      ],
-      "answers": [
-        "程序優先順序",
-        "程序已運行時間",
-        "程序已使用的資源數量",
-        "終止程序所需的開銷"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 8 章：死結",
       "type": "單選題",
       "isArrayProbe": false,
       "question": "Which problem does the \"resource preemption\" strategy in deadlock recovery typically need to solve?",
@@ -2061,22 +2042,6 @@ window.QUIZ_CHAPTERS.push({
       "chapter": "第 8 章：死結",
       "type": "單選題",
       "isArrayProbe": false,
-      "question": "為了預防死結，必須打破哪個條件？",
-      "options": [
-        "無搶佔",
-        "互斥",
-        "佔用與等待",
-        "去除臨界區"
-      ],
-      "answers": [
-        "去除臨界區"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 8 章：死結",
-      "type": "單選題",
-      "isArrayProbe": false,
       "question": "To prevent deadlocks which condition must be broken?",
       "options": [
         "No preemption",
@@ -2220,22 +2185,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "檢查是否發生循環等待"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 8 章：死結",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "死結偵測 (Deadlock Detection) 的缺點是什麼？",
-      "options": [
-        "無法解決死結問題",
-        "需要預先知道所有程序的最大資源需求",
-        "系統可能會有較高的系統開銷",
-        "可能導致不必要的程序終止"
-      ],
-      "answers": [
-        "系統可能會有較高的系統開銷"
       ]
     },
     {
@@ -3745,23 +3694,6 @@ window.QUIZ_CHAPTERS.push({
       ],
       "answers": [
         "獲取更多資源"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 8 章：死結",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "死結（Deadlock）發生的四個必要條件包括哪些？",
-      "options": [
-        "資源分配圖,資源請求圖",
-        "互斥,佔用與等待",
-        "安全狀態,不安全狀態",
-        "無搶佔,循環等待"
-      ],
-      "answers": [
-        "互斥,佔用與等待",
-        "無搶佔,循環等待"
       ]
     },
     {

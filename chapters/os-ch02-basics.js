@@ -1385,23 +1385,6 @@ window.QUIZ_CHAPTERS.push({
     {
       "course": "作業系統",
       "chapter": "第 2 章：作業系統基礎",
-      "type": "多選題",
-      "isArrayProbe": false,
-      "question": "中斷 (Interrupt) 的常見類型包含？",
-      "options": [
-        "Software interrupt (Trap/Exception)",
-        "Error-generated",
-        "Networkr-request generated",
-        "Timer interrupt"
-      ],
-      "answers": [
-        "Software interrupt (Trap/Exception)",
-        "Error-generated"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 2 章：作業系統基礎",
       "type": "填充題",
       "isArrayProbe": false,
       "question": "電腦系統啟動時載入的程式稱為 [__1__] (請用小寫英文回答字母間留一個空白)。",
@@ -1480,22 +1463,6 @@ window.QUIZ_CHAPTERS.push({
         "Cache coherency",
         "Cache size",
         "Replacement policy"
-      ]
-    },
-    {
-      "course": "作業系統",
-      "chapter": "第 2 章：作業系統基礎",
-      "type": "單選題",
-      "isArrayProbe": false,
-      "question": "作業系統為了區分使用者程式與核心程式，提供了什麼來保障系統安全？",
-      "options": [
-        "Virtualization",
-        "Dual-mode operationClustering",
-        "Clustering",
-        "Multiprocessing"
-      ],
-      "answers": [
-        "Dual-mode operationClustering"
       ]
     },
     {

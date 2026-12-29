@@ -6,7 +6,7 @@
 
 ---
 
-## 目前已收錄題庫（總計 2654 題，100% 附官方解答）
+## 目前已收錄題庫（總計 2632 題，100% 附官方解答）
 
 | 課程 | 章節 | 題庫檔案 | 題數 |
 | :--- | :--- | :--- | :---: |
@@ -14,7 +14,7 @@
 | 演算法 | 第 3 章：遞迴關係式與分治分析（Recurrence Relations） | `chapters/algo-ch03-recurrences.js` | 56 題 |
 | 演算法 | 第 4 章：堆積與優先佇列（Heap & Priority Queue） | `chapters/algo-ch04-heap.js` | 60 題 |
 | 演算法 | 第 5 章：快速排序（Quick Sort） | `chapters/algo-ch05-quicksort.js` | 60 題 |
-| 演算法 | 第 6 章：排序演算法（Sorting Algorithms） | `chapters/algo-ch06-sorting.js` | 64 題 |
+| 演算法 | 第 6 章：排序演算法（Sorting Algorithms） | `chapters/algo-ch06-sorting.js` | 61 題 |
 | 演算法 | 第 7 章：中位數與順序統計量（Medians & Order Statistics） | `chapters/algo-ch07-medians.js` | 60 題 |
 | 演算法 | 第 8 章：基礎資料結構（Basic Data Structures） | `chapters/algo-ch08-data-structures.js` | 60 題 |
 | 演算法 | 第 9 章：雜湊表（Hash Table） | `chapters/algo-ch09-hash-table.js` | 60 題 |
@@ -23,13 +23,13 @@
 | 演算法 | 第 12 章：最小生成樹（Minimum Spanning Trees） | `chapters/algo-ch12-mst.js` | 59 題 |
 | 演算法 | 第 13 章：單源最短路徑（Single-Source Shortest Paths） | `chapters/algo-ch13-shortest-paths.js` | 60 題 |
 | 演算法 | 第 14 章：全點對最短路徑（All-Pairs Shortest Paths） | `chapters/algo-ch14-all-pairs.js` | 28 題 |
-| 作業系統 | 第 2 章：作業系統基礎（OS Fundamentals） | `chapters/os-ch02-basics.js` | 110 題 |
-| 作業系統 | 第 3 章：作業系統架構（OS Structures） | `chapters/os-ch03-architecture.js` | 263 題 |
+| 作業系統 | 第 2 章：作業系統基礎（OS Fundamentals） | `chapters/os-ch02-basics.js` | 108 題 |
+| 作業系統 | 第 3 章：作業系統架構（OS Structures） | `chapters/os-ch03-architecture.js` | 259 題 |
 | 作業系統 | 第 4 章：程序與 IPC（Processes & IPC） | `chapters/os-ch04-process.js` | 151 題 |
 | 作業系統 | 第 5 章：執行緒與多執行緒（Threads & Multithreading） | `chapters/os-ch05-threads.js` | 132 題 |
-| 作業系統 | 第 6 章：CPU 排程（CPU Scheduling） | `chapters/os-ch06-scheduling.js` | 293 題 |
-| 作業系統 | 第 7 章：程序同步（Process Synchronization） | `chapters/os-ch07-synchronization.js` | 315 題 |
-| 作業系統 | 第 8 章：死結（Deadlocks） | `chapters/os-ch08-deadlocks.js` | 262 題 |
+| 作業系統 | 第 6 章：CPU 排程（CPU Scheduling） | `chapters/os-ch06-scheduling.js` | 288 題 |
+| 作業系統 | 第 7 章：程序同步（Process Synchronization） | `chapters/os-ch07-synchronization.js` | 311 題 |
+| 作業系統 | 第 8 章：死結（Deadlocks） | `chapters/os-ch08-deadlocks.js` | 258 題 |
 | 作業系統 | 第 9 章：記憶體管理（Memory Management） | `chapters/os-ch09-memory-management.js` | 147 題 |
 | 作業系統 | 第 10 章：虛擬記憶體（Virtual Memory） | `chapters/os-ch10-virtual-memory.js` | 150 題 |
 | 作業系統 | 特別單元：挖寶單元（Treasure Hunt） | `chapters/os-treasure-hunt.js` | 70 題 |
