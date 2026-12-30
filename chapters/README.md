@@ -52,8 +52,9 @@
      ]
    });
    ```
-2. 在 `index.html` 的章節腳本區新增一行：
-   ```html
-   <script src="chapters/os-ch01-overview.js"></script>
+2. 在 `js/state.js` 的 `BUILTIN_CHAPTER_REGISTRY` 新增註冊物件（含 `id`、`course`、`name`、`src`）：
+   ```js
+   { id: "os-ch01", course: "作業系統", name: "第 1 章：作業系統概論", src: "chapters/os-ch01-overview.js" }
    ```
+   並同步更新 `js/state.js` 中的 `DEFAULT_EXPECTED_COUNT`、`DEFAULT_SYNC_VERSION`、`CHAPTER_ASSET_VERSION`，以及 `index.html` 中的預設題數文字與 `js/*.js?v=` 版本字串。
 3. 重新整理網頁，上方「課程篩選列」與「章節篩選列」即會自動顯示該課程與章節；若要直接在網頁中臨時新增，也可透過「＋ 新增／匯入題目」直接選擇或輸入課程與章節名稱。
