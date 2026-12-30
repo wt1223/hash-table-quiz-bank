@@ -1,12 +1,20 @@
-// 使用 CSS Custom Highlight API 高亮搜尋文字，不支援時以 TreeWalker + <mark> 回退
-function applySearchHighlights(container, terms) {
-  if (CSS.highlights) {
-    CSS.highlights.clear();
+let activeCssHighlight = null;
+
+// 使用 CSS Custom Highlight API 高亮搜尋文字（逐筆 add 避開展開運算子堆疊上限，並支援分批增量加入）
+function applySearchHighlights(container, terms, { append = false } = {}) {
+  if (typeof CSS !== "undefined" && CSS.highlights) {
+    if (!append) {
+      CSS.highlights.clear();
+      activeCssHighlight = null;
+    }
     if (!terms.length) return;
 
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-    const lowerTerms = terms.map((t) => t.toLowerCase());
-    const ranges = [];
+    const lowerTerms = terms.map((t) => t.toLowerCase()).filter(Boolean);
+    if (!lowerTerms.length) return;
+
+    let hl = append && activeCssHighlight ? activeCssHighlight : new Highlight();
+    let addedAny = false;
     let node = walker.nextNode();
 
     while (node) {
@@ -17,15 +25,17 @@ function applySearchHighlights(container, terms) {
           const range = new Range();
           range.setStart(node, start);
           range.setEnd(node, start + term.length);
-          ranges.push(range);
+          hl.add(range);
+          addedAny = true;
           start = lowerText.indexOf(term, start + term.length);
         }
       }
       node = walker.nextNode();
     }
 
-    if (ranges.length) {
-      CSS.highlights.set("search-results", new Highlight(...ranges));
+    if (addedAny && !activeCssHighlight) {
+      activeCssHighlight = hl;
+      CSS.highlights.set("search-results", hl);
     }
     return;
   }
@@ -199,37 +209,66 @@ function fuzzyTermMatchesText(term, text) {
   return bigramRecall(normTerm, normText) >= 0.5;
 }
 
-// 解析進階搜尋語法：支援大寫 OR / |、-排除詞、"精準片語"
+// 解析進階搜尋語法：支援大寫 OR / |、全域 -排除詞、"精準片語" 與多詞英文同義片語合併
 function parseSearchQuery(rawQuery) {
   const raw = String(rawQuery || "").trim();
   if (!raw) {
-    return { orBranches: [], hasAdvancedSyntax: false, highlightTerms: [] };
+    return { orBranches: [], globalExclude: [], hasAdvancedSyntax: false, highlightTerms: [] };
   }
 
-  const tokens = [];
+  const rawTokens = [];
   const tokenRe = /-?"([^"]+)"|\||[^\s|]+/g;
   let m;
   while ((m = tokenRe.exec(raw))) {
     if (m[1] !== undefined) {
       const isExclude = m[0].startsWith("-");
       const phrase = normalizeSearchText(m[1]).trim();
-      if (phrase) tokens.push({ kind: "phrase", exclude: isExclude, norm: phrase });
+      if (phrase) rawTokens.push({ kind: "phrase", exclude: isExclude, norm: phrase });
     } else if (m[0] === "|" || m[0] === "OR") {
-      tokens.push({ kind: "or" });
+      rawTokens.push({ kind: "or" });
     } else {
       const val = m[0];
       if (val.startsWith("-") && val.length >= 2) {
         const norm = normalizeSearchText(val.slice(1));
-        if (norm) tokens.push({ kind: "term", exclude: true, norm });
+        if (norm) rawTokens.push({ kind: "term", exclude: true, norm });
       } else {
         const norm = normalizeSearchText(val);
-        if (norm) tokens.push({ kind: "term", exclude: false, norm });
+        if (norm) rawTokens.push({ kind: "term", exclude: false, norm });
       }
     }
   }
 
+  // 合併相鄰未加引號的多詞英文同義片語（如 race condition、resource allocation graph）
+  const tokens = [];
+  for (let i = 0; i < rawTokens.length; ) {
+    const cur = rawTokens[i];
+    if (cur.kind === "term" && !cur.exclude) {
+      let mergedLen = 1;
+      for (const span of [3, 2]) {
+        if (i + span <= rawTokens.length) {
+          const slice = rawTokens.slice(i, i + span);
+          if (slice.every((t) => t.kind === "term" && !t.exclude)) {
+            const combined = slice.map((t) => t.norm).join(" ");
+            if (SEARCH_SYNONYM_MAP.has(combined)) {
+              tokens.push({ kind: "term", exclude: false, norm: combined });
+              mergedLen = span;
+              break;
+            }
+          }
+        }
+      }
+      if (mergedLen > 1) {
+        i += mergedLen;
+        continue;
+      }
+    }
+    tokens.push(cur);
+    i++;
+  }
+
   const orBranches = [];
-  let curBranch = { include: [], exclude: [] };
+  const globalExclude = [];
+  let curInclude = [];
   let hasOr = false;
   let hasExclude = false;
   let hasPhrase = false;
@@ -237,68 +276,96 @@ function parseSearchQuery(rawQuery) {
   for (const tok of tokens) {
     if (tok.kind === "or") {
       hasOr = true;
-      if (curBranch.include.length > 0 || curBranch.exclude.length > 0) {
-        orBranches.push(curBranch);
-        curBranch = { include: [], exclude: [] };
+      if (curInclude.length > 0) {
+        orBranches.push({ include: curInclude });
+        curInclude = [];
       }
       continue;
     }
     if (tok.kind === "phrase") hasPhrase = true;
     if (tok.exclude) {
       hasExclude = true;
-      curBranch.exclude.push(tok);
+      globalExclude.push(tok);
     } else {
-      curBranch.include.push(tok);
+      curInclude.push(tok);
     }
   }
-  if (curBranch.include.length > 0 || curBranch.exclude.length > 0) {
-    orBranches.push(curBranch);
+  if (curInclude.length > 0) {
+    orBranches.push({ include: curInclude });
+  }
+  // 若整條查詢僅含排除詞（如 `-陣列`），建立單一無正向詞的分支以便篩除符合者
+  if (orBranches.length === 0 && globalExclude.length > 0) {
+    orBranches.push({ include: [] });
   }
 
   const highlightSet = new Set();
   for (const branch of orBranches) {
     for (const tok of branch.include) {
-      if (tok.kind === "phrase") {
-        highlightSet.add(tok.norm);
-      } else {
-        for (const syn of expandSearchSynonyms(tok.norm)) {
-          highlightSet.add(syn);
-        }
+      for (const syn of expandSearchSynonyms(tok.norm)) {
+        if (/^[a-z0-9]{1,3}$/.test(syn) && syn !== tok.norm) continue;
+        highlightSet.add(syn);
       }
     }
   }
 
   return {
     orBranches,
+    globalExclude,
     hasAdvancedSyntax: hasOr || hasExclude || hasPhrase,
     highlightTerms: [...highlightSet]
   };
 }
 
+const shortWordBoundaryRegexCache = new Map();
+function getShortWordBoundaryRegex(word) {
+  let re = shortWordBoundaryRegexCache.get(word);
+  if (!re) {
+    const esc = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    re = new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`);
+    shortWordBoundaryRegexCache.set(word, re);
+  }
+  return re;
+}
+
+function candidateMatchesSearchDoc(cand, searchDoc, useFuzzy = false) {
+  if (!cand) return false;
+  // 純英數短縮寫（如 cas / tas / rag / cs）限定單字邊界，避免誤命中 lowercase / datastructures / storage
+  if (/^[a-z0-9]{1,4}$/.test(cand)) {
+    if (getShortWordBoundaryRegex(cand).test(searchDoc.text)) return true;
+    if (useFuzzy && cand.length >= 4 && fuzzyTermMatchesText(cand, searchDoc.text)) return true;
+    return false;
+  }
+  if (searchDoc.text.includes(cand)) return true;
+  const compactCand = toCompactSearchText(cand);
+  if (compactCand.length >= 4 && searchDoc.compact.includes(compactCand)) return true;
+  if (useFuzzy && fuzzyTermMatchesText(cand, searchDoc.text)) return true;
+  return false;
+}
+
 function termMatchesSearchDoc(token, searchDoc, useFuzzy = false) {
   if (token.kind === "phrase") {
-    if (searchDoc.text.includes(token.norm)) return true;
-    const compactPhrase = toCompactSearchText(token.norm);
-    return compactPhrase.length >= 3 && searchDoc.compact.includes(compactPhrase);
+    const candidates = SEARCH_SYNONYM_MAP.has(token.norm)
+      ? expandSearchSynonyms(token.norm)
+      : [token.norm];
+    return candidates.some((cand) => candidateMatchesSearchDoc(cand, searchDoc, false));
   }
   const candidates = expandSearchSynonyms(token.norm);
   for (const cand of candidates) {
-    if (searchDoc.text.includes(cand)) return true;
-    const compactCand = toCompactSearchText(cand);
-    if (compactCand.length >= 3 && searchDoc.compact.includes(compactCand)) return true;
-    if (useFuzzy && fuzzyTermMatchesText(cand, searchDoc.text)) return true;
+    if (candidateMatchesSearchDoc(cand, searchDoc, useFuzzy)) return true;
   }
   return false;
 }
 
 function matchesParsedQuery(parsed, searchDoc, useFuzzy = false) {
+  if (!parsed.orBranches.length && !(parsed.globalExclude?.length > 0)) return true;
+  if (parsed.globalExclude?.length > 0) {
+    const excluded = parsed.globalExclude.some((tok) => termMatchesSearchDoc(tok, searchDoc, false));
+    if (excluded) return false;
+  }
   if (!parsed.orBranches.length) return true;
-  return parsed.orBranches.some((branch) => {
-    const incOk = branch.include.every((tok) => termMatchesSearchDoc(tok, searchDoc, useFuzzy));
-    if (!incOk) return false;
-    const excOk = branch.exclude.every((tok) => !termMatchesSearchDoc(tok, searchDoc, false));
-    return excOk;
-  });
+  return parsed.orBranches.some((branch) =>
+    branch.include.every((tok) => termMatchesSearchDoc(tok, searchDoc, useFuzzy))
+  );
 }
 
 function matchesBaseFilters(item) {
@@ -427,14 +494,20 @@ function buildQuestionCardHtml(item, ctx) {
   };
 
   const quizResultBadgeText =
-    savedQuizResult === "correct" ? "✓ 答對" : savedQuizResult === "wrong" ? "✕ 答錯" : "";
+    savedQuizResult === "correct"
+      ? "✓ 答對"
+      : savedQuizResult === "wrong"
+        ? "✕ 答錯"
+        : savedQuizResult === "skipped"
+          ? "已檢視解答"
+          : "";
 
   let answerSectionHtml = "";
   if (!hasAnswers) {
     answerSectionHtml = `
       <div class="answer-box is-pending">
         <div class="answer-content">
-          <span class="answer-label">尚未設定正確答案（請登入管理權限後點「編輯」或批次貼上補齊）</span>
+          <span class="answer-label">尚未設定正確答案（測驗模式不列入計分與錯題本；請登入管理權限後點「編輯」或批次貼上補齊）</span>
         </div>
       </div>
     `;
@@ -504,9 +577,10 @@ function buildQuestionCardHtml(item, ctx) {
   const cardClasses = ["card"];
   if (isRevealed) cardClasses.push("revealed");
   const quizResultAttr = savedQuizResult ? ` data-quiz-result="${savedQuizResult}"` : "";
+  const pendingAttr = !hasAnswers ? ' data-pending="1"' : "";
 
   return `
-    <article class="${cardClasses.join(" ")}" data-id="${item.id}" data-type="${escapeHtml(item.type)}"${quizResultAttr}>
+    <article class="${cardClasses.join(" ")}" data-id="${item.id}" data-type="${escapeHtml(item.type)}"${quizResultAttr}${pendingAttr}>
       <div class="card-header">
         <div class="badges">
           <span class="badge badge-id">#${item.id}</span>
@@ -586,21 +660,24 @@ function appendNextRenderBatch(count = RENDER_BATCH_SIZE) {
 
   const terms = activeRenderContext.activeHighlightTerms || [];
   if (terms.length > 0) {
-    if (CSS.highlights) {
-      applySearchHighlights(questionList, terms);
+    const isFirstBatch = !prevLastEl;
+    if (isFirstBatch) {
+      applySearchHighlights(questionList, terms, { append: false });
     } else {
-      let el = prevLastEl ? prevLastEl.nextElementSibling : questionList.firstElementChild;
+      let el = prevLastEl.nextElementSibling;
       while (el) {
-        applySearchHighlights(el, terms);
+        applySearchHighlights(el, terms, { append: true });
         el = el.nextElementSibling;
       }
     }
-  } else if (CSS.highlights && activeRenderedCount === batch.length) {
+  } else if (typeof CSS !== "undefined" && CSS.highlights && activeRenderedCount === batch.length) {
     CSS.highlights.clear();
+    activeCssHighlight = null;
   }
 }
 
 function render() {
+  if (!initialQuestionsReady) return;
   // 單次掃描收集所有課程統計、目前課程章節／題數／收藏／錯題／陣列探測與符合基礎條件的題目
   const courseSeen = new Set();
   const courses = [];
@@ -673,7 +750,7 @@ function render() {
   const rawQuery = searchInput.value.trim();
   clearBtn.hidden = rawQuery.length === 0 && !ocrScoreMap;
   const parsedQuery = parseSearchQuery(rawQuery);
-  const hasQuery = parsedQuery.orBranches.length > 0;
+  const hasQuery = parsedQuery.orBranches.length > 0 || (parsedQuery.globalExclude?.length > 0);
   const useOcrMode = !hasQuery && ocrScoreMap instanceof Map;
 
   const baseMatched = questions.filter((item) => matchesBaseFilters(item));
@@ -749,12 +826,30 @@ function render() {
     const hasOverride = Array.isArray(quizState.overrideIds) && quizState.overrideIds.length > 0;
     if (hasOverride) {
       const overrideItems = quizState.overrideIds.map((id) => allIdMap.get(id)).filter(Boolean);
-      const overrideSig = `override:${quizState.overrideIds.join(",")}|${quizPrefs.shuffleOptions ? 1 : 0}|r${questionsRevision}`;
+      const validOverrideIds = overrideItems.map((q) => q.id);
+      if (validOverrideIds.length !== quizState.overrideIds.length) {
+        quizState.overrideIds = validOverrideIds.length > 0 ? validOverrideIds : null;
+      }
+      const overrideSig = `override:${validOverrideIds.join(",")}|${quizPrefs.shuffleOptions ? 1 : 0}|r${questionsRevision}`;
       if (quizState.scopeSig !== overrideSig || quizState.poolIds.length === 0) {
-        quizState.poolIds = overrideItems.map((q) => q.id);
+        const validSet = new Set(validOverrideIds);
+        for (const mapRef of [quizState.userAnswers, quizState.results, quizState.optionOrderMap]) {
+          for (const k of [...mapRef.keys()]) {
+            if (!validSet.has(k)) mapRef.delete(k);
+          }
+        }
+        for (const setRef of [quizState.revealedIds, quizState.flaggedIds]) {
+          for (const k of [...setRef]) {
+            if (!validSet.has(k)) setRef.delete(k);
+          }
+        }
+        quizState.poolIds = validOverrideIds;
         quizState.scopeSig = overrideSig;
         quizState.optionOrderMap.clear();
         quizState.totalPoolBeforeLimit = overrideItems.length;
+        if (quizState.focusIndex >= overrideItems.length) {
+          quizState.focusIndex = Math.max(0, overrideItems.length - 1);
+        }
         quizState.activeScopeLabel = buildQuizScopeSummary();
         startQuizTimer();
       }
@@ -764,7 +859,9 @@ function render() {
       const chapSig = [...selectedChapters].sort().join(",");
       const typeSig = [...selectedTypes].sort().join(",");
       const tagSig = [...selectedTags].sort().join(",");
-      const scopeSig = `${currentCourse}|${chapSig}|${typeSig}|${tagSig}|${rawQuery}|${useOcrMode ? "ocr" : usedSmartSearch ? "smart" : ""}|${quizPrefs.limit}|${quizPrefs.priority}|${quizPrefs.shuffleOptions ? 1 : 0}|${isShuffled ? "shuf" : "ord"}|r${questionsRevision}`;
+      const ocrSig = useOcrMode ? `ocr:${ocrScoreSeq}` : usedSmartSearch ? "smart" : "";
+      const wrongSig = selectedTags.has("錯題本") ? `|w${wrongKeysVersion}` : "";
+      const scopeSig = `${currentCourse}|${chapSig}|${typeSig}|${tagSig}${wrongSig}|${rawQuery}|${ocrSig}|${quizPrefs.limit}|${quizPrefs.priority}|${quizPrefs.shuffleOptions ? 1 : 0}|${isShuffled ? "shuf" : "ord"}|r${questionsRevision}`;
       if (quizState.scopeSig !== scopeSig) {
         let pool = filtered.map((q) => q.id);
         totalBeforeLimit = pool.length;
@@ -798,6 +895,7 @@ function render() {
         quizState.focusIndex = 0;
         quizState.timerElapsedSec = 0;
         quizState.timerPaused = false;
+        quizState.timerExpired = false;
         quizState.sessionRecorded = false;
         quizState.activeScopeLabel = buildQuizScopeSummary();
         startQuizTimer();
@@ -818,11 +916,10 @@ function render() {
 
   let displayList = filtered;
   if (isQuizMode && quizState.reviewFilter === "wrong") {
-    displayList = filtered.filter(
-      (item) =>
-        quizState.results.get(item.id) === "wrong" ||
-        (quizState.revealedIds.has(item.id) && quizState.results.get(item.id) !== "correct")
-    );
+    displayList = filtered.filter((item) => {
+      const res = quizState.results.get(item.id);
+      return res === "wrong" || res === "skipped";
+    });
   } else if (isQuizMode && quizState.reviewFilter === "flagged") {
     displayList = filtered.filter((item) => quizState.flaggedIds.has(item.id));
   }
@@ -859,7 +956,10 @@ function render() {
 
   if (displayList.length === 0) {
     if (isQuizMode && quizState.poolIds.length === 0) stopQuizTimer();
-    if (CSS.highlights) CSS.highlights.clear();
+    if (typeof CSS !== "undefined" && CSS.highlights) {
+      CSS.highlights.clear();
+      activeCssHighlight = null;
+    }
     activeRenderedList = [];
     activeRenderedCount = 0;
     activeRenderContext = null;
@@ -965,13 +1065,34 @@ function getCandidateServerBases() {
   return candidates;
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 2500, externalSignal = null) {
   const controller = new AbortController();
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...options, signal: controller.signal });
   } finally {
     clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener("abort", onExternalAbort);
+    }
+  }
+}
+
+function cancelActiveOcrRun() {
+  ocrRunSeq++;
+  if (ocrActiveAbortController) {
+    try {
+      ocrActiveAbortController.abort();
+    } catch {}
+    ocrActiveAbortController = null;
   }
 }
 
@@ -980,13 +1101,22 @@ function setOcrFeedback(msg, isError = false) {
   ocrFeedback.classList.toggle("is-error", isError);
 }
 
-function setOcrPanelOpen(open) {
+function setOcrPanelOpen(open, { skipHealthCheck = false } = {}) {
   ocrPanel.hidden = !open;
   toggleOcrBtn.setAttribute("aria-expanded", String(open));
-  if (open) checkOcrServerHealth();
+  if (open && !skipHealthCheck) checkOcrServerHealth();
 }
 
 async function checkOcrServerHealth() {
+  const mySeq = ++ocrHealthCheckSeq;
+  if (ocrHealthAbortController) {
+    try {
+      ocrHealthAbortController.abort();
+    } catch {}
+  }
+  const controller = new AbortController();
+  ocrHealthAbortController = controller;
+
   if (ocrSettings.mode === "browser") {
     activeOcrServerBase = null;
     ocrServerStatus.textContent = "瀏覽器內建 OCR（Tesseract.js・免伺服器）";
@@ -1000,9 +1130,12 @@ async function checkOcrServerHealth() {
 
   const candidates = getCandidateServerBases();
   for (const base of candidates) {
+    if (mySeq !== ocrHealthCheckSeq) return false;
     try {
-      const res = await fetchWithTimeout(`${base}/health`, { method: "GET" }, 2500);
+      const res = await fetchWithTimeout(`${base}/health`, { method: "GET" }, 2500, controller.signal);
+      if (mySeq !== ocrHealthCheckSeq) return false;
       const data = await res.json().catch(() => ({}));
+      if (mySeq !== ocrHealthCheckSeq) return false;
       if (res.ok && data.status === "ok") {
         activeOcrServerBase = base;
         const prefix = base === DEFAULT_LOCAL_OCR_BASE ? "本機伺服器已連線" : "伺服器已連線";
@@ -1013,6 +1146,7 @@ async function checkOcrServerHealth() {
     } catch {}
   }
 
+  if (mySeq !== ocrHealthCheckSeq) return false;
   if (ocrSettings.mode === "auto") {
     ocrServerStatus.textContent = "伺服器未連線・自動改用瀏覽器 OCR";
     ocrServerStatus.className = "ocr-status is-warn";
@@ -1024,14 +1158,18 @@ async function checkOcrServerHealth() {
 }
 
 function normalizeForSimilarity(str) {
-  return String(str || "")
-    // 移除題庫填空佔位符（如 [__1__]、[__2__]、[1]），避免殘留數字 1/2 拉低匹配率
-    .replace(/\[_*\d+_*\]/g, "")
+  const raw = String(str || "");
+  const blankRe = getBlankTokenRegex(raw);
+  return raw
+    .normalize("NFKC")
+    // 僅移除填空佔位符（避開 A[4]、A[9] 等陣列下標）
+    .replace(blankRe, "")
     // 統一常見繁體異體字（避免 OCR 輸出異體字造成扣分）
     .replace(/羣/g, "群")
     .replace(/佈/g, "布")
     .replace(/爲/g, "為")
     .replace(/裏/g, "裡")
+    .replace(/臺/g, "台")
     .toLowerCase()
     .replace(/[\s\u3000，。、：:；;？?！!（）()「」【】[\]'"`~_*—–\-°]/g, "");
 }
@@ -1204,16 +1342,18 @@ function scoreOcrMatch(ocrTextOrPrepared, item) {
   if (it.optionCount > 0) {
     // 2A. 單選／多選題：獨立比對每個選項（完全不受 A/B/C/D 順序影響）
     let optSum = 0;
-    let exactOptHits = 0;
+    let nonStemOptHits = 0;
     for (const ofeat of it.optFeatures) {
       const r = bigramRecallFromSets(ofeat.norm, ofeat.bigrams, qf.ocrNorm, qf.ocrBigrams);
       optSum += r;
-      if (r >= 0.85) exactOptHits++;
+      // 避開超短選項（如 1/i/n）或原本就出現在題幹中的子詞誤觸發「含選項」分支
+      const isAmbiguousInStem = ofeat.norm.length < 4 || it.qNorm.includes(ofeat.norm);
+      if (r >= 0.85 && !isAmbiguousInStem) nonStemOptHits++;
     }
     const optScore = optSum / it.optionCount;
 
     // 判斷截圖是否只截了題幹（未包含選項）
-    const looksLikeStemOnly = qf.ocrNorm.length <= it.qNorm.length * 1.25 && exactOptHits === 0;
+    const looksLikeStemOnly = qf.ocrNorm.length <= it.qNorm.length * 1.25 && nonStemOptHits === 0;
     if (looksLikeStemOnly) {
       score = qInOcr * 0.7 + ocrInQ * 0.3;
     } else {
@@ -1308,6 +1448,7 @@ function applyOcrSearch(ocrText) {
   if (!text) {
     ocrScoreMap = null;
     ocrHighlightTerms = [];
+    ocrScoreSeq++;
     render();
     return;
   }
@@ -1315,6 +1456,7 @@ function applyOcrSearch(ocrText) {
   searchInput.value = "";
   quizState.overrideIds = null;
   ocrScoreMap = scoreMap;
+  ocrScoreSeq++;
   ocrHighlightTerms = keywords.slice(0, 5);
 
   if (scored.length > 0) {
@@ -1329,8 +1471,10 @@ function applyOcrSearch(ocrText) {
 }
 
 function clearOcrSearch(hidePreview = false) {
+  cancelActiveOcrRun();
   ocrScoreMap = null;
   ocrHighlightTerms = [];
+  ocrScoreSeq++;
   if (hidePreview) {
     ocrResultWrap.hidden = true;
     ocrTextPreview.value = "";
@@ -1339,6 +1483,16 @@ function clearOcrSearch(hidePreview = false) {
     setOcrFeedback("");
   }
   render();
+}
+
+function withPromiseTimeout(promise, timeoutMs, errMsg) {
+  let timer = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(errMsg)), timeoutMs);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
 }
 
 function readImageFileAsDataUrl(file) {
@@ -1350,7 +1504,7 @@ function readImageFileAsDataUrl(file) {
   });
 }
 
-async function recognizeWithServer(dataUrl, baseUrl) {
+async function recognizeWithServer(dataUrl, baseUrl, signal = null) {
   const response = await fetchWithTimeout(
     `${baseUrl}/ocr`,
     {
@@ -1358,7 +1512,8 @@ async function recognizeWithServer(dataUrl, baseUrl) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ image: dataUrl, scale: 2 })
     },
-    35000
+    35000,
+    signal
   );
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.ok) {
@@ -1370,19 +1525,29 @@ async function recognizeWithServer(dataUrl, baseUrl) {
 function loadTesseractScript() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   if (tesseractLoadPromise) return tesseractLoadPromise;
-  tesseractLoadPromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = TESSERACT_CDN_URL;
-    script.async = true;
-    script.onload = () => {
-      if (window.Tesseract) resolve(window.Tesseract);
-      else reject(new Error("瀏覽器 OCR 引擎載入失敗"));
-    };
-    script.onerror = () => {
-      tesseractLoadPromise = null;
-      reject(new Error("無法載入瀏覽器 OCR 引擎（請確認網路連線）"));
-    };
-    document.head.appendChild(script);
+  tesseractLoadPromise = withPromiseTimeout(
+    new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = TESSERACT_CDN_URL;
+      script.async = true;
+      script.onload = () => {
+        if (window.Tesseract) resolve(window.Tesseract);
+        else {
+          tesseractLoadPromise = null;
+          reject(new Error("瀏覽器 OCR 引擎載入失敗"));
+        }
+      };
+      script.onerror = () => {
+        tesseractLoadPromise = null;
+        reject(new Error("無法載入瀏覽器 OCR 引擎（請確認網路連線）"));
+      };
+      document.head.appendChild(script);
+    }),
+    20000,
+    "瀏覽器 OCR 引擎載入逾時，請稍後重試"
+  ).catch((err) => {
+    tesseractLoadPromise = null;
+    throw err;
   });
   return tesseractLoadPromise;
 }
@@ -1391,6 +1556,10 @@ function preprocessImageForBrowserOcr(dataUrl) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
+      if (!img.width || !img.height) {
+        reject(new Error("圖片無有效尺寸（不支援無寬高 SVG），請改用 PNG / JPG 截圖"));
+        return;
+      }
       const scale = Math.max(img.width, img.height) < 1200 ? 2 : 1;
       const pad = 24;
       const w = img.width * scale;
@@ -1436,36 +1605,57 @@ function preprocessImageForBrowserOcr(dataUrl) {
   });
 }
 
-async function recognizeWithBrowserOcr(dataUrl) {
+async function recognizeWithBrowserOcr(dataUrl, runSeq) {
   setOcrFeedback("正在載入瀏覽器內建 OCR 引擎（首次使用需下載繁中語言包）...");
   const Tesseract = await loadTesseractScript();
+  if (runSeq !== ocrRunSeq) return "";
 
   if (!tesseractWorkerPromise) {
-    tesseractWorkerPromise = Tesseract.createWorker("chi_tra+eng", 1, {
-      logger: (m) => {
-        if (!m || !m.status) return;
-        const pct = typeof m.progress === "number" ? ` ${Math.round(m.progress * 100)}%` : "";
-        if (m.status === "recognizing text") {
-          setOcrFeedback(`瀏覽器 OCR 辨識中${pct}...`);
-        } else if (/loading|downloading/i.test(m.status)) {
-          setOcrFeedback(`正在準備瀏覽器 OCR 繁中語言包${pct}...`);
+    tesseractWorkerPromise = withPromiseTimeout(
+      Tesseract.createWorker("chi_tra+eng", 1, {
+        logger: (m) => {
+          if (!m || !m.status || runSeq !== ocrRunSeq) return;
+          const pct = typeof m.progress === "number" ? ` ${Math.round(m.progress * 100)}%` : "";
+          if (m.status === "recognizing text") {
+            setOcrFeedback(`瀏覽器 OCR 辨識中${pct}...`);
+          } else if (/loading|downloading/i.test(m.status)) {
+            setOcrFeedback(`正在準備瀏覽器 OCR 繁中語言包${pct}...`);
+          }
         }
-      }
-    }).catch((err) => {
+      }),
+      60000,
+      "瀏覽器 OCR 語言包初始化逾時，請確認網路連線後重試"
+    ).catch((err) => {
       tesseractWorkerPromise = null;
       throw err;
     });
   }
 
-  const worker = await tesseractWorkerPromise;
-  const source = await preprocessImageForBrowserOcr(dataUrl);
-  const { data } = await worker.recognize(source);
-  const rawText = String(data?.text || "").trim();
-  // 清除 Tesseract.js 在中文字之間插入的多餘空格，保留英數與標點間隔
-  return rawText
-    .replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, "$1")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  let worker = null;
+  try {
+    worker = await tesseractWorkerPromise;
+    if (runSeq !== ocrRunSeq) return "";
+    const source = await preprocessImageForBrowserOcr(dataUrl);
+    if (runSeq !== ocrRunSeq) return "";
+    const { data } = await withPromiseTimeout(
+      worker.recognize(source),
+      45000,
+      "瀏覽器 OCR 辨識逾時，請換張較小或清晰的截圖再試"
+    );
+    const rawText = String(data?.text || "").trim();
+    // 清除 Tesseract.js 在中文字之間插入的多餘空格，保留英數與標點間隔
+    return rawText
+      .replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, "$1")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  } catch (err) {
+    // Worker 崩潰或逾時後自動銷毀並重置快取，避免後續永遠卡死
+    tesseractWorkerPromise = null;
+    try {
+      await worker?.terminate?.();
+    } catch {}
+    throw err;
+  }
 }
 
 async function handleOcrImageFile(file) {
@@ -1478,12 +1668,17 @@ async function handleOcrImageFile(file) {
     return;
   }
 
+  const myRun = ++ocrRunSeq;
+  const controller = new AbortController();
+  ocrActiveAbortController = controller;
   isOcrBusy = true;
-  setOcrPanelOpen(true);
+  // 展開面板時略過重複健康檢查，避免清掉已連線的 activeOcrServerBase 並發出雙重請求
+  setOcrPanelOpen(true, { skipHealthCheck: true });
   ocrResultWrap.hidden = false;
 
   try {
     const dataUrl = await readImageFileAsDataUrl(file);
+    if (myRun !== ocrRunSeq) return;
     ocrThumb.hidden = false;
     ocrThumb.src = dataUrl;
 
@@ -1491,23 +1686,25 @@ async function handleOcrImageFile(file) {
     let usedEngineLabel = "";
 
     if (ocrSettings.mode === "browser") {
-      text = await recognizeWithBrowserOcr(dataUrl);
+      text = await recognizeWithBrowserOcr(dataUrl, myRun);
       usedEngineLabel = "瀏覽器 OCR";
     } else {
       if (!activeOcrServerBase) {
         await checkOcrServerHealth();
+        if (myRun !== ocrRunSeq) return;
       }
 
       if (activeOcrServerBase) {
         setOcrFeedback("正在透過 RapidOCR 伺服器辨識截圖文字...");
         try {
-          text = await recognizeWithServer(dataUrl, activeOcrServerBase);
+          text = await recognizeWithServer(dataUrl, activeOcrServerBase, controller.signal);
           usedEngineLabel = "RapidOCR 伺服器";
         } catch (serverErr) {
+          if (myRun !== ocrRunSeq) return;
           if (ocrSettings.mode === "auto") {
             activeOcrServerBase = null;
             setOcrFeedback("RapidOCR 伺服器回應異常，已自動切換為瀏覽器內建 OCR...");
-            text = await recognizeWithBrowserOcr(dataUrl);
+            text = await recognizeWithBrowserOcr(dataUrl, myRun);
             usedEngineLabel = "瀏覽器 OCR（自動備援）";
           } else {
             throw serverErr;
@@ -1515,28 +1712,42 @@ async function handleOcrImageFile(file) {
         }
       } else if (ocrSettings.mode === "auto") {
         setOcrFeedback("RapidOCR 伺服器未連線，自動改用瀏覽器內建 OCR 辨識...");
-        text = await recognizeWithBrowserOcr(dataUrl);
+        text = await recognizeWithBrowserOcr(dataUrl, myRun);
         usedEngineLabel = "瀏覽器 OCR（自動備援）";
       } else {
         throw new Error("無法連線到 RapidOCR 伺服器。請確認伺服器已啟動，或將辨識引擎切換為「自動」／「瀏覽器內建 OCR」。");
       }
     }
 
+    if (myRun !== ocrRunSeq) return;
     ocrTextPreview.value = text;
     if (!text) {
       setOcrFeedback(`未在截圖中辨識到文字（${usedEngineLabel}），請換一張較清晰的截圖再試。`, true);
-      clearOcrSearch(false);
+      ocrScoreMap = null;
+      ocrHighlightTerms = [];
+      ocrScoreSeq++;
+      render();
       return;
     }
     applyOcrSearch(text);
     showToast(`截圖辨識完成（${usedEngineLabel}），已更新查詢結果`);
   } catch (err) {
+    if (myRun !== ocrRunSeq) return;
     const msg = err?.message || String(err);
     setOcrFeedback(msg, true);
     showToast("OCR 辨識失敗，請查看提示訊息");
-    checkOcrServerHealth();
+    if (ocrSettings.mode !== "browser") {
+      checkOcrServerHealth();
+    }
   } finally {
-    isOcrBusy = false;
+    if (ocrActiveAbortController === controller) {
+      ocrActiveAbortController = null;
+    }
+    if (myRun === ocrRunSeq) {
+      isOcrBusy = false;
+    } else {
+      isOcrBusy = false;
+    }
   }
 }
 
@@ -1571,33 +1782,52 @@ ocrFileInput.addEventListener("change", () => {
   }
 });
 
-// 支援將截圖拖曳到搜尋面板或 OCR 上傳區
+// 支援將截圖拖曳到搜尋面板或 OCR 上傳區（阻擋冒泡避免 ocrDropzone 雙重觸發）
 [searchPanel, ocrDropzone].forEach((zone) => {
   zone.addEventListener("dragover", (e) => {
     if (e.dataTransfer?.types?.includes("Files")) {
       e.preventDefault();
+      e.stopPropagation();
       zone.classList.add("dragover");
     }
   });
-  zone.addEventListener("dragleave", () => {
-    zone.classList.remove("dragover");
+  zone.addEventListener("dragleave", (e) => {
+    if (!e.relatedTarget || !zone.contains(e.relatedTarget)) {
+      zone.classList.remove("dragover");
+    }
   });
   zone.addEventListener("drop", (e) => {
     if (!e.dataTransfer?.files?.length) return;
     const imgFile = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith("image/"));
     if (!imgFile) return;
     e.preventDefault();
+    e.stopPropagation();
     searchPanel.classList.remove("dragover");
     ocrDropzone.classList.remove("dragover");
     handleOcrImageFile(imgFile);
   });
 });
 
-// 支援在題庫頁面直接 Ctrl+V 貼上截圖查題
+// 支援在題庫頁面直接 Ctrl+V 貼上截圖查題（避開所有開啟中的對話框及帶純文字之輸入框貼上）
 window.addEventListener("paste", (e) => {
-  if (manageDialog.open || batchLookupDialog.open) return;
+  if (
+    manageDialog.open ||
+    batchLookupDialog.open ||
+    quizSettingsDialog?.open ||
+    quizSummaryDialog?.open ||
+    quizHistoryDialog?.open ||
+    document.getElementById("cloudAuthDialog")?.open
+  ) {
+    return;
+  }
   const items = e.clipboardData?.items;
   if (!items) return;
+  const activeTag = document.activeElement?.tagName;
+  const inTextField = activeTag === "INPUT" || activeTag === "TEXTAREA" || document.activeElement?.isContentEditable;
+  if (inTextField) {
+    const plainText = e.clipboardData?.getData?.("text/plain") || "";
+    if (plainText.length > 0) return;
+  }
   for (const item of items) {
     if (item.type && item.type.startsWith("image/")) {
       const file = item.getAsFile();
@@ -1614,7 +1844,11 @@ ocrKeywords.addEventListener("click", (e) => {
   const chip = e.target.closest(".ocr-kw-chip");
   if (!chip) return;
   const kw = chip.dataset.kw || "";
+  cancelActiveOcrRun();
   ocrScoreMap = null;
+  ocrHighlightTerms = [];
+  ocrScoreSeq++;
+  quizState.overrideIds = null;
   const current = searchInput.value.trim();
   searchInput.value = current ? `${current} ${kw}` : kw;
   searchInput.focus();

@@ -43,7 +43,12 @@ let db = null;
 let currentUser = null;
 let cloudEmpty = false;
 let cloudError = false;
+let cloudSnapshotReceived = false;
+let cloudWasNonEmpty = false;
 let initUploadTriggered = false;
+let isSyncingToCloud = false;
+let queuedSyncRequest = null;
+let activeSyncOps = 0;
 let cloudDocIds = new Set();
 let cloudQuestionCount = 0;
 let cloudChapterCount = 0;
@@ -101,17 +106,8 @@ function updateCloudButtonUI() {
   }
 }
 
-async function syncToCloud(list, { manual = false, isInit = false } = {}) {
-  if (!db || cloudError) {
-    if (manual) bridge?.showToast?.("雲端服務未連線，目前僅儲存於本機");
-    return;
-  }
-  if (!currentUser) {
-    if (manual) bridge?.showToast?.("請先點右上角「雲端同步・管理登入」完成驗證後再同步至雲端");
-    return;
-  }
-  if (!Array.isArray(list)) return;
-
+async function executeSyncToCloud(list, { manual = false, isInit = false } = {}) {
+  activeSyncOps++;
   try {
     const groups = new Map();
     for (const item of list) {
@@ -144,15 +140,19 @@ async function syncToCloud(list, { manual = false, isInit = false } = {}) {
       });
     }
 
-    for (const oldId of cloudDocIds) {
-      if (!nextDocIds.has(oldId)) {
-        batch.delete(doc(db, "quiz_chapters", oldId));
+    // 僅在已收到首次雲端快照後才比對移除舊章節，避免啟動前因 cloudDocIds 為空漏刪或誤判
+    if (cloudSnapshotReceived) {
+      for (const oldId of cloudDocIds) {
+        if (!nextDocIds.has(oldId)) {
+          batch.delete(doc(db, "quiz_chapters", oldId));
+        }
       }
     }
 
     await batch.commit();
     cloudDocIds = nextDocIds;
     cloudEmpty = nextDocIds.size === 0;
+    if (!cloudEmpty) cloudWasNonEmpty = true;
     cloudQuestionCount = list.length;
     cloudChapterCount = groups.size;
     lastCloudSyncAt = now;
@@ -164,12 +164,49 @@ async function syncToCloud(list, { manual = false, isInit = false } = {}) {
       bridge?.showToast?.("☁️ 已即時同步至雲端");
     }
   } catch (err) {
+    if (isInit) initUploadTriggered = false;
     console.error("Firestore sync error:", err);
     if (err?.code === "permission-denied") {
       bridge?.showToast?.("無寫入權限：請確認 Firestore 規則與目前驗證帳號一致");
     } else {
       bridge?.showToast?.(`雲端同步失敗：${err?.message || "請稍後重試"}`);
     }
+  } finally {
+    activeSyncOps = Math.max(0, activeSyncOps - 1);
+  }
+}
+
+async function syncToCloud(list, { manual = false, isInit = false } = {}) {
+  if (!db || cloudError) {
+    if (manual) bridge?.showToast?.("雲端服務未連線，目前僅儲存於本機");
+    return;
+  }
+  if (!currentUser) {
+    if (manual) bridge?.showToast?.("請先點右上角「雲端同步・管理登入」完成驗證後再同步至雲端");
+    return;
+  }
+  if (!Array.isArray(list)) return;
+
+  // 串行寫入佇列：若前一筆同步尚未完成，只保留最新狀態待其完成後接續寫入，避免亂序覆寫
+  if (isSyncingToCloud) {
+    queuedSyncRequest = {
+      list: list.map((q) => ({ ...q })),
+      manual: manual || Boolean(queuedSyncRequest?.manual),
+      isInit: isInit && Boolean(queuedSyncRequest?.isInit)
+    };
+    return;
+  }
+
+  isSyncingToCloud = true;
+  try {
+    await executeSyncToCloud(list, { manual, isInit });
+    while (queuedSyncRequest) {
+      const next = queuedSyncRequest;
+      queuedSyncRequest = null;
+      await executeSyncToCloud(next.list, { manual: next.manual, isInit: next.isInit });
+    }
+  } finally {
+    isSyncingToCloud = false;
   }
 }
 
@@ -185,7 +222,7 @@ try {
     document.body.classList.toggle("is-admin-logged-in", Boolean(currentUser));
     updateCloudButtonUI();
     emitCloudStatus();
-    if (currentUser && cloudEmpty && !initUploadTriggered) {
+    if (currentUser && cloudSnapshotReceived && cloudEmpty && !cloudWasNonEmpty && !initUploadTriggered) {
       const localList = bridge?.getQuestions?.() || [];
       if (localList.length > 0) {
         initUploadTriggered = true;
@@ -198,6 +235,7 @@ try {
     collection(db, "quiz_chapters"),
     (snapshot) => {
       cloudError = false;
+      cloudSnapshotReceived = true;
       if (snapshot.empty) {
         cloudEmpty = true;
         cloudDocIds = new Set();
@@ -205,7 +243,7 @@ try {
         cloudChapterCount = 0;
         updateCloudButtonUI();
         emitCloudStatus();
-        if (currentUser && !initUploadTriggered) {
+        if (currentUser && !cloudWasNonEmpty && !initUploadTriggered) {
           const localList = bridge?.getQuestions?.() || [];
           if (localList.length > 0) {
             initUploadTriggered = true;
@@ -216,6 +254,7 @@ try {
       }
 
       cloudEmpty = false;
+      cloudWasNonEmpty = true;
       cloudDocIds = new Set(snapshot.docs.map((d) => d.id));
       updateCloudButtonUI();
 
@@ -238,6 +277,8 @@ try {
       if (maxUpdatedAt > 0) lastCloudSyncAt = maxUpdatedAt;
       emitCloudStatus();
       if (cloudList.length === 0) return;
+      // 忽略本機尚未提交完成的暫態快照或寫入進行中的回彈，避免剛做的編輯被舊快照蓋回
+      if (snapshot.metadata?.hasPendingWrites || activeSyncOps > 0 || isSyncingToCloud) return;
 
       bridge?.applyCloudQuestions?.(cloudList);
     },
@@ -280,12 +321,6 @@ cloudAuthBtn?.addEventListener("click", async () => {
 
 closeCloudAuthBtn?.addEventListener("click", () => {
   cloudAuthDialog?.close();
-});
-
-cloudAuthDialog?.addEventListener("click", (e) => {
-  if (e.target === cloudAuthDialog) {
-    cloudAuthDialog.close();
-  }
 });
 
 cloudPasswordForm?.addEventListener("submit", async (e) => {

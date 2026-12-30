@@ -98,6 +98,7 @@ function startQuizTimer() {
     !isQuizMode ||
     quizState.poolIds.length === 0 ||
     quizState.timerPaused ||
+    quizState.timerExpired ||
     quizState.sessionRecorded ||
     quizState.examSubmitted
   ) {
@@ -108,6 +109,7 @@ function startQuizTimer() {
       !isQuizMode ||
       quizState.poolIds.length === 0 ||
       quizState.timerPaused ||
+      quizState.timerExpired ||
       quizState.examSubmitted ||
       quizState.sessionRecorded
     ) {
@@ -119,7 +121,9 @@ function startQuizTimer() {
     if (quizPrefs.timerMinutes > 0) {
       const remaining = quizPrefs.timerMinutes * 60 - quizState.timerElapsedSec;
       if (remaining <= 0) {
+        quizState.timerExpired = true;
         stopQuizTimer();
+        updateQuizTimerUI();
         if (quizPrefs.mode === "exam") {
           showToast("⏰ 測驗時間已到，系統已自動交卷計分");
           submitExam({ auto: true });
@@ -142,12 +146,14 @@ function updateQuizTimerUI() {
     quizTimerText.textContent = formatDurationMmSs(quizState.timerElapsedSec);
     quizTimerBtn.classList.remove("is-urgent");
   }
-  quizTimerBtn.classList.toggle("is-paused", quizState.timerPaused);
-  quizTimerBtn.title = quizState.timerPaused
-    ? "已暫停，點擊繼續計時"
-    : isCountdown
-      ? "倒數計時中（點擊暫停／繼續）"
-      : "正向計時中（點擊暫停／繼續）";
+  quizTimerBtn.classList.toggle("is-paused", quizState.timerPaused || quizState.timerExpired);
+  quizTimerBtn.title = quizState.timerExpired
+    ? "倒數時間已結束"
+    : quizState.timerPaused
+      ? "已暫停，點擊繼續計時"
+      : isCountdown
+        ? "倒數計時中（點擊暫停／繼續）"
+        : "正向計時中（點擊暫停／繼續）";
 }
 
 function resetQuizSessionState({ keepOverride = false, keepPool = false, restartTimer = false } = {}) {
@@ -170,6 +176,7 @@ function resetQuizSessionState({ keepOverride = false, keepPool = false, restart
   quizState.focusIndex = 0;
   quizState.timerElapsedSec = 0;
   quizState.timerPaused = false;
+  quizState.timerExpired = false;
   quizState.sessionRecorded = false;
   updateQuizTimerUI();
   if (restartTimer && isQuizMode) startQuizTimer();
@@ -259,8 +266,15 @@ function normalizeFillValueForCompare(val) {
   return quizPrefs.fillCaseInsensitive ? normalized.toLowerCase() : normalized;
 }
 
+function hasOfficialAnswer(item) {
+  return Boolean(item && Array.isArray(item.answers) && item.answers.length > 0);
+}
+
 function evaluateQuizItem(item) {
   if (!item) return { result: "wrong", answered: false, fillStatuses: [] };
+  if (!hasOfficialAnswer(item)) {
+    return { result: "pending", answered: isQuizItemAnswered(item), fillStatuses: [] };
+  }
   const hasOptions = Array.isArray(item.options) && item.options.length > 0;
   const ans = quizState.userAnswers.get(item.id) || {};
   if (hasOptions) {
@@ -299,7 +313,7 @@ function evaluateQuizItem(item) {
 function buildQuizSummaryData() {
   const idMap = new Map(questions.map((q) => [q.id, q]));
   const poolItems = quizState.poolIds.map((id) => idMap.get(id)).filter(Boolean);
-  const total = poolItems.length;
+  let total = 0;
   let correct = 0;
   let wrong = 0;
   let unanswered = 0;
@@ -307,8 +321,12 @@ function buildQuizSummaryData() {
   const chapterMap = new Map();
 
   for (const item of poolItems) {
-    const res = quizState.results.get(item.id) || evaluateQuizItem(item).result;
-    const answered = isQuizItemAnswered(item);
+    if (!hasOfficialAnswer(item)) continue;
+    const saved = quizState.results.get(item.id);
+    const res = saved || evaluateQuizItem(item).result;
+    if (res === "pending") continue;
+    total++;
+    const answered = saved === "skipped" ? false : isQuizItemAnswered(item);
     const ch = normalizeChapterName(item.chapter);
     if (!chapterMap.has(ch)) {
       chapterMap.set(ch, { chapter: ch, total: 0, correct: 0, wrong: 0 });
@@ -400,15 +418,19 @@ function updateQuizStatsUI(options = {}) {
   const isExam = quizPrefs.mode === "exam";
   const examPending = isExam && !quizState.examSubmitted;
   const total = lastRenderedQuizTotal;
+  const poolSet = new Set(quizState.poolIds);
 
   let correctCount = 0;
   let wrongCount = 0;
-  for (const res of quizState.results.values()) {
+  let skippedCount = 0;
+  for (const [qid, res] of quizState.results.entries()) {
+    if (!poolSet.has(qid)) continue;
     if (res === "correct") correctCount++;
     else if (res === "wrong") wrongCount++;
+    else if (res === "skipped") skippedCount++;
   }
 
-  let answeredCount = correctCount + wrongCount;
+  let answeredCount = correctCount + wrongCount + skippedCount;
   if (examPending) {
     const idMap = new Map(questions.map((q) => [q.id, q]));
     answeredCount = 0;
@@ -416,7 +438,11 @@ function updateQuizStatsUI(options = {}) {
       if (isQuizItemAnswered(idMap.get(id))) answeredCount++;
     }
   } else if (!isExam) {
-    answeredCount = Math.max(answeredCount, quizState.revealedIds.size);
+    let revealedInPool = 0;
+    for (const id of quizState.revealedIds) {
+      if (poolSet.has(id)) revealedInPool++;
+    }
+    answeredCount = Math.max(answeredCount, revealedInPool);
   }
   const pct = total > 0 ? Math.min(100, Math.round((answeredCount / total) * 100)) : 0;
 
@@ -426,10 +452,11 @@ function updateQuizStatsUI(options = {}) {
   if (quizWrongWrap) quizWrongWrap.hidden = examPending;
   if (quizRateWrap) quizRateWrap.hidden = examPending;
   if (quizCorrectText) quizCorrectText.textContent = String(correctCount);
-  if (quizWrongText) quizWrongText.textContent = String(wrongCount);
+  if (quizWrongText) quizWrongText.textContent = String(wrongCount + skippedCount);
   if (quizRateLabel) quizRateLabel.textContent = quizState.examSubmitted ? "得分" : "正確率";
   if (quizRateText) {
-    const denom = quizState.examSubmitted ? total : correctCount + wrongCount;
+    const gradedTotal = correctCount + wrongCount + skippedCount;
+    const denom = quizState.examSubmitted ? Math.max(gradedTotal, 0) : gradedTotal;
     quizRateText.textContent =
       denom > 0 ? `${Math.round((correctCount / denom) * 100)}${quizState.examSubmitted ? " 分" : "%"}` : "—";
   }
@@ -481,20 +508,23 @@ function submitExam({ auto = false } = {}) {
   if (poolItems.length === 0) return;
 
   if (!auto) {
-    const unansweredCount = poolItems.filter((item) => !isQuizItemAnswered(item)).length;
+    const gradableItems = poolItems.filter((item) => hasOfficialAnswer(item));
+    const unansweredCount = gradableItems.filter((item) => !isQuizItemAnswered(item)).length;
     const msg =
       unansweredCount > 0
         ? `尚有 ${unansweredCount} 題未作答（未作答將計為答錯）。確定要現在交卷計分嗎？`
-        : `確定要交卷並結算本次 ${poolItems.length} 題的成績嗎？`;
+        : `確定要交卷並結算本次 ${gradableItems.length} 題的成績嗎？`;
     if (!window.confirm(msg)) return;
   }
 
   stopQuizTimer();
   let wrongBookChanged = false;
   for (const item of poolItems) {
-    const evalRes = evaluateQuizItem(item);
-    quizState.results.set(item.id, evalRes.result);
     quizState.revealedIds.add(item.id);
+    if (!hasOfficialAnswer(item)) continue;
+    const evalRes = evaluateQuizItem(item);
+    if (evalRes.result === "pending") continue;
+    quizState.results.set(item.id, evalRes.result);
     const sk = getQuestionStableKey(item);
     if (evalRes.result === "wrong") {
       if (!wrongKeys.has(sk)) {
@@ -513,7 +543,7 @@ function submitExam({ auto = false } = {}) {
   quizState.reviewFilter = "all";
   quizState.focusIndex = 0;
   const summary = buildQuizSummaryData();
-  recordQuizHistoryEntry(summary);
+  if (summary.total > 0) recordQuizHistoryEntry(summary);
   render();
   openQuizSummaryDialog(summary);
 }
@@ -666,7 +696,7 @@ function openQuizSettingsDialog() {
   qsTimerMinutesInput.value = String(quizPrefs.timerMinutes || 0);
   qsShuffleOptionsCheck.checked = Boolean(quizPrefs.shuffleOptions);
   qsFillCaseInsensitiveCheck.checked = Boolean(quizPrefs.fillCaseInsensitive);
-  quizSettingsDialog.showModal();
+  if (!quizSettingsDialog.open) quizSettingsDialog.showModal();
 }
 
 function openQuizSummaryDialog(summary = null) {
@@ -712,7 +742,7 @@ function openQuizSummaryDialog(summary = null) {
   if (summaryReviewWrongBtn) summaryReviewWrongBtn.disabled = !hasWrong;
   if (summaryRetryWrongBtn) summaryRetryWrongBtn.disabled = !hasWrong;
   quizSummaryDialog.dataset.wrongIds = data.wrongIds.join(",");
-  quizSummaryDialog.showModal();
+  if (!quizSummaryDialog.open) quizSummaryDialog.showModal();
 }
 
 function openQuizHistoryDialog() {
@@ -749,17 +779,20 @@ function openQuizHistoryDialog() {
       })
       .join("");
   }
-  quizHistoryDialog.showModal();
+  if (!quizHistoryDialog.open) quizHistoryDialog.showModal();
 }
 
-// 依空格數量解析填充題各格對應的官方解答（僅多格時才依 / 拆分）
+// 依空格數量解析填充題各格對應的官方解答（僅多格且拆分後數目吻合時才依 / 拆分）
 function getExpectedFillAnswers(item) {
   const compacted = compactFillAnswers(item);
   if (compacted.length === 0) return [];
   const source = `${item?.question || ""}\n${item?.blanks || ""}`;
   const blankMatches = [...source.matchAll(getBlankTokenRegex(source))];
   if (compacted.length === 1 && compacted[0].includes("/") && blankMatches.length >= 2) {
-    return compacted[0].split("/").map((s) => s.trim()).filter(Boolean);
+    const parts = compacted[0].split("/").map((s) => s.trim()).filter(Boolean);
+    if (parts.length === blankMatches.length) {
+      return parts;
+    }
   }
   return compacted;
 }
@@ -768,6 +801,8 @@ function getFillPlaceholderLabels(item, count) {
   const blanksText = String(item?.blanks || "");
   const arrLabels = [...blanksText.matchAll(/A\[(\d+)\]\s*=/gi)].map((m) => `A[${m[1]}]`);
   if (arrLabels.length === count && count > 0) return arrLabels;
-  if (count <= 1) return ["輸入答案（區分大小寫）"];
+  if (count <= 1) {
+    return [quizPrefs.fillCaseInsensitive ? "輸入答案（忽略大小寫）" : "輸入答案（區分大小寫）"];
+  }
   return Array.from({ length: count }, (_, idx) => `第 ${idx + 1} 格`);
 }

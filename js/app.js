@@ -1,13 +1,14 @@
 function setCardQuizResult(card, result) {
   if (!card) return;
-  if (result === "correct" || result === "wrong") {
+  if (result === "correct" || result === "wrong" || result === "skipped") {
     card.dataset.quizResult = result;
   } else {
     delete card.dataset.quizResult;
   }
   const badge = card.querySelector(".quiz-result-badge");
   if (badge) {
-    badge.textContent = result === "correct" ? "✓ 答對" : result === "wrong" ? "✕ 答錯" : "";
+    badge.textContent =
+      result === "correct" ? "✓ 答對" : result === "wrong" ? "✕ 答錯" : result === "skipped" ? "已檢視解答" : "";
   }
 }
 
@@ -42,10 +43,25 @@ questionList.addEventListener("click", (e) => {
     const card = revealBtn.closest(".card");
     if (!card) return;
     const id = Number(card.dataset.id);
-    setCardQuizResult(card, "");
+    const item = questions.find((q) => q.id === id);
+    // 清除尚未核對的暫存選取與輸入，避免結算與錯題篩選對同一題產生矛盾判定
+    card.querySelectorAll(".option-item.is-selected, .option-item.is-wrong").forEach((li) => {
+      li.classList.remove("is-selected", "is-wrong");
+    });
+    card.querySelectorAll(".fill-quiz-input").forEach((inp) => {
+      inp.value = "";
+      inp.classList.remove("is-input-correct", "is-input-wrong");
+      inp.setAttribute("readonly", "");
+    });
+    quizState.userAnswers.delete(id);
     card.classList.add("revealed");
-    card.querySelectorAll(".fill-quiz-input").forEach((inp) => inp.setAttribute("readonly", ""));
     quizState.revealedIds.add(id);
+    if (hasOfficialAnswer(item)) {
+      quizState.results.set(id, "skipped");
+      setCardQuizResult(card, "skipped");
+    } else {
+      setCardQuizResult(card, "");
+    }
     if (
       quizPrefs.mode === "instant" &&
       quizState.poolIds.length > 0 &&
@@ -80,6 +96,12 @@ questionList.addEventListener("click", (e) => {
     quizState.revealedIds.delete(id);
     quizState.userAnswers.delete(id);
     quizState.results.delete(id);
+    if (quizPrefs.mode === "instant" && quizState.sessionRecorded) {
+      quizState.sessionRecorded = false;
+      if (!quizState.timerExpired && !quizState.timerPaused) {
+        startQuizTimer();
+      }
+    }
     updateQuizStatsUI();
     if (quizPrefs.view === "focus") renderQuizFocusUI(activeRenderedList);
     return;
@@ -172,6 +194,11 @@ questionList.addEventListener("click", (e) => {
     const card = optItem.closest(".card");
     if (!card || card.classList.contains("revealed")) return;
     const id = Number(card.dataset.id);
+    const item = questions.find((q) => q.id === id);
+    if (!hasOfficialAnswer(item)) {
+      showToast("此題尚未設定官方解答，測驗模式不列入計分");
+      return;
+    }
     const origIdx = Number(optItem.dataset.origIdx);
     const examPending = quizPrefs.mode === "exam" && !quizState.examSubmitted;
 
@@ -203,7 +230,6 @@ questionList.addEventListener("click", (e) => {
       const result = isCorrect ? "correct" : "wrong";
       setCardQuizResult(card, result);
       card.classList.add("revealed");
-      const item = questions.find((q) => q.id === id);
       if (item) recordQuizOutcome(item, result);
     }
     return;
@@ -216,10 +242,16 @@ questionList.addEventListener("click", (e) => {
     if (!item) return;
     navigator.clipboard?.writeText(compactFillAnswers(item).join(" / "))
       .then(() => {
-        const original = copyBtn.textContent;
+        if (!copyBtn.dataset.origLabel) {
+          copyBtn.dataset.origLabel = copyBtn.textContent;
+        }
+        if (copyBtn._copyTimer) {
+          clearTimeout(copyBtn._copyTimer);
+        }
         copyBtn.textContent = "已複製 ✓";
-        setTimeout(() => {
-          copyBtn.textContent = original;
+        copyBtn._copyTimer = setTimeout(() => {
+          copyBtn.textContent = copyBtn.dataset.origLabel || "複製答案";
+          copyBtn._copyTimer = null;
         }, 1200);
       })
       .catch(() => {
@@ -230,12 +262,20 @@ questionList.addEventListener("click", (e) => {
 
   const editBtn = e.target.closest('[data-action="edit"]');
   if (editBtn) {
+    if (!document.body.classList.contains("is-admin-logged-in")) {
+      showToast("請先登入管理權限後再編輯題目");
+      return;
+    }
     openSingleEditModal(Number(editBtn.dataset.id));
     return;
   }
 
   const delBtn = e.target.closest('[data-action="delete"]');
   if (delBtn) {
+    if (!document.body.classList.contains("is-admin-logged-in")) {
+      showToast("請先登入管理權限後再刪除題目");
+      return;
+    }
     const id = Number(delBtn.dataset.id);
     const target = questions.find((q) => q.id === id);
     if (!target) return;
@@ -263,7 +303,10 @@ function triggerSearchRender(immediate = false) {
     searchInputTimer = null;
   }
   if (searchInput.value.trim()) {
+    cancelActiveOcrRun();
     ocrScoreMap = null;
+    ocrHighlightTerms = [];
+    ocrScoreSeq++;
     quizState.overrideIds = null;
   }
   if (immediate || !searchInput.value.trim()) {
@@ -357,7 +400,7 @@ toggleQuizBtn.addEventListener("click", () => {
 });
 
 questionList.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter") return;
+  if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
   const inp = e.target.closest(".fill-quiz-input");
   if (!inp) return;
   e.preventDefault();
@@ -384,6 +427,10 @@ questionList.addEventListener("keydown", (e) => {
 
 quizTimerBtn?.addEventListener("click", () => {
   if (!isQuizMode || quizState.examSubmitted || quizState.sessionRecorded) return;
+  if (quizState.timerExpired) {
+    showToast("本輪倒數計時已結束");
+    return;
+  }
   quizState.timerPaused = !quizState.timerPaused;
   if (quizState.timerPaused) stopQuizTimer();
   else startQuizTimer();
@@ -521,12 +568,36 @@ quizSettingsForm?.addEventListener("submit", (e) => {
     next.priority !== quizPrefs.priority ||
     next.shuffleOptions !== quizPrefs.shuffleOptions ||
     next.timerMinutes !== quizPrefs.timerMinutes;
+  const fillCaseChanged = next.fillCaseInsensitive !== quizPrefs.fillCaseInsensitive;
   quizPrefs = next;
   saveQuizPrefs();
   quizSettingsDialog?.close();
   if (needReset) {
     quizState.overrideIds = null;
     resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
+  } else if (fillCaseChanged && isQuizMode) {
+    // 切換忽略大小寫時重評已作答並揭曉的填充題，避免輸入框與卡片紅綠結果自相矛盾
+    const idMap = new Map(questions.map((q) => [q.id, q]));
+    let wrongChanged = false;
+    for (const qid of quizState.revealedIds) {
+      const prevRes = quizState.results.get(qid);
+      if (prevRes !== "correct" && prevRes !== "wrong") continue;
+      const item = idMap.get(qid);
+      if (!item || (Array.isArray(item.options) && item.options.length > 0)) continue;
+      const nextRes = evaluateQuizItem(item).result;
+      if (nextRes === "correct" || nextRes === "wrong") {
+        quizState.results.set(qid, nextRes);
+        const sk = getQuestionStableKey(item);
+        if (nextRes === "wrong" && !wrongKeys.has(sk)) {
+          wrongKeys.add(sk);
+          wrongChanged = true;
+        } else if (nextRes === "correct" && wrongKeys.has(sk)) {
+          wrongKeys.delete(sk);
+          wrongChanged = true;
+        }
+      }
+    }
+    if (wrongChanged) saveWrongKeys();
   }
   render();
   showToast("已套用測驗設定");
@@ -620,6 +691,7 @@ backToTopBtn?.addEventListener("click", () => {
 
 let scrollRafId = 0;
 let scrollCollapseLockUntil = 0;
+let scrollCollapseTrailingTimer = null;
 
 function handleWindowScrollUpdate() {
   scrollRafId = 0;
@@ -636,7 +708,20 @@ function handleWindowScrollUpdate() {
     return;
   }
   const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-  if (now < scrollCollapseLockUntil) return;
+  if (now < scrollCollapseLockUntil) {
+    if (!scrollCollapseTrailingTimer) {
+      const waitMs = Math.max(16, Math.ceil(scrollCollapseLockUntil - now) + 16);
+      scrollCollapseTrailingTimer = setTimeout(() => {
+        scrollCollapseTrailingTimer = null;
+        handleWindowScrollUpdate();
+      }, waitMs);
+    }
+    return;
+  }
+  if (scrollCollapseTrailingTimer) {
+    clearTimeout(scrollCollapseTrailingTimer);
+    scrollCollapseTrailingTimer = null;
+  }
 
   if (!isScrollAutoCollapsed && y > 180) {
     const collapseH = filtersCollapse && !filtersCollapse.hidden ? (filtersCollapse.offsetHeight || 0) : 0;
@@ -840,10 +925,16 @@ batchLookupList?.addEventListener("click", async (e) => {
       if (!entry) return;
       try {
         await navigator.clipboard?.writeText(formatSingleLookupCopyText(entry));
-        const original = actionBtn.textContent;
+        if (!actionBtn.dataset.origLabel) {
+          actionBtn.dataset.origLabel = actionBtn.textContent;
+        }
+        if (actionBtn._copyTimer) {
+          clearTimeout(actionBtn._copyTimer);
+        }
         actionBtn.textContent = "已複製 ✓";
-        setTimeout(() => {
-          actionBtn.textContent = original;
+        actionBtn._copyTimer = setTimeout(() => {
+          actionBtn.textContent = actionBtn.dataset.origLabel || "複製";
+          actionBtn._copyTimer = null;
         }, 1200);
       } catch {
         showToast("無法寫入剪貼簿");
@@ -858,6 +949,21 @@ batchLookupList?.addEventListener("click", async (e) => {
         showToast("找不到對應題目");
         return;
       }
+      if (isQuizMode) {
+        if (hasAnyQuizProgress() && !quizState.examSubmitted) {
+          if (!window.confirm("定位題目將退出目前的測驗模式並重置本輪作答進度，確定要前往嗎？")) {
+            return;
+          }
+        }
+        isQuizMode = false;
+        stopQuizTimer();
+        resetQuizSessionState({ keepOverride: false, restartTimer: false });
+        if (toggleQuizBtn) {
+          toggleQuizBtn.textContent = "隱藏答案（測驗模式）";
+          toggleQuizBtn.setAttribute("aria-pressed", "false");
+        }
+        syncQuizModeClasses();
+      }
       batchLookupDialog.close();
       const targetCourse = normalizeCourseName(target.course);
       if (currentCourse !== targetCourse) {
@@ -869,8 +975,10 @@ batchLookupList?.addEventListener("click", async (e) => {
       quizState.overrideIds = null;
       quizState.reviewFilter = "all";
       syncFilterPillsUI();
+      cancelActiveOcrRun();
       ocrScoreMap = null;
       ocrHighlightTerms = [];
+      ocrScoreSeq++;
       if (searchInputTimer) {
         clearTimeout(searchInputTimer);
         searchInputTimer = null;
@@ -904,8 +1012,11 @@ batchLookupList?.addEventListener("click", async (e) => {
         `確定要將題庫 #${target.id} 的題幹覆寫為本卷原題嗎？（將同步更新 Firebase 雲端資料庫）\n\n【原題庫題幹】\n${target.question}\n\n【本卷新題幹】\n${entry.examItem.question}`
       );
       if (!ok) return;
+      const targetCourse = normalizeCourseName(target.course);
+      const oldKey = getQuestionStableKey(target);
       target.question = entry.examItem.question;
       invalidateSearchTextCache(target);
+      migrateQuestionUserMarks(targetCourse, oldKey, targetCourse, getQuestionStableKey(target));
       questionsRevision++;
       saveQuestions();
       render();
@@ -958,16 +1069,22 @@ document.addEventListener("keydown", (e) => {
   }
   const tag = document.activeElement?.tagName;
   const isEditingField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-  if (e.key === "/" && !isEditingField) {
+  if (e.key === "/" && !isEditingField && !e.ctrlKey && !e.metaKey && !e.altKey) {
     e.preventDefault();
     searchInput.focus();
     searchInput.select();
     return;
   }
-  if (e.key === "Escape" && (searchInput.value.trim() || ocrScoreMap)) {
+  if (e.key === "Escape" && (searchInput.value.trim() || ocrScoreMap || isOcrBusy)) {
+    if (searchInputTimer) {
+      clearTimeout(searchInputTimer);
+      searchInputTimer = null;
+    }
+    cancelActiveOcrRun();
     searchInput.value = "";
     ocrScoreMap = null;
     ocrHighlightTerms = [];
+    ocrScoreSeq++;
     render();
     return;
   }
@@ -1004,6 +1121,10 @@ document.addEventListener("keydown", (e) => {
       const targetOpt = curCard.querySelector(`.option-item[data-option-idx="${optDispIdx}"]`);
       if (targetOpt) {
         e.preventDefault();
+        // 若焦點停留在導覽或標記按鈕，選取選項時主動移開焦點讓後續 Enter 正確觸發核對
+        if (tag === "BUTTON" && typeof document.activeElement?.blur === "function") {
+          document.activeElement.blur();
+        }
         targetOpt.click();
       }
       return;
@@ -1044,10 +1165,59 @@ if (loadMoreBar && "IntersectionObserver" in window) {
   loadMoreObserver.observe(loadMoreBar);
 }
 
-let initialQuestionsReady = false;
-let pendingCloudQuestions = null;
+function remapQuizStateByStableKey(prevQuestions, nextQuestions) {
+  if (!isQuizMode || !Array.isArray(prevQuestions) || prevQuestions.length === 0) return false;
+  const oldIdToKey = new Map();
+  for (const q of prevQuestions) {
+    oldIdToKey.set(q.id, `${normalizeCourseName(q.course)}\u0000${getQuestionStableKey(q)}`);
+  }
+  const newKeyToId = new Map();
+  for (const q of nextQuestions) {
+    const k = `${normalizeCourseName(q.course)}\u0000${getQuestionStableKey(q)}`;
+    if (!newKeyToId.has(k)) newKeyToId.set(k, q.id);
+  }
+  const mapId = (oldId) => {
+    const k = oldIdToKey.get(oldId);
+    return k ? newKeyToId.get(k) ?? null : null;
+  };
+  const nextPoolIds = (quizState.poolIds || []).map(mapId).filter((id) => id !== null);
+  if (nextPoolIds.length === 0 && (quizState.poolIds || []).length > 0) {
+    return false;
+  }
+  const nextOverrideIds = Array.isArray(quizState.overrideIds)
+    ? quizState.overrideIds.map(mapId).filter((id) => id !== null)
+    : null;
+  const remapMap = (srcMap) => {
+    const dst = new Map();
+    for (const [oldId, val] of srcMap.entries()) {
+      const nid = mapId(oldId);
+      if (nid !== null) dst.set(nid, val);
+    }
+    return dst;
+  };
+  const remapSet = (srcSet) => {
+    const dst = new Set();
+    for (const oldId of srcSet) {
+      const nid = mapId(oldId);
+      if (nid !== null) dst.add(nid);
+    }
+    return dst;
+  };
 
-function applyCloudQuestionsNow(cloudList) {
+  quizState.poolIds = nextPoolIds;
+  quizState.overrideIds = nextOverrideIds && nextOverrideIds.length > 0 ? nextOverrideIds : null;
+  quizState.optionOrderMap = remapMap(quizState.optionOrderMap);
+  quizState.userAnswers = remapMap(quizState.userAnswers);
+  quizState.results = remapMap(quizState.results);
+  quizState.revealedIds = remapSet(quizState.revealedIds);
+  quizState.flaggedIds = remapSet(quizState.flaggedIds);
+  if (quizState.focusIndex >= nextPoolIds.length) {
+    quizState.focusIndex = Math.max(0, nextPoolIds.length - 1);
+  }
+  return true;
+}
+
+function applyCloudQuestionsNow(cloudList, { skipRender = false } = {}) {
   if (!Array.isArray(cloudList) || cloudList.length === 0) return;
   const nextQuestions = cloudList.map((q) => ({
     ...q,
@@ -1059,14 +1229,49 @@ function applyCloudQuestionsNow(cloudList) {
     updateDefaultSyncBanner();
     return;
   }
+  const prevQuestions = questions;
+  const hadOcr = Boolean(ocrScoreMap);
+  const ocrTextSnapshot = ocrTextPreview?.value?.trim() || "";
+
   questions = nextQuestions;
   questionsRevision++;
-  reindexQuestions();
+  // 先賦予新 ID（不立即清空測驗與 OCR），再依穩定鍵重映射進行中的測驗、編輯焦點與 OCR 分數
+  reindexQuestions({ preserveQuiz: true, preserveOcr: true });
+
+  if (isQuizMode) {
+    const remapped = remapQuizStateByStableKey(prevQuestions, questions);
+    if (!remapped) {
+      resetQuizSessionState({ keepOverride: false, restartTimer: false });
+    }
+  }
+
+  // 若單題編輯視窗正開啟，同步校正 editingId 防止遠端增刪造成 ID 位移覆寫錯題
+  if (editingId !== null && editingItemKey) {
+    const relocated = questions.find(
+      (q) => `${normalizeCourseName(q.course)}\u0000${getQuestionStableKey(q)}` === editingItemKey
+    );
+    editingId = relocated ? relocated.id : null;
+  }
+
+  if (hadOcr) {
+    if (ocrTextSnapshot) {
+      const { scoreMap } = computeSmartMatchScores(ocrTextSnapshot);
+      ocrScoreMap = scoreMap;
+      ocrScoreSeq++;
+    } else {
+      ocrScoreMap = null;
+      ocrHighlightTerms = [];
+      ocrScoreSeq++;
+    }
+  }
+
   saveQuestions({ skipCloud: true });
-  render();
-  renderBackupStatusCard();
-  renderChapterManagerList();
-  updateDefaultSyncBanner();
+  if (!skipRender) {
+    render();
+    renderBackupStatusCard();
+    renderChapterManagerList();
+    updateDefaultSyncBanner();
+  }
 }
 
 window.__QUIZ_CLOUD_BRIDGE__ = {
@@ -1163,6 +1368,12 @@ async function initApp() {
     }
   }
 
+  if (pendingCloudQuestions) {
+    const queued = pendingCloudQuestions;
+    pendingCloudQuestions = null;
+    applyCloudQuestionsNow(queued, { skipRender: true });
+  }
+
   initialQuestionsReady = true;
   initCurrentCourse();
   migrateLegacyCourseKeys();
@@ -1170,11 +1381,6 @@ async function initApp() {
   render();
   applyStartupUrlParams();
 
-  if (pendingCloudQuestions) {
-    const queued = pendingCloudQuestions;
-    pendingCloudQuestions = null;
-    applyCloudQuestionsNow(queued);
-  }
   renderBackupStatusCard();
   renderChapterManagerList();
   updateDefaultSyncBanner();

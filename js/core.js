@@ -126,9 +126,11 @@ function setCurrentCourse(course, options = {}) {
   syncFilterPillsUI();
   resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
   searchInput.value = "";
+  if (typeof cancelActiveOcrRun === "function") cancelActiveOcrRun();
   ocrScoreMap = null;
   ocrHighlightTerms = [];
-  if (batchLookupResults.length > 0) {
+  ocrScoreSeq++;
+  if (!options.preserveBatchLookup && batchLookupResults.length > 0) {
     resetBatchLookupState();
   }
   try {
@@ -142,12 +144,12 @@ function setCurrentCourse(course, options = {}) {
 }
 
 // 依匯入題目的課程決定是否切換分頁，回傳 toast 用的後綴字串
-function followImportedCourses(courseList) {
+function followImportedCourses(courseList, options = {}) {
   const set = new Set(courseList.map((c) => normalizeCourseName(c)));
   if (set.size === 0 || set.has(currentCourse)) return "";
   if (set.size === 1) {
     const target = [...set][0];
-    setCurrentCourse(target);
+    setCurrentCourse(target, options);
     return `（已切換至「${target}」分頁）`;
   }
   return `（已存入「${[...set].join("」、「")}」）`;
@@ -157,6 +159,7 @@ let lastCourseControlsSig = "";
 let lastChapterControlsSig = "";
 
 function renderCourseControls(precomputedCourses = null, precomputedCounts = null) {
+  if (!initialQuestionsReady) return;
   const courses = precomputedCourses || getAllCourses();
   if (!courses.includes(currentCourse)) {
     currentCourse = courses[0];
@@ -319,11 +322,44 @@ function tryLoadCachedQuestionsSync() {
     if (localStorage.getItem(DEFAULT_SYNC_KEY) !== DEFAULT_SYNC_VERSION) {
       return false;
     }
-    if (changed) saveQuestions();
+    if (changed) saveQuestions({ skipCloud: true });
     return true;
   } catch {
     return false;
   }
+}
+
+function isSameQuestionForVersionSync(existing, def) {
+  if (normalizeCourseName(existing.course) !== normalizeCourseName(def.course)) {
+    return false;
+  }
+  const aBlankSig = extractBlankSignature(existing);
+  const bBlankSig = extractBlankSignature(def);
+  if (aBlankSig !== bBlankSig) return false;
+  if (existing.image && def.image && existing.image !== def.image) return false;
+  if (Boolean(existing.image) !== Boolean(def.image) && existing.image) return false;
+
+  const isExistingFill = existing.type === "填充題" && !(existing.options?.length > 0);
+  const isDefFill = def.type === "填充題" && !(def.options?.length > 0);
+  if (isExistingFill !== isDefFill) return false;
+
+  const aKey = normalizeQuestionKey(existing);
+  const bKey = normalizeQuestionKey(def);
+  if (!aKey || !bKey) return false;
+  const aBase = aKey.split("::")[0];
+  const bBase = bKey.split("::")[0];
+  const textMatched =
+    aKey === bKey ||
+    (Math.min(aBase.length, bBase.length) > 14 && (aBase.includes(bBase) || bBase.includes(aBase)));
+  if (!textMatched) return false;
+
+  const optsA = existing.options || [];
+  const optsB = def.options || [];
+  if (optsA.length > 0 && optsB.length > 0) {
+    const caseSens = hasCaseSensitiveOptionCollision([...optsA, ...optsB]);
+    return arraysEqual(optsA, optsB, caseSens);
+  }
+  return optsA.length === optsB.length;
 }
 
 async function loadQuestions() {
@@ -338,19 +374,21 @@ async function loadQuestions() {
       const indexExistingQuestion = (item) => {
         const nk = normalizeQuestionKey(item);
         if (!nk) return;
-        if (!exactKeyIndex.has(nk)) exactKeyIndex.set(nk, []);
-        exactKeyIndex.get(nk).push(item);
+        const bucketKey = `${normalizeCourseName(item.course)}\u0000${nk}`;
+        if (!exactKeyIndex.has(bucketKey)) exactKeyIndex.set(bucketKey, []);
+        exactKeyIndex.get(bucketKey).push(item);
       };
       for (const q of questions) indexExistingQuestion(q);
 
       for (const def of DEFAULT_QUESTIONS) {
+        const defCourse = normalizeCourseName(def.course);
         const defKey = normalizeQuestionKey(def);
-        const exactCandidates = defKey ? exactKeyIndex.get(defKey) : null;
+        const exactCandidates = defKey ? exactKeyIndex.get(`${defCourse}\u0000${defKey}`) : null;
         let existing = exactCandidates
-          ? exactCandidates.find((q) => isSameQuestion(q, def))
+          ? exactCandidates.find((q) => isSameQuestionForVersionSync(q, def))
           : null;
         if (!existing) {
-          existing = questions.find((q) => isSameQuestion(q, def)) || null;
+          existing = questions.find((q) => isSameQuestionForVersionSync(q, def)) || null;
         }
         if (existing) {
           if (!existing.course && def.course) {
@@ -361,11 +399,36 @@ async function loadQuestions() {
             existing.chapter = def.chapter;
             changed = true;
           }
+          if (def.type && existing.type !== def.type) {
+            existing.type = def.type;
+            changed = true;
+          }
+          if (def.image && existing.image !== def.image) {
+            existing.image = def.image;
+            changed = true;
+          }
+          if (def.blanks && !existing.blanks) {
+            existing.blanks = def.blanks;
+            changed = true;
+          }
+          if (def.probeTag && !existing.probeTag) {
+            existing.probeTag = def.probeTag;
+            changed = true;
+          }
+          if (def.keysTag && !existing.keysTag) {
+            existing.keysTag = def.keysTag;
+            changed = true;
+          }
+          if (def.isArrayProbe && !existing.isArrayProbe) {
+            existing.isArrayProbe = true;
+            changed = true;
+          }
           if (def.options?.length > 0 && (!existing.options || existing.options.length === 0)) {
             existing.options = structuredClone(def.options);
             changed = true;
           }
-          if (def.answers?.length > 0 && (!existing.answers || existing.answers.length === 0)) {
+          const caseSens = hasCaseSensitiveOptionCollision([...(existing.options || []), ...(def.options || [])]);
+          if (def.answers?.length > 0 && !arraysEqual(existing.answers || [], def.answers, caseSens)) {
             existing.answers = structuredClone(def.answers);
             changed = true;
           }
@@ -417,6 +480,9 @@ async function loadQuestions() {
               if ((!primary.answers || primary.answers.length === 0) && secondary.answers?.length > 0) {
                 primary.answers = structuredClone(secondary.answers);
               }
+              if (!primary.image && secondary.image) primary.image = secondary.image;
+              if (!primary.probeTag && secondary.probeTag) primary.probeTag = secondary.probeTag;
+              if (!primary.keysTag && secondary.keysTag) primary.keysTag = secondary.keysTag;
               deduped[matchIdx] = { item: primary, origIdx: deduped[matchIdx].origIdx };
               passRemoved++;
               changed = true;
@@ -431,11 +497,15 @@ async function loadQuestions() {
       mergedRecords.sort((a, b) => a.origIdx - b.origIdx);
       questions = mergedRecords.map((r) => r.item);
       reindexQuestions();
-      try {
-        localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
-      } catch {}
+      const savedOk = changed ? saveQuestions({ skipCloud: true }) : true;
+      if (savedOk) {
+        try {
+          localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
+        } catch {}
+      }
+      return;
     }
-    if (changed) saveQuestions();
+    if (changed) saveQuestions({ skipCloud: true });
     return;
   }
 
@@ -444,24 +514,39 @@ async function loadQuestions() {
   if (isQuizMode) {
     resetQuizSessionState({ keepOverride: false, restartTimer: false });
   }
-  try {
-    localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
-  } catch {}
+  const savedOk = saveQuestions({ skipCloud: true });
+  if (savedOk) {
+    try {
+      localStorage.setItem(DEFAULT_SYNC_KEY, DEFAULT_SYNC_VERSION);
+    } catch {}
+  }
 }
 
+let lastQuotaWarnAt = 0;
 function saveQuestions(options = {}) {
+  let savedLocally = false;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
-  } catch {}
+    savedLocally = true;
+  } catch (err) {
+    const now = Date.now();
+    if (now - lastQuotaWarnAt > 5000) {
+      lastQuotaWarnAt = now;
+      if (typeof showToast === "function" && toastEl) {
+        showToast("瀏覽器本機儲存空間不足，本次異動僅保留於記憶體（請匯出備份或清理空間）");
+      }
+    }
+  }
   if (!options.skipCloud && typeof window.__syncQuizToCloud === "function") {
     window.__syncQuizToCloud(questions, { manual: false });
   }
   if (typeof updateDefaultSyncBanner === "function") {
     updateDefaultSyncBanner();
   }
+  return savedLocally;
 }
 
-function reindexQuestions() {
+function reindexQuestions({ preserveQuiz = false, preserveOcr = false } = {}) {
   let idChanged = false;
   questions.forEach((q, i) => {
     const nextId = i + 1;
@@ -473,19 +558,49 @@ function reindexQuestions() {
   });
   if (idChanged) {
     questionsRevision++;
-    if (isQuizMode) {
+    if (isShuffled) {
+      rebuildShuffleOrder();
+    }
+    if (!preserveOcr && ocrScoreMap) {
+      ocrScoreMap = null;
+      ocrHighlightTerms = [];
+      ocrScoreSeq++;
+    }
+    if (!preserveQuiz && isQuizMode) {
       resetQuizSessionState({ keepOverride: false, restartTimer: false });
     }
   }
+  return idChanged;
 }
 
-// Toast 提示
+// Toast 提示（使用原生 Popover Top Layer，避免被 showModal() <dialog> 與 ::backdrop 遮蔽）
 let toastTimer = null;
+let toastHidePopoverTimer = null;
 function showToast(msg) {
+  if (!toastEl) return;
   toastEl.textContent = msg;
-  toastEl.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  clearTimeout(toastHidePopoverTimer);
+  if (typeof toastEl.showPopover === "function") {
+    try {
+      // 重開 popover 確保即使在已有 showModal() 對話框下仍排於 Top Layer 最頂層
+      if (toastEl.matches?.(":popover-open")) {
+        toastEl.hidePopover();
+      }
+      toastEl.showPopover();
+    } catch {}
+  }
+  toastEl.classList.add("show");
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove("show");
+    if (typeof toastEl.hidePopover === "function") {
+      toastHidePopoverTimer = setTimeout(() => {
+        try {
+          if (toastEl.matches?.(":popover-open")) toastEl.hidePopover();
+        } catch {}
+      }, 220);
+    }
+  }, 2600);
 }
 
 // 依 dark-mode-toggle 規範管理主題
@@ -560,10 +675,71 @@ function extractBlankSignature(item) {
   return [...new Set(matches)].sort().join(",");
 }
 
-function getQuestionStableKey(item) {
+function hashStringFnv1a(str) {
+  let h = 2166136261;
+  const text = String(str || "");
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+function getLegacyQuestionStableKey(item) {
   const base = normalizeForSimilarity(item?.question || "");
   const sig = extractBlankSignature(item || {});
   return sig ? `${base}::${sig}` : base;
+}
+
+function getQuestionStableKey(item) {
+  const base = normalizeForSimilarity(item?.question || "");
+  const parts = [base];
+  const sig = extractBlankSignature(item || {});
+  if (sig) parts.push(`b:${sig}`);
+  const img = String(item?.image || "").trim();
+  if (img) parts.push(`i:${img}`);
+  const typeTag = String(item?.type || "").trim();
+  if (typeTag) parts.push(`t:${typeTag}`);
+  const opts = Array.isArray(item?.options) ? item.options : [];
+  if (opts.length > 0) {
+    const optSig = opts
+      .map((o) => normalizeOptionKeepCase(o))
+      .filter(Boolean)
+      .sort()
+      .join("\u001f");
+    if (optSig) parts.push(`o:${hashStringFnv1a(optSig)}`);
+  }
+  return parts.join("::");
+}
+
+// 同步遷移單題在收藏與錯題本中的紀錄（用於編輯題幹、換課程或跨課程改名）
+function migrateQuestionUserMarks(oldCourse, oldKey, newCourse, newKey) {
+  const cOld = normalizeCourseName(oldCourse);
+  const cNew = normalizeCourseName(newCourse);
+  if (!oldKey || !newKey || (cOld === cNew && oldKey === newKey)) return;
+
+  let starChanged = false;
+  const oldStarSet = starredByCourse.get(cOld);
+  if (oldStarSet && oldStarSet.has(oldKey)) {
+    oldStarSet.delete(oldKey);
+    getCourseSet(starredByCourse, cNew).add(newKey);
+    starChanged = true;
+  }
+
+  let wrongChanged = false;
+  const oldWrongSet = wrongByCourse.get(cOld);
+  if (oldWrongSet && oldWrongSet.has(oldKey)) {
+    oldWrongSet.delete(oldKey);
+    getCourseSet(wrongByCourse, cNew).add(newKey);
+    wrongChanged = true;
+  }
+
+  if (starChanged) saveStarredKeys();
+  if (wrongChanged) {
+    wrongKeysVersion++;
+    saveWrongKeys();
+  }
+  bindCourseScopedSets();
 }
 
 function getCourseSet(map, course) {
@@ -633,6 +809,7 @@ function loadWrongKeys() {
 }
 
 function saveWrongKeys() {
+  wrongKeysVersion++;
   saveScopedKeyMap(WRONG_KEY_V2, wrongByCourse);
 }
 
@@ -640,8 +817,8 @@ function migrateLegacyCourseKeys() {
   if (Array.isArray(legacyStarred)) {
     for (const key of legacyStarred) {
       for (const q of questions) {
-        if (getQuestionStableKey(q) === key) {
-          getCourseSet(starredByCourse, q.course).add(key);
+        if (getLegacyQuestionStableKey(q) === key || getQuestionStableKey(q) === key) {
+          getCourseSet(starredByCourse, q.course).add(getQuestionStableKey(q));
         }
       }
     }
@@ -651,14 +828,48 @@ function migrateLegacyCourseKeys() {
   if (Array.isArray(legacyWrong)) {
     for (const key of legacyWrong) {
       for (const q of questions) {
-        if (getQuestionStableKey(q) === key) {
-          getCourseSet(wrongByCourse, q.course).add(key);
+        if (getLegacyQuestionStableKey(q) === key || getQuestionStableKey(q) === key) {
+          getCourseSet(wrongByCourse, q.course).add(getQuestionStableKey(q));
         }
       }
     }
     legacyWrong = null;
     saveWrongKeys();
   }
+
+  // 將先前以舊格式（未含 ::t: 與選項／圖片雜湊）存於 V2 的收藏與錯題鍵無縫升級至無碰撞新鍵
+  const upgradeMap = (scopedMap) => {
+    let changed = false;
+    const byCourseLegacy = new Map();
+    for (const q of questions) {
+      const c = normalizeCourseName(q.course);
+      const leg = getLegacyQuestionStableKey(q);
+      const mapKey = `${c}\u0000${leg}`;
+      if (!byCourseLegacy.has(mapKey)) byCourseLegacy.set(mapKey, []);
+      byCourseLegacy.get(mapKey).push(getQuestionStableKey(q));
+    }
+    for (const [course, set] of scopedMap.entries()) {
+      const toRemove = [];
+      const toAdd = [];
+      for (const key of set) {
+        if (key.includes("::t:")) continue;
+        const matches = byCourseLegacy.get(`${course}\u0000${key}`);
+        if (matches && matches.length > 0) {
+          toRemove.push(key);
+          matches.forEach((nk) => toAdd.push(nk));
+        }
+      }
+      if (toRemove.length > 0) {
+        toRemove.forEach((k) => set.delete(k));
+        toAdd.forEach((k) => set.add(k));
+        changed = true;
+      }
+    }
+    return changed;
+  };
+
+  if (upgradeMap(starredByCourse)) saveStarredKeys();
+  if (upgradeMap(wrongByCourse)) saveWrongKeys();
 }
 
 function updateWrongPillUI(precomputedWrongCount = null) {
@@ -742,8 +953,8 @@ function rebuildShuffleOrder() {
   shuffleSeedOrder = new Map(ids.map((id, idx) => [id, idx]));
 }
 
-const INLINE_CODE_REGEX = /(\*target\b|(?:wait|signal|pickup|putdown|test|eat|block|wakeup|acquire|release|test_and_set|compare_and_swap)\((?:[^()\n]|\([^()\n]*\)){0,40}\);?|[A-Za-z_][A-Za-z0-9_]*_[A-Za-z0-9_]+(?:\(\))?|\b(?:flag|chopstick|state)\[[^\]\n]{0,20}\]|\bS(?:\+\+|--);?)/g;
-const BLANK_TOKEN_REGEX = /(?<![A-Za-z0-9])\[(?:__)?([1-9]\d*)(?:__)?\]/g;
+const INLINE_CODE_REGEX = /(\*target\b|\b(?:wait|signal|pickup|putdown|test|eat|block|wakeup|acquire|release|test_and_set|compare_and_swap)\((?:[^()\n]|\([^()\n]*\)){0,40}\);?|[A-Za-z_][A-Za-z0-9_]*_[A-Za-z0-9_]+(?:\(\))?|\b(?:flag|chopstick|state)\[[^\]\n]{0,20}\]|\bS(?:\+\+|--);?)/g;
+const BLANK_TOKEN_REGEX = /(?<![A-Za-z0-9_\]])\[(?:__)?([1-9]\d*)(?:__)?\]/g;
 const STRICT_BLANK_TOKEN_REGEX = /\[__([1-9]\d*)__\]/g;
 function getBlankTokenRegex(text) {
   return /\[__[1-9]\d*__\]/.test(String(text || ""))
@@ -776,7 +987,10 @@ function formatInlineCodeHtml(rawText) {
 function getBlankAnswersList(item, blankCount) {
   const compact = compactFillAnswers(item);
   if (blankCount >= 2 && compact.length === 1 && compact[0].includes("/")) {
-    return compact[0].split("/").map((p) => p.trim());
+    const parts = compact[0].split("/").map((p) => p.trim()).filter(Boolean);
+    if (parts.length === blankCount) {
+      return parts;
+    }
   }
   return compact;
 }
@@ -897,10 +1111,10 @@ function normalizeQuestionKey(item) {
         .join("\n");
     }
 
-    // 清理單一選項或答案開頭的 A. / B) / - C. 標記（不誤切 A[4] = ...）
+    // 清理單一選項或答案開頭的 A. / B) / - C. 標記（支援 A-F，不誤切 A[4] = ...）
     function stripOptionPrefix(line) {
       return String(line || "")
-        .replace(/^\s*(?:[-*•]\s*)?(?:\(?[A-Ea-e]\)?\s*[.、．):：]\s*)/, "")
+        .replace(/^\s*(?:[-*•]\s*)?(?:\(?[A-Fa-f]\)?\s*[.、．):：]\s*)/, "")
         .replace(/\s*✅\s*$/, "")
         .trim();
     }
@@ -945,22 +1159,22 @@ function normalizeQuestionKey(item) {
       return "單選題";
     }
 
-    // 格式 B 解析器：「題目：... (可含 A.~D. 選項) 正確答案／答案：...」（相容黏在同一行的題目與連結 1/2 格式）
+    // 格式 B 解析器：「題目：... (可含 A.~F. 選項) 正確答案／答案：...」（相容黏在同一行的題目與連結 1/2 格式）
     function parseAnswerFormat(raw) {
       const text = cleanNoiseLines(raw).trim();
-      const normalized = text.replace(/(?:^|[\s\S])(?=(?:題目|Q)\s*[：:])/gi, (m) =>
-        m.length ? m + "\n<<<SPLIT>>>" : "<<<SPLIT>>>"
+      const normalized = text.replace(/(?:^|\n)(?=\s*(?:題目|Q)\s*[：:])/gi, (m) =>
+        m ? m + "<<<SPLIT>>>" : "<<<SPLIT>>>"
       );
       const blocks = normalized.split("<<<SPLIT>>>").map((b) => b.trim()).filter(Boolean);
       const results = [];
 
       for (const block of blocks) {
-        const ansMatch = block.match(/(?:正確答案|參考答案|標準答案|解答|答案|A)\s*[：:]/i);
+        const ansMatch = block.match(/(?:^|\n|\s)(?:正確答案|參考答案|標準答案|解答|答案)\s*[：:]|(?:^|\n)\s*A\s*[：:]/i);
         if (!ansMatch) continue;
 
         let qPart = block
           .slice(0, ansMatch.index)
-          .replace(/^(?:題目|Q)\s*[：:]\s*/i, "")
+          .replace(/^\s*(?:題目|Q)\s*[：:]\s*/i, "")
           .trim();
 
         const aPart = block.slice(ansMatch.index + ansMatch[0].length).trim();
@@ -971,7 +1185,7 @@ function normalizeQuestionKey(item) {
         const qLines = [];
         const options = [];
         for (const line of lines) {
-          if (/^\s*(?:[-*•]\s*)?\(?[A-Ea-e]\)?\s*[.、．):：]\s*\S/.test(line)) {
+          if (/^\s*(?:[-*•]\s*)?\(?[A-Fa-f]\)?\s*[.、．):：]\s*\S/.test(line)) {
             options.push(stripOptionPrefix(line));
           } else {
             qLines.push(line);
@@ -998,7 +1212,7 @@ function normalizeQuestionKey(item) {
       return results;
     }
 
-    // 格式 A 解析器：「原始題目＋完整選項 A/B/C/D」（支援獨立行（單選題）、✅ 標記正確答案與填充題）
+    // 格式 A 解析器：「原始題目＋完整選項 A/B/C/D/E/F」（支援獨立行（單選題）、✅ 標記正確答案與填充題）
     function parseOptionsFormat(raw) {
       const lines = cleanNoiseLines(raw).split("\n");
       const results = [];
@@ -1015,7 +1229,7 @@ function normalizeQuestionKey(item) {
           (currentOpts.length > 0 ||
             currentAns.length > 0 ||
             cleaned.blanks ||
-            /_{3,}|\[\d+\]/.test(cleaned.question))
+            /\[__\d+__\]|_{3,}|\[\d+\]/.test(cleaned.question))
         ) {
           results.push({
             type: detectType(cleaned.question + " " + cleaned.blanks, currentOpts, currentAns, hintType),
@@ -1035,7 +1249,7 @@ function normalizeQuestionKey(item) {
         state = "q";
       };
 
-      const isOptionLine = (l) => /^\s*(?:[-*•]\s*)?\(?[A-Ea-e]\)?\s*[.、．):：]\s*\S/.test(l);
+      const isOptionLine = (l) => /^\s*(?:[-*•]\s*)?\(?[A-Fa-f]\)?\s*[.、．):：]\s*\S/.test(l);
       const isTypeHeaderLine = (l) =>
         /^\s*(?:###\s*)?(?:\d+\s*[.、．)]\s*)?（(單選題|多選題|填充題)[^）]*）\s*$/.test(l);
       const isNewQuestionHeader = (l) =>
@@ -1068,6 +1282,15 @@ function normalizeQuestionKey(item) {
           continue;
         }
 
+        if (isNewQuestionHeader(line) && (currentQ.length > 0 || currentOpts.length > 0 || currentAns.length > 0)) {
+          flush();
+        }
+
+        if (state === "ans") {
+          currentAns.push(stripOptionPrefix(line));
+          continue;
+        }
+
         if (isOptionLine(line)) {
           state = "opt";
           const hasCheck = /✅/.test(line);
@@ -1077,15 +1300,11 @@ function normalizeQuestionKey(item) {
           continue;
         }
 
-        if (isNewQuestionHeader(line) && (currentQ.length > 0 || currentOpts.length > 0)) {
-          flush();
-        } else if ((state === "opt" || state === "ans") && !isOptionLine(line)) {
+        if (state === "opt") {
           flush();
         }
 
-        if (state === "ans") {
-          currentAns.push(stripOptionPrefix(line));
-        } else if (/^A\[\d+\]\s*=.*✅/.test(line)) {
+        if (/^A\[\d+\]\s*=.*✅/.test(line)) {
           // 支援連結 1 Turn 3 的「A[4] = 15 ✅」格式
           const cleanAns = line.replace(/\s*✅\s*$/, "").trim();
           const blankKey = cleanAns.replace(/=\s*.+$/, "= ________");
@@ -1131,22 +1350,25 @@ function normalizeQuestionKey(item) {
       return Boolean(optNorm) && answers.some((a) => normalizeExactCompareToken(a) === optNorm);
     }
 
-    function arraysEqual(a = [], b = []) {
+    function arraysEqual(a = [], b = [], caseSensitive = false) {
       if (a.length !== b.length) return false;
-      const norm = (arr) => arr.map((s) => normalizeExactCompareToken(s)).sort();
+      const keyFn = caseSensitive ? normalizeOptionKeepCase : normalizeExactCompareToken;
+      const norm = (arr) => arr.map((s) => keyFn(s)).sort();
       const na = norm(a);
       const nb = norm(b);
       return na.every((v, i) => v === nb[i]);
     }
 
-    function answersCompatible(ansA = [], ansB = []) {
+    function answersCompatible(ansA = [], ansB = [], contextOptions = []) {
       if (!ansA.length || !ansB.length) return true;
-      if (arraysEqual(ansA, ansB)) return true;
+      const caseSens = hasCaseSensitiveOptionCollision(contextOptions);
+      if (arraysEqual(ansA, ansB, caseSens)) return true;
       if (ansA.length === 1 && ansB.length === 1) {
+        const keyFn = caseSens ? normalizeOptionKeepCase : normalizeExactCompareToken;
         const splitNorm = (s) =>
           String(s || "")
             .split("|")
-            .map((p) => normalizeExactCompareToken(p))
+            .map((p) => keyFn(p))
             .filter(Boolean);
         const partsA = splitNorm(ansA[0]);
         const partsB = splitNorm(ansB[0]);
@@ -1162,7 +1384,12 @@ function normalizeQuestionKey(item) {
     }
 
     // 判斷兩題是否為同一題（同時考量題幹、陣列填空欄位、題型、答案相容性與選項集合）
-    function isSameQuestion(a, b) {
+    function isSameQuestion(a, b, { requireSameCourse = false } = {}) {
+      if (requireSameCourse && a?.course && b?.course) {
+        if (normalizeCourseName(a.course) !== normalizeCourseName(b.course)) {
+          return false;
+        }
+      }
       const aKey = normalizeQuestionKey(a);
       const bKey = normalizeQuestionKey(b);
       if (!aKey || !bKey) return false;
@@ -1182,65 +1409,157 @@ function normalizeQuestionKey(item) {
         return false;
       }
 
+      const optsA = a.options || [];
+      const optsB = b.options || [];
+      const combinedOpts = [...optsA, ...optsB];
+      const caseSens = hasCaseSensitiveOptionCollision(combinedOpts);
+
       // 3. 若兩邊皆已有解答且彼此不相容（排除單一答案 | 變體包含關係），視為不同題
-      if (ansA.length > 0 && ansB.length > 0 && !answersCompatible(ansA, ansB)) {
+      if (ansA.length > 0 && ansB.length > 0 && !answersCompatible(ansA, ansB, combinedOpts)) {
         return false;
       }
 
-      // 4. 比對題幹（精確相符，或長題幹互相包含）
+      // 4. 比對題幹（精確相符，或雙邊皆 > 14 字且互相包含）
       const aBase = aKey.split("::")[0];
       const bBase = bKey.split("::")[0];
       const textMatched =
         aKey === bKey ||
-        (aBase.length > 14 && (aBase.includes(bBase) || bBase.includes(aBase)));
+        (Math.min(aBase.length, bBase.length) > 14 && (aBase.includes(bBase) || bBase.includes(aBase)));
       if (!textMatched) return false;
 
       // 5. 比對選項集合
-      const optsA = a.options || [];
-      const optsB = b.options || [];
-
       // 兩邊都有選項時：選項集合必須相同（不計順序），選項不同則視為不同題目
       if (optsA.length > 0 && optsB.length > 0) {
-        return arraysEqual(optsA, optsB);
+        return arraysEqual(optsA, optsB, caseSens);
       }
 
       // 若一邊有選項、另一邊只有答案：確認答案至少有一項屬於該選項集合，避免不同選項組的答案互相覆蓋
       const withOpts = optsA.length > 0 ? a : optsB.length > 0 ? b : null;
       const withoutOpts = optsA.length > 0 ? b : optsB.length > 0 ? a : null;
       if (withOpts && withoutOpts && withoutOpts.answers?.length > 0) {
-        const optSet = new Set(
-          withOpts.options.map((o) => normalizeExactCompareToken(o))
-        );
-        const anyAnswerInOptions = withoutOpts.answers.some((ans) =>
-          optSet.has(normalizeExactCompareToken(ans))
-        );
+        const keyFn = hasCaseSensitiveOptionCollision(withOpts.options)
+          ? normalizeOptionKeepCase
+          : normalizeExactCompareToken;
+        const optSet = new Set(withOpts.options.map((o) => keyFn(o)));
+        const anyAnswerInOptions = withoutOpts.answers.some((ans) => optSet.has(keyFn(ans)));
         if (!anyAnswerInOptions) return false;
       }
 
       return true;
     }
 
-    // 智慧合併與查重：比對題幹、填空欄位與選項集合，自動補齊選項／答案或略過完全重複題目
+    // 驗證並正規化外部匯入題目陣列（防範惡意／損壞 JSON 弄壞題庫與雲端資料）
+    function sanitizeIncomingQuestions(rawList) {
+      if (!Array.isArray(rawList)) {
+        return { valid: false, items: [], rejected: 0, error: "JSON 內容必須是題目陣列" };
+      }
+      const items = [];
+      let rejected = 0;
+      for (const entry of rawList) {
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+          rejected++;
+          continue;
+        }
+        if (typeof entry.question !== "string" || !entry.question.trim()) {
+          rejected++;
+          continue;
+        }
+        if (entry.options !== undefined && !Array.isArray(entry.options)) {
+          rejected++;
+          continue;
+        }
+        if (entry.answers !== undefined && !Array.isArray(entry.answers)) {
+          rejected++;
+          continue;
+        }
+        const options = (entry.options || []).map((o) => String(o ?? "").trim()).filter(Boolean);
+        const rawAnswers = (entry.answers || []).map((a) => String(a ?? "").trim()).filter(Boolean);
+        const type =
+          typeof entry.type === "string" && QUIZ_TYPE_VALUES.has(entry.type.trim())
+            ? entry.type.trim()
+            : detectType(entry.question, options, rawAnswers);
+        const sanitized = {
+          course: normalizeCourseName(entry.course),
+          chapter: normalizeChapterName(entry.chapter),
+          type,
+          isArrayProbe: Boolean(entry.isArrayProbe),
+          question: entry.question.trim(),
+          blanks: typeof entry.blanks === "string" ? entry.blanks : "",
+          options: type === "填充題" && options.length === 0 ? [] : options,
+          answers: rawAnswers
+        };
+        sanitized.answers = compactFillAnswers(sanitized);
+        if (typeof entry.image === "string" && entry.image.trim()) {
+          sanitized.image = entry.image.trim();
+        }
+        if (typeof entry.probeTag === "string" && entry.probeTag.trim()) {
+          sanitized.probeTag = entry.probeTag.trim();
+        }
+        if (typeof entry.keysTag === "string" && entry.keysTag.trim()) {
+          sanitized.keysTag = entry.keysTag.trim();
+        }
+        items.push(sanitized);
+      }
+      if (rawList.length > 0 && items.length === 0) {
+        return { valid: false, items: [], rejected, error: "JSON 陣列內沒有任何格式有效的題目" };
+      }
+      return { valid: true, items, rejected, error: "" };
+    }
+
+    // 智慧合併與查重：限同課程比對題幹、填空欄位與選項集合，保留題圖與標籤欄位
     function mergeIncomingQuestions(incoming) {
+      const check = sanitizeIncomingQuestions(incoming);
+      if (!check.valid) {
+        throw new Error(check.error || "匯入題目格式錯誤");
+      }
+      const sanitizedList = check.items;
       let added = 0;
       let merged = 0;
       let skipped = 0;
 
-      for (const inc of incoming) {
-        const existing = questions.find((q) => isSameQuestion(q, inc));
+      for (const inc of sanitizedList) {
+        const incCourse = normalizeCourseName(inc.course);
+        const existing = questions.find(
+          (q) => normalizeCourseName(q.course) === incCourse && isSameQuestion(q, inc, { requireSameCourse: true })
+        );
 
         if (existing) {
           let changed = false;
           // 原本缺選項、新匯入有選項 → 自動補齊
-          if (inc.options && inc.options.length > 0 && (!existing.options || existing.options.length === 0)) {
-            existing.options = inc.options;
+          if (inc.options.length > 0 && (!existing.options || existing.options.length === 0)) {
+            existing.options = [...inc.options];
             changed = true;
           }
-          // 新匯入有正確答案且與現有答案不同 → 補齊或更新答案
-          if (inc.answers && inc.answers.length > 0 && !arraysEqual(existing.answers, inc.answers)) {
-            existing.answers = inc.answers;
+          if (inc.image && !existing.image) {
+            existing.image = inc.image;
+            changed = true;
+          }
+          if (inc.blanks && !existing.blanks) {
+            existing.blanks = inc.blanks;
+            changed = true;
+          }
+          if (inc.probeTag && !existing.probeTag) {
+            existing.probeTag = inc.probeTag;
+            changed = true;
+          }
+          if (inc.keysTag && !existing.keysTag) {
+            existing.keysTag = inc.keysTag;
+            changed = true;
+          }
+          if (inc.isArrayProbe && !existing.isArrayProbe) {
+            existing.isArrayProbe = true;
+            changed = true;
+          }
+          const caseSens = hasCaseSensitiveOptionCollision([...(existing.options || []), ...inc.options]);
+          // 新匯入有正確答案且與現有答案不同 → 補齊或更新答案（保留多選題不降級為單選題）
+          if (inc.answers.length > 0 && !arraysEqual(existing.answers || [], inc.answers, caseSens)) {
+            existing.answers = [...inc.answers];
             if (existing.options?.length > 0) {
-              existing.type = inc.answers.length > 1 ? "多選題" : "單選題";
+              if (inc.answers.length > 1 || existing.type === "多選題" || inc.type === "多選題") {
+                existing.type = "多選題";
+              } else {
+                existing.type = "單選題";
+              }
             }
             changed = true;
           }
@@ -1251,17 +1570,21 @@ function normalizeQuestionKey(item) {
             skipped++;
           }
         } else {
-          questions.push({
+          const newItem = {
             id: questions.length + 1,
-            course: normalizeCourseName(inc.course),
+            course: incCourse,
             chapter: normalizeChapterName(inc.chapter),
-            type: inc.type || detectType(inc.question, inc.options || [], inc.answers || []),
+            type: inc.type,
             isArrayProbe: Boolean(inc.isArrayProbe),
             question: inc.question,
             blanks: inc.blanks || "",
-            options: inc.options || [],
-            answers: inc.answers || []
-          });
+            options: [...inc.options],
+            answers: [...inc.answers]
+          };
+          if (inc.image) newItem.image = inc.image;
+          if (inc.probeTag) newItem.probeTag = inc.probeTag;
+          if (inc.keysTag) newItem.keysTag = inc.keysTag;
+          questions.push(newItem);
           added++;
         }
       }
@@ -1270,7 +1593,7 @@ function normalizeQuestionKey(item) {
       questionsRevision++;
       saveQuestions();
       render();
-      return { added, merged, skipped };
+      return { added, merged, skipped, rejected: check.rejected };
     }
 
     // 掃描現有題庫並依同課程同章節分桶合併清理重複題目
@@ -1327,12 +1650,15 @@ function normalizeQuestionKey(item) {
       return removed;
     }
 
+function getSingleQuestionSignature(q) {
+  return `${q.course || ""}|${q.chapter || ""}|${q.type || ""}|${q.isArrayProbe ? 1 : 0}|${q.question || ""}|${q.blanks || ""}|${q.image || ""}|${(q.options || []).join("\u0001")}|${(q.answers || []).join("\u0001")}`;
+}
+
 function computeQuestionsFingerprint(list = []) {
   let h1 = 2166136261;
   let h2 = 0;
   for (let i = 0; i < list.length; i++) {
-    const q = list[i];
-    const sig = `${q.course || ""}|${q.chapter || ""}|${q.type || ""}|${q.isArrayProbe ? 1 : 0}|${q.question || ""}|${q.blanks || ""}|${q.image || ""}|${(q.options || []).join("\u0001")}|${(q.answers || []).join("\u0001")}`;
+    const sig = getSingleQuestionSignature(list[i]);
     h2 = (h2 + sig.length * (i + 1)) >>> 0;
     for (let j = 0; j < sig.length; j++) {
       h1 ^= sig.charCodeAt(j);
@@ -1340,6 +1666,19 @@ function computeQuestionsFingerprint(list = []) {
     }
   }
   return `${list.length}:${h1 >>> 0}:${h2 >>> 0}`;
+}
+
+function hasDefaultBankUpdates(currentList, defaultList) {
+  if (!Array.isArray(defaultList) || defaultList.length === 0) return false;
+  if (computeQuestionsFingerprint(currentList) === getDefaultQuestionsFingerprint()) return false;
+  // 若所有預設題庫的題目皆已完整存在於目前題庫（例如僅是管理員於線上額外新增了題目），不誤報新版預設題庫
+  const currentSigs = new Set(currentList.map((q) => getSingleQuestionSignature(q)));
+  for (let i = 0; i < defaultList.length; i++) {
+    if (!currentSigs.has(getSingleQuestionSignature(defaultList[i]))) {
+      return true;
+    }
+  }
+  return false;
 }
 
 let defaultBgCheckScheduled = false;
@@ -1388,7 +1727,7 @@ function updateDefaultSyncBanner() {
     return;
   }
 
-  const hasDiff = computeQuestionsFingerprint(questions) !== getDefaultQuestionsFingerprint();
+  const hasDiff = hasDefaultBankUpdates(questions, DEFAULT_QUESTIONS);
   defaultSyncBanner.hidden = !hasDiff;
   if (hasDiff && defaultSyncBannerText) {
     defaultSyncBannerText.textContent = `偵測到新版預設題庫（${DEFAULT_QUESTIONS.length} 題），與目前雲端／本機題庫（${questions.length} 題）內容不同`;

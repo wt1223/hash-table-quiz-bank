@@ -2,7 +2,7 @@ const STORAGE_KEY = "hash-table-quiz-bank-items-v1";
 const DEFAULT_SYNC_KEY = "hash-table-quiz-bank-sync-v1";
 const DEFAULT_SYNC_DISMISSED_KEY = "hash-table-quiz-bank-sync-banner-dismissed-v1";
 const DEFAULT_SYNC_VERSION = "2026-12-30-fix-algo-ch10-q498-v1";
-const CHAPTER_ASSET_VERSION = "20261230-1";
+const CHAPTER_ASSET_VERSION = "20261230-2";
 const DEFAULT_EXPECTED_COUNT = 2632;
 const BUILTIN_CHAPTER_REGISTRY = [
   { id: "algo-ch02", course: "演算法", name: "第 2 章：基礎與漸進分析", src: "chapters/algo-ch02-fundamentals.js" },
@@ -316,9 +316,18 @@ let selectedTypes = new Set();
 let selectedTags = new Set();
 let isQuizMode = false;
 let editingId = null;
+let editingItemKey = null;
+let initialQuestionsReady = false;
+let pendingCloudQuestions = null;
 let ocrScoreMap = null; // Map<questionId, matchScorePercent> | null
+let ocrScoreSeq = 0;
 let ocrHighlightTerms = [];
 let isOcrBusy = false;
+let ocrRunSeq = 0;
+let ocrHealthCheckSeq = 0;
+let ocrActiveAbortController = null;
+let ocrHealthAbortController = null;
+let wrongKeysVersion = 0;
 let ocrSettings = { mode: "auto", serverUrl: "" };
 let activeOcrServerBase = null;
 let tesseractLoadPromise = null;
@@ -348,6 +357,7 @@ let quizState = {
   focusIndex: 0,
   timerElapsedSec: 0,
   timerPaused: false,
+  timerExpired: false,
   timerIntervalId: null,
   sessionRecorded: false,
   totalPoolBeforeLimit: 0,

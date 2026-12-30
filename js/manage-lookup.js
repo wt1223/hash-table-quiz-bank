@@ -105,7 +105,24 @@ let htmlPreviewItems = [];
 let htmlParsedStats = null;
 let htmlParsedBatch = [];
 
-// 清理「獵妖與修練」題幹開頭前綴（Beast N. / 妖獸 N.）與陣列表格雜訊
+// 保留 <br> 換行並從元素擷取文字（不破壞 <pre> 縮排與 ASCII 圖形）
+function extractElementTextPreservingBr(rootEl, { replaceInputsWithBlanks = false } = {}) {
+  if (!rootEl) return "";
+  const clone = rootEl.cloneNode(true);
+  clone.querySelectorAll("br").forEach((br) => {
+    br.replaceWith(clone.ownerDocument.createTextNode("\n"));
+  });
+  if (replaceInputsWithBlanks) {
+    const inputs = [...clone.querySelectorAll('input:not([type]), input[type="text"], input[type=""]')];
+    inputs.forEach((inp, idx) => {
+      const token = clone.ownerDocument.createTextNode(`[__${idx + 1}__]`);
+      inp.replaceWith(token);
+    });
+  }
+  return clone.textContent || "";
+}
+
+// 清理「獵妖與修練」題幹開頭前綴（Beast N. / 妖獸 N.）與陣列表格雜訊（保留 <pre> 縮排與 ASCII 圖形空白）
 function cleanCultivatorQuestionText(rawText) {
   let text = String(rawText || "")
     .replace(/\r\n/g, "\n")
@@ -116,24 +133,33 @@ function cleanCultivatorQuestionText(rawText) {
 
   // 拆開同一行並排的多個 A[x] = [__N__] 欄位，交由 extractBlanksAndCleanQuestion 統一格式化
   text = text.replace(/\s+(?=A\[\d+\]\s*=\s*\[__\d+__\])/gi, "\n");
-  const lines = text.split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim());
+  const rawLines = text.split("\n");
   const cleanedLines = [];
   let blankLineCaptured = [];
   let sawArrayTable = false;
 
-  for (const line of lines) {
-    if (!line) continue;
-    if (/^\|\s*0\s*\|\s*1\s*\|/.test(line) || /^\|(?:\s*\|)+$/.test(line)) {
+  for (const rawLine of rawLines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) continue;
+    const isDiagramOrIndented =
+      isAsciiGraphDiagramLine(rawLine) ||
+      /^\s{2,}\S/.test(rawLine) ||
+      /\s{2,}/.test(trimmed) && /^[\s()A-Za-z0-9/\\|\-=+*,.:;[\]{}<>_]+$/.test(trimmed);
+    const line = isDiagramOrIndented
+      ? rawLine.replace(/[ \t]+$/, "")
+      : trimmed.replace(/[ \t]+/g, " ");
+
+    if (/^\|\s*0\s*\|\s*1\s*\|/.test(trimmed) || /^\|(?:\s*\|)+$/.test(trimmed)) {
       sawArrayTable = true;
       continue;
     }
-    if (/^A\[\d+\]\s*=\s*(?:\[__\d+__\]|_{2,})/.test(line)) {
-      blankLineCaptured.push(line);
+    if (/^A\[\d+\]\s*=\s*(?:\[__\d+__\]|_{2,})/.test(trimmed)) {
+      blankLineCaptured.push(trimmed.replace(/[ \t]+/g, " "));
       continue;
     }
     // 陣列探測題表格後方若有一般填充提示行（含 [__N__]），納入 blanks 欄位以對齊題庫結構
-    if (sawArrayTable && /\[__\d+__\]/.test(line)) {
-      blankLineCaptured.push(line);
+    if (sawArrayTable && /\[__\d+__\]/.test(trimmed)) {
+      blankLineCaptured.push(trimmed.replace(/[ \t]+/g, " "));
       continue;
     }
     cleanedLines.push(line);
@@ -144,19 +170,12 @@ function cleanCultivatorQuestionText(rawText) {
   return { question, blanks };
 }
 
-// 從包含 <input type="text"> 的元素擷取文字，將輸入框依序轉成 [__1__]、[__2__]...
+// 從包含文字 <input> 的元素擷取文字，將輸入框依序轉成 [__1__]、[__2__]...
 function extractTextWithBlanks(rootEl) {
-  if (!rootEl) return "";
-  const clone = rootEl.cloneNode(true);
-  const inputs = [...clone.querySelectorAll('input[type="text"]')];
-  inputs.forEach((inp, idx) => {
-    const token = clone.ownerDocument.createTextNode(`[__${idx + 1}__]`);
-    inp.replaceWith(token);
-  });
-  return clone.textContent || "";
+  return extractElementTextPreservingBr(rootEl, { replaceInputsWithBlanks: true });
 }
 
-// 收集同題幹內被瀏覽器拆出 <p> 之外的相鄰節點文字（例如 <pre>）
+// 收集同題幹內被瀏覽器拆出 <p> 之外的相鄰節點文字（例如 <pre>），並保留 <br> 換行
 function collectBlockQuestionText(startEl, stopSelector) {
   if (!startEl) return "";
   const parts = [];
@@ -164,8 +183,11 @@ function collectBlockQuestionText(startEl, stopSelector) {
   while (cur) {
     if (stopSelector && cur.nodeType === 1 && cur.matches(stopSelector)) break;
     if (cur.nodeType === 1) {
-      const text = cur.textContent || "";
-      if (text.trim()) parts.push(text.trim());
+      const isPre = cur.tagName === "PRE";
+      const text = isPre
+        ? (cur.textContent || "").replace(/\r\n/g, "\n").replace(/^\n+|\n+$/g, "")
+        : extractElementTextPreservingBr(cur).trim();
+      if (text.trim()) parts.push(text);
     } else if (cur.nodeType === 3 && cur.textContent.trim()) {
       parts.push(cur.textContent.trim());
     }
@@ -187,16 +209,22 @@ function parseQuizPageDoc(doc, fileName = "") {
 
     const qIdMatch = (answerInputs[0].getAttribute("name") || "").match(/answers\[(\d+)\]/);
     const sourceId = qIdMatch ? qIdMatch[1] : "";
-    const textInputs = [...block.querySelectorAll('input[type="text"]')];
+    const textInputSel = 'input:not([type]), input[type="text"], input[type=""]';
+    const textInputs = [...block.querySelectorAll(textInputSel)];
     const topQEl = block.querySelector(":scope > p.question-text") || block.querySelector("p.question-text");
     const optionsContainer = block.querySelector(".options");
 
     if (textInputs.length > 0) {
-      // 填充題：主要內容位於 .options .question-text
-      const innerQEl = optionsContainer?.querySelector(".question-text") || topQEl;
-      const topPrefix = topQEl
-        ? topQEl.textContent.replace(/^(?:Beast|妖獸)\s*\d+\s*[\.。、]\s*/i, "").trim()
-        : "";
+      // 填充題：優先找含文字輸入框之 .options .question-text，若不在內則回退至整個 .options 或 block
+      const innerCandidate = optionsContainer?.querySelector(".question-text");
+      const innerQEl =
+        innerCandidate && innerCandidate.querySelector(textInputSel)
+          ? innerCandidate
+          : optionsContainer && optionsContainer.querySelector(textInputSel)
+            ? optionsContainer
+            : block;
+      const topRaw = topQEl && innerQEl !== block ? collectBlockQuestionText(topQEl, ".options") : "";
+      const topPrefix = topRaw.replace(/^(?:Beast|妖獸)\s*\d+\s*[\.。、]\s*/i, "").trim();
       let bodyText = extractTextWithBlanks(innerQEl);
       if (topPrefix && innerQEl !== topQEl && !bodyText.includes(topPrefix)) {
         bodyText = `${topPrefix}\n${bodyText}`;
@@ -288,8 +316,10 @@ function parseResultPageDoc(doc, fileName = "") {
     for (let i = qStartIdx; i < children.length; i++) {
       const el = children[i];
       if (el === yourAnsEl || el === correctAnsEl) break;
-      const t = el.textContent.trim();
-      if (t) qParts.push(t);
+      const t = el.tagName === "PRE"
+        ? (el.textContent || "").replace(/\r\n/g, "\n").replace(/^\n+|\n+$/g, "")
+        : extractElementTextPreservingBr(el).trim();
+      if (t.trim()) qParts.push(t);
     }
 
     const cleaned = cleanCultivatorQuestionText(qParts.join("\n"));
@@ -307,7 +337,8 @@ function parseResultPageDoc(doc, fileName = "") {
       .filter(Boolean);
 
     const isFillBlank =
-      /\[__\d+__\]/.test(cleaned.question) || /\[__\d+__\]/.test(cleaned.blanks);
+      /\[__\d+__\]|_{3,}|(?<![A-Za-z0-9_\]])\[[1-9]\d*\]/.test(cleaned.question) ||
+      /\[__\d+__\]/.test(cleaned.blanks);
 
     parsed.push({
       sourceFile: fileName,
@@ -323,20 +354,36 @@ function parseResultPageDoc(doc, fileName = "") {
   return parsed;
 }
 
-// 判斷結果頁答案是否為未作答之選項代號（如 "A" 或 "A,B"）
-function extractChoiceLetterCodes(rawAnswers, isFillBlank, isUnanswered, hasValMap) {
+function getSourceFolderKey(fileName = "") {
+  const normalized = String(fileName || "").replace(/\\/g, "/").replace(/^\/+/, "");
+  const idx = normalized.lastIndexOf("/");
+  return idx >= 0 ? normalized.slice(0, idx) : "";
+}
+
+function isSameValMap(a = {}, b = {}) {
+  const keysA = Object.keys(a).sort();
+  const keysB = Object.keys(b).sort();
+  if (keysA.length !== keysB.length) return false;
+  return keysA.every((k, i) => k === keysB[i] && a[k] === b[k]);
+}
+
+// 判斷結果頁答案是否為未作答之選項代號（如 "A" 或 "A,B"），已作答題目絕不誤改真實單字母選項（如 "A"/"C"）
+function extractChoiceLetterCodes(rawAnswers, isFillBlank, isUnanswered, matchedOptions = [], valMap = {}) {
   if (isFillBlank || rawAnswers.length !== 1) return null;
   const single = rawAnswers[0].trim();
   if (/^[A-F](?:\s*[,，]\s*[A-F])+$/i.test(single)) {
-    return single.split(/\s*[,，]\s*/).map((c) => c.trim().toUpperCase());
+    const isLiteralOpt = matchedOptions.some((o) => normalizeExactCompareToken(o) === normalizeExactCompareToken(single));
+    if (!isLiteralOpt) {
+      return single.split(/\s*[,，]\s*/).map((c) => c.trim().toUpperCase());
+    }
   }
-  if (/^[A-F]$/i.test(single) && (isUnanswered || hasValMap)) {
+  if (/^[A-F]$/i.test(single) && isUnanswered) {
     return [single.toUpperCase()];
   }
   return null;
 }
 
-// 整合解析多份 HTML 檔案並執行測驗頁／結果頁交叉配對與代號還原
+// 整合解析多份 HTML 檔案並依所屬資料夾精準配對測驗頁／結果頁與代號還原（禁止跨卷混用不同洗牌 valMap）
 function parseCultivatorHtmlFiles(fileEntries) {
   const parser = new DOMParser();
   const quizFiles = [];
@@ -361,39 +408,80 @@ function parseCultivatorHtmlFiles(fileEntries) {
     }
   }
 
-  // 先合併同批內重複的測驗頁題目
+  // 先合併同批內重複的測驗頁題目，並按資料夾分別保存各自洗牌的 valMap
   const batchItems = [];
+  const registerValMap = (target, folderKey, valMap) => {
+    if (!valMap || Object.keys(valMap).length === 0) return;
+    if (!target.valMapsByFolder) target.valMapsByFolder = new Map();
+    if (!target.valMapsByFolder.has(folderKey)) {
+      target.valMapsByFolder.set(folderKey, { map: { ...valMap }, conflict: false });
+    } else {
+      const slot = target.valMapsByFolder.get(folderKey);
+      if (!isSameValMap(slot.map, valMap)) {
+        slot.conflict = true;
+      }
+    }
+  };
+
   for (const qItem of quizQuestions) {
+    const folderKey = getSourceFolderKey(qItem.sourceFile);
     const existing = batchItems.find((b) => isSameQuestion(b, qItem));
     if (existing) {
       if ((!existing.options || !existing.options.length) && qItem.options?.length) {
         existing.options = qItem.options;
       }
-      if (qItem.valMap && Object.keys(qItem.valMap).length > 0) {
-        existing.valMap = { ...qItem.valMap, ...(existing.valMap || {}) };
+      if (qItem.type === "多選題") {
+        existing.type = "多選題";
       }
+      registerValMap(existing, folderKey, qItem.valMap);
     } else {
-      batchItems.push({ ...qItem, warnings: [] });
+      const record = { ...qItem, warnings: [], valMapsByFolder: new Map() };
+      registerValMap(record, folderKey, qItem.valMap);
+      batchItems.push(record);
     }
   }
 
-  // 套用結果頁官方正解，並依 val_map 還原未作答代號
+  // 依結果頁所在資料夾尋找專屬無衝突的 valMap
+  const resolveValMapForResult = (matchedQuiz, resFolder) => {
+    const byFolder = matchedQuiz?.valMapsByFolder;
+    if (!byFolder || byFolder.size === 0) return { valMap: null, reason: "missing" };
+    if (byFolder.has(resFolder)) {
+      const slot = byFolder.get(resFolder);
+      if (slot.conflict) return { valMap: null, reason: "conflict" };
+      return { valMap: slot.map, reason: "ok" };
+    }
+    // 僅當全批所有該題測驗頁的 valMap 彼此完全一致且無衝突時，才允許跨目錄共用
+    const slots = [...byFolder.values()];
+    if (slots.some((s) => s.conflict)) return { valMap: null, reason: "conflict" };
+    const first = slots[0].map;
+    if (slots.every((s) => isSameValMap(s.map, first))) {
+      return { valMap: first, reason: "ok" };
+    }
+    return { valMap: null, reason: "conflict" };
+  };
+
+  // 套用結果頁官方正解，並依專屬 val_map 還原未作答代號
   for (const resItem of resultItems) {
+    const resFolder = getSourceFolderKey(resItem.sourceFile);
     const matchedQuiz = batchItems.find((b) => isSameQuestion(b, resItem));
-    const valMap = matchedQuiz?.valMap || {};
-    const hasValMap = Object.keys(valMap).length > 0;
+    const resolved = resolveValMapForResult(matchedQuiz, resFolder);
+    const valMap = resolved.valMap || {};
+    const hasValMap = Boolean(resolved.valMap && Object.keys(valMap).length > 0);
     const letterCodes = extractChoiceLetterCodes(
       resItem.rawAnswers,
       resItem.isFillBlank,
       resItem.isUnanswered,
-      hasValMap
+      matchedQuiz?.options || [],
+      valMap
     );
 
     let finalAnswers = [];
     let warningMsg = "";
 
     if (letterCodes) {
-      if (!hasValMap) {
+      if (resolved.reason === "conflict") {
+        warningMsg = `多份測驗卷選項洗牌順序不同，無法確定未作答代號（${letterCodes.join(", ")}）對應哪份測驗頁，已依規範留空`;
+      } else if (!hasValMap) {
         warningMsg = `未作答代號（${letterCodes.join(", ")}）缺少對應測驗頁 val_map，已依規範留空`;
       } else {
         const missingCodes = letterCodes.filter((code) => !valMap[code]);
@@ -413,10 +501,18 @@ function parseCultivatorHtmlFiles(fileEntries) {
       if (finalAnswers.length > 0) {
         matchedQuiz.answers = finalAnswers;
         if (matchedQuiz.options.length > 0) {
-          matchedQuiz.type = finalAnswers.length > 1 ? "多選題" : "單選題";
+          // 保留測驗頁已知之 checkbox 多選題，即使僅 1 個正解也不降級為單選題
+          if (finalAnswers.length > 1 || matchedQuiz.type === "多選題") {
+            matchedQuiz.type = "多選題";
+          } else {
+            matchedQuiz.type = "單選題";
+          }
         }
-      }
-      if (warningMsg && !matchedQuiz.warnings.includes(warningMsg)) {
+        // 已成功取得有效官方解答，清除先前因未還原代號所留之警告
+        matchedQuiz.warnings = matchedQuiz.warnings.filter(
+          (w) => !/已依規範留空/.test(w)
+        );
+      } else if (warningMsg && !matchedQuiz.warnings.includes(warningMsg)) {
         matchedQuiz.warnings.push(warningMsg);
       }
     } else {
@@ -457,7 +553,7 @@ function parseCultivatorHtmlFiles(fileEntries) {
   };
 }
 
-// 預覽與既有題庫之差異狀態（唯讀模擬 mergeIncomingQuestions 行為）
+// 預覽與既有題庫之差異狀態（唯讀模擬 mergeIncomingQuestions 行為，限同課程並兼顧大小寫敏感選項）
 function computeHtmlImportPreview(batchItems, targetCourse, targetChapter) {
   const course = normalizeCourseName(targetCourse);
   const chapter = normalizeChapterName(targetChapter);
@@ -474,7 +570,9 @@ function computeHtmlImportPreview(batchItems, targetCourse, targetChapter) {
       answers: item.answers || []
     };
 
-    const existing = questions.find((q) => isSameQuestion(q, candidate));
+    const existing = questions.find(
+      (q) => normalizeCourseName(q.course) === course && isSameQuestion(q, candidate, { requireSameCourse: true })
+    );
     let status = "new";
     const changeReasons = [];
 
@@ -482,7 +580,8 @@ function computeHtmlImportPreview(batchItems, targetCourse, targetChapter) {
       if (candidate.options.length > 0 && (!existing.options || existing.options.length === 0)) {
         changeReasons.push("補齊選項");
       }
-      if (candidate.answers.length > 0 && !arraysEqual(existing.answers, candidate.answers)) {
+      const caseSens = hasCaseSensitiveOptionCollision([...(existing.options || []), ...candidate.options]);
+      if (candidate.answers.length > 0 && !arraysEqual(existing.answers || [], candidate.answers, caseSens)) {
         changeReasons.push(existing.answers?.length > 0 ? "更新答案" : "補齊答案");
       }
       status = changeReasons.length > 0 ? "merge" : "duplicate";
@@ -612,11 +711,24 @@ async function collectHtmlFilesFromDrop(dataTransfer) {
   const items = [...(dataTransfer?.items || [])];
   const files = [];
 
+  // 依 HTML DnD API 規範，必須在任何 await 之前同步擷取所有 webkitGetAsEntry()，否則第 2 筆起會被瀏覽器清空
+  const rootEntries =
+    items.length > 0 && typeof items[0].webkitGetAsEntry === "function"
+      ? items.map((item) => item.webkitGetAsEntry()).filter(Boolean)
+      : null;
+
   async function walkEntry(entry) {
     if (!entry) return;
     if (entry.isFile) {
       const file = await new Promise((resolve) => entry.file(resolve, () => resolve(null)));
-      if (file && /\.html?$/i.test(file.name)) files.push(file);
+      if (file && /\.html?$/i.test(file.name)) {
+        if (entry.fullPath) {
+          try {
+            Object.defineProperty(file, "_dropRelativePath", { value: entry.fullPath, configurable: true });
+          } catch {}
+        }
+        files.push(file);
+      }
     } else if (entry.isDirectory) {
       const reader = entry.createReader();
       const readBatch = () =>
@@ -631,10 +743,9 @@ async function collectHtmlFilesFromDrop(dataTransfer) {
     }
   }
 
-  if (items.length > 0 && typeof items[0].webkitGetAsEntry === "function") {
-    for (const item of items) {
-      const entry = item.webkitGetAsEntry();
-      if (entry) await walkEntry(entry);
+  if (rootEntries && rootEntries.length > 0) {
+    for (const entry of rootEntries) {
+      await walkEntry(entry);
     }
     return files;
   }
@@ -651,7 +762,7 @@ async function handleIncomingHtmlFiles(fileList) {
 
   const fileEntries = await Promise.all(
     htmlFiles.map(async (f) => ({
-      name: f.webkitRelativePath || f.name,
+      name: f._dropRelativePath || f.webkitRelativePath || f.name,
       content: await f.text()
     }))
   );
@@ -805,6 +916,7 @@ function lookupSingleExamQuestion(examItem, index, lookupCtx = null) {
   let status = "";
   let score = exact ? 100 : 0;
 
+  let matchKind = exact ? "exact" : "missing";
   if (exact) {
     status = exact.answers && exact.answers.length > 0 ? "exact" : "pending";
   } else {
@@ -828,9 +940,11 @@ function lookupSingleExamQuestion(examItem, index, lookupCtx = null) {
     score = bestScore;
     if (best && bestScore >= 55) {
       matched = best;
+      matchKind = "similar";
       status = best.answers && best.answers.length > 0 ? "similar" : "pending";
     } else {
       matched = null;
+      matchKind = "missing";
       status = "missing";
     }
   }
@@ -842,6 +956,7 @@ function lookupSingleExamQuestion(examItem, index, lookupCtx = null) {
     examItem,
     matched,
     status,
+    matchKind,
     score,
     officialAnswers,
     examLetters
@@ -964,11 +1079,12 @@ function renderBatchLookupResults() {
       const compactQuestion = String(r.examItem.question || "")
         .replace(/\s+/g, " ")
         .trim();
+      const isSimilarMatch = r.status === "similar" || r.matchKind === "similar";
       const inlineStatusTag =
         r.status === "similar"
           ? `<span class="lookup-status-tag is-similar">相似 ${r.score}%</span>`
           : r.status === "pending"
-            ? `<span class="lookup-status-tag is-pending">待補</span>`
+            ? `<span class="lookup-status-tag is-pending">${isSimilarMatch ? `相似 ${r.score}% · 待補` : "待補"}</span>`
             : r.status === "missing"
               ? `<span class="lookup-status-tag is-missing">未收錄</span>`
               : "";
@@ -1000,7 +1116,7 @@ function renderBatchLookupResults() {
           : r.status === "similar"
             ? `<span class="html-badge is-merge">相似匹配 ${r.score}%</span>`
             : r.status === "pending"
-              ? `<span class="html-badge is-pending">題庫待補答案</span>`
+              ? `<span class="html-badge is-pending">${isSimilarMatch ? `相似匹配 ${r.score}%（待補答案）` : "題庫待補答案"}</span>`
               : `<span class="html-badge is-warn">未收錄</span>`;
       const detailTypeBadge = `<span class="html-badge is-type">${escapeHtml(r.examItem.type || "單選題")}</span>`;
       const detailIdHtml = r.matched ? `<span class="card-breadcrumb">題庫 #${r.matched.id}</span>` : "";
@@ -1029,7 +1145,7 @@ function renderBatchLookupResults() {
               `
           : "";
       const similarRefHtml =
-        r.status === "similar" && r.matched
+        isSimilarMatch && r.matched
           ? `<div class="lookup-similar-ref">比對到題庫 #${r.matched.id}：${escapeHtml(String(r.matched.question || ""))}</div>`
           : "";
       const detailActionsHtml = r.matched
@@ -1038,7 +1154,7 @@ function renderBatchLookupResults() {
                 <button class="btn btn-sm" type="button" data-action="locate-lookup-one" data-id="${r.matched.id}">🔍 主頁定位</button>
                 <button class="btn btn-sm admin-only-action" type="button" data-action="edit-lookup-one" data-id="${r.matched.id}">✏️ 編輯題庫原題</button>
                 ${
-              r.status === "similar"
+              isSimilarMatch
                 ? `<button class="btn btn-sm btn-primary admin-only-action" type="button" data-action="apply-lookup-stem" data-idx="${r.index}">🔄 套用本卷題幹</button>`
                 : ""
             }
@@ -1093,6 +1209,7 @@ function executeBatchLookupOnItems(items, label) {
   batchLookupSourceLabel = label;
   batchLookupExpandedIndices.clear();
   batchLookupInputExpanded = false;
+  if (batchLookupFilter) batchLookupFilter.value = "all";
   if (batchLookupSearchInput) batchLookupSearchInput.value = "";
   const lookupCtx = buildBatchLookupIndex(currentCourse);
   batchLookupResults = items.map((item, idx) => lookupSingleExamQuestion(item, idx, lookupCtx));
@@ -1182,43 +1299,90 @@ singleForm.addEventListener("submit", (e) => {
   const q = singleQuestion.value.trim();
   if (!q) return;
 
-  const opts = singleOptions.value
+  const isEditing = editingId !== null;
+  if (isEditing && !document.body.classList.contains("is-admin-logged-in")) {
+    showToast("請先登入管理權限後再儲存修改");
+    return;
+  }
+
+  const nextType = QUIZ_TYPE_VALUES.has(singleType.value) ? singleType.value : "單選題";
+  const rawOpts = singleOptions.value
     .split("\n")
     .map(stripOptionPrefix)
     .filter(Boolean);
-  const ans = singleAnswers.value
+  const opts = nextType === "填充題" ? [] : rawOpts;
+
+  const optNormSet = new Set(opts.map((o) => normalizeExactCompareToken(o)));
+  const rawAns = singleAnswers.value
     .split("\n")
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((line) => {
+      if (opts.length > 0 && !optNormSet.has(normalizeExactCompareToken(line))) {
+        const stripped = stripOptionPrefix(line);
+        if (stripped && optNormSet.has(normalizeExactCompareToken(stripped))) {
+          return stripped;
+        }
+      }
+      return line;
+    });
+
+  if (nextType === "單選題" && rawAns.length > 1) {
+    showToast("單選題最多只能填寫 1 個正確答案；若有多個答案請改選「多選題」");
+    singleAnswers.focus();
+    return;
+  }
 
   const targetCourse = normalizeCourseName(singleCourse.value);
   const targetChapter = normalizeChapterName(singleChapter.value);
+  const compactedAns = compactFillAnswers({ type: nextType, answers: rawAns });
+  const preserveBatchLookup = Boolean(batchLookupDialog?.open && batchLookupSourceItems.length > 0);
 
-  if (editingId !== null) {
+  if (isEditing) {
     const target = questions.find((item) => item.id === editingId);
-    if (target) {
-      target.course = targetCourse;
-      target.chapter = targetChapter;
-      target.type = singleType.value;
-      target.question = q;
-      target.options = opts;
-      target.answers = ans;
-      invalidateSearchTextCache(target);
-      questionsRevision++;
-      quizState.optionOrderMap.delete(target.id);
-      saveQuestions();
-      render();
-      if (batchLookupDialog?.open && batchLookupSourceItems.length > 0) {
-        refreshBatchLookupPreservingExpanded();
-      }
-      const note = followImportedCourses([targetCourse]);
-      showToast(`已更新第 ${editingId} 題${note}`);
+    if (!target) {
+      showToast("原題已不存在或已被雲端移除，請重新確認");
+      editingId = null;
+      editingItemKey = null;
+      manageDialog.close();
+      return;
     }
+    const oldCourse = normalizeCourseName(target.course);
+    const oldKey = getQuestionStableKey(target);
+
+    target.course = targetCourse;
+    target.chapter = targetChapter;
+    target.type = nextType;
+    target.question = q;
+    target.options = opts;
+    target.answers = compactedAns;
+    invalidateSearchTextCache(target);
+
+    const newKey = getQuestionStableKey(target);
+    migrateQuestionUserMarks(oldCourse, oldKey, targetCourse, newKey);
+
+    questionsRevision++;
+    quizState.optionOrderMap.delete(target.id);
+    quizState.userAnswers.delete(target.id);
+    quizState.results.delete(target.id);
+    quizState.revealedIds.delete(target.id);
+
+    saveQuestions();
+    render();
+    const note = followImportedCourses([targetCourse], { preserveBatchLookup });
+    if (preserveBatchLookup) {
+      refreshBatchLookupPreservingExpanded();
+    }
+    const fillClearNote = nextType === "填充題" && rawOpts.length > 0 ? "（已自動清空填充題多餘選項）" : "";
+    showToast(`已更新第 ${editingId} 題${fillClearNote}${note}`);
   } else {
     const { added, merged, skipped } = mergeIncomingQuestions([
-      { course: targetCourse, chapter: targetChapter, type: singleType.value, question: q, options: opts, answers: ans }
+      { course: targetCourse, chapter: targetChapter, type: nextType, question: q, options: opts, answers: compactedAns }
     ]);
-    const note = followImportedCourses([targetCourse]);
+    const note = followImportedCourses([targetCourse], { preserveBatchLookup });
+    if (preserveBatchLookup) {
+      refreshBatchLookupPreservingExpanded();
+    }
     showToast(
       skipped > 0
         ? `題庫中已有完全相同的題目，已自動略過${note}`
@@ -1229,12 +1393,14 @@ singleForm.addEventListener("submit", (e) => {
   }
 
   editingId = null;
+  editingItemKey = null;
   singleForm.reset();
   manageDialog.close();
 });
 
 resetSingleBtn.addEventListener("click", () => {
   editingId = null;
+  editingItemKey = null;
   manageDialogTitle.textContent = "新增／匯入題目";
   singleForm.reset();
 });
@@ -1377,14 +1543,14 @@ importJsonFile.addEventListener("change", (e) => {
   reader.onload = () => {
     try {
       const data = JSON.parse(String(reader.result));
-      if (!Array.isArray(data)) throw new Error();
-      const { added, merged, skipped } = mergeIncomingQuestions(data);
+      const { added, merged, skipped, rejected } = mergeIncomingQuestions(data);
       renderBackupStatusCard();
       renderChapterManagerList();
       manageDialog.close();
-      showToast(`JSON 匯入完成：新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複`);
-    } catch {
-      showToast("JSON 格式錯誤，無法匯入");
+      const rejNote = rejected > 0 ? `，略過 ${rejected} 筆格式無效項目` : "";
+      showToast(`JSON 匯入完成：新增 ${added} 題、合併 ${merged} 題、略過 ${skipped} 題重複${rejNote}`);
+    } catch (err) {
+      showToast(err?.message || "JSON 格式錯誤，無法匯入");
     }
     importJsonFile.value = "";
   };
@@ -1392,9 +1558,14 @@ importJsonFile.addEventListener("change", (e) => {
 });
 
 function openSingleEditModal(id) {
+  if (!document.body.classList.contains("is-admin-logged-in")) {
+    showToast("請先登入管理權限後再編輯題目");
+    return;
+  }
   const item = questions.find((q) => q.id === id);
   if (!item) return;
   editingId = id;
+  editingItemKey = `${normalizeCourseName(item.course)}\u0000${getQuestionStableKey(item)}`;
   manageDialogTitle.textContent = `編輯第 ${id} 題`;
   singleCourse.value = normalizeCourseName(item.course);
   singleChapter.value = normalizeChapterName(item.chapter);
@@ -1403,7 +1574,7 @@ function openSingleEditModal(id) {
   singleOptions.value = (item.options || []).join("\n");
   singleAnswers.value = (item.answers || []).join("\n");
   switchTab("single");
-  manageDialog.showModal();
+  if (!manageDialog.open) manageDialog.showModal();
 }
 
 async function performRestoreDefaultQuestions() {
@@ -1484,9 +1655,13 @@ chapterManagerList?.addEventListener("click", (e) => {
     if (!window.confirm(confirmMsg)) return;
 
     for (const item of targets) {
+      const oldKey = getQuestionStableKey(item);
       item.course = nextCourse;
       item.chapter = nextChapter;
       invalidateSearchTextCache(item);
+      if (nextCourse !== oldCourse) {
+        migrateQuestionUserMarks(oldCourse, oldKey, nextCourse, getQuestionStableKey(item));
+      }
     }
     let removed = 0;
     if (targetExists) {
@@ -1500,10 +1675,22 @@ chapterManagerList?.addEventListener("click", (e) => {
           kept.push(item);
           continue;
         }
-        const dup = seenInTarget.find((u) => isSameQuestion(u, item));
+        const dup = seenInTarget.find((u) => isSameQuestion(u, item, { requireSameCourse: true }));
         if (dup) {
-          if ((!dup.options || !dup.options.length) && item.options?.length) dup.options = item.options;
-          if ((!dup.answers || !dup.answers.length) && item.answers?.length) dup.answers = item.answers;
+          let dupChanged = false;
+          if ((!dup.options || !dup.options.length) && item.options?.length) {
+            dup.options = item.options;
+            dupChanged = true;
+          }
+          if ((!dup.answers || !dup.answers.length) && item.answers?.length) {
+            dup.answers = item.answers;
+            dupChanged = true;
+          }
+          if (!dup.image && item.image) {
+            dup.image = item.image;
+            dupChanged = true;
+          }
+          if (dupChanged) invalidateSearchTextCache(dup);
           removed++;
         } else {
           seenInTarget.push(item);
@@ -1520,6 +1707,12 @@ chapterManagerList?.addEventListener("click", (e) => {
         currentCourse = nextCourse;
         selectedChapters.clear();
         selectedChapters.add(nextChapter);
+        resetQuizSessionState({ keepOverride: false, restartTimer: isQuizMode });
+        if (typeof cancelActiveOcrRun === "function") cancelActiveOcrRun();
+        ocrScoreMap = null;
+        ocrHighlightTerms = [];
+        ocrScoreSeq++;
+        if (batchLookupResults.length > 0) resetBatchLookupState();
         try {
           localStorage.setItem(COURSE_KEY, nextCourse);
         } catch {}
@@ -1529,6 +1722,13 @@ chapterManagerList?.addEventListener("click", (e) => {
         selectedChapters.delete(oldChapter);
         selectedChapters.add(nextChapter);
       }
+      syncFilterPillsUI();
+    } else if (nextCourse !== oldCourse && currentCourse === oldCourse) {
+      const remainingInOld = questions.some((q) => normalizeCourseName(q.course) === oldCourse);
+      if (!remainingInOld) {
+        setCurrentCourse(nextCourse, { skipRender: true });
+      }
+      syncFilterPillsUI();
     }
     render();
     renderBackupStatusCard();
@@ -1555,6 +1755,11 @@ chapterManagerList?.addEventListener("click", (e) => {
     if (isQuizMode) {
       resetQuizSessionState({ keepOverride: false, restartTimer: false });
     }
+    const availableCourses = getAllCourses();
+    if (currentCourse !== "all" && !availableCourses.includes(currentCourse)) {
+      setCurrentCourse(availableCourses[0], { skipRender: true });
+    }
+    syncFilterPillsUI();
     saveQuestions();
     render();
     renderBackupStatusCard();

@@ -3,9 +3,67 @@
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --text: var(--text-dark);
+    --text-muted: var(--text-muted-dark);
+    --border: var(--border-dark);
+    --primary: var(--primary-dark);
+    --primary-hover: var(--primary-hover-dark);
+    --primary-soft: var(--primary-soft-dark);
+    --primary-border: var(--primary-border-dark);
+    --success: var(--success-dark);
+    --success-bg: var(--success-bg-dark);
+    --success-border: var(--success-border-dark);
+    --warning: var(--warning-dark);
+    --warning-bg: var(--warning-bg-dark);
+    --warning-border: var(--warning-border-dark);
+    --danger: var(--danger-dark);
+    --danger-bg: var(--danger-bg-dark);
+    --danger-border: var(--danger-border-dark);
+    --purple: var(--purple-dark);
+    --purple-bg: var(--purple-bg-dark);
+    --purple-border: var(--purple-border-dark);
+    --highlight-bg: var(--highlight-bg-dark);
+    --highlight-text: var(--highlight-text-dark);
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.22);
+    --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.45);
+    --success-solid: #16a34a;
+    --primary-solid: #3b82f6;
+    --danger-solid: #ef4444;
   }
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
+    --bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --surface-subtle: var(--surface-subtle-light);
+    --text: var(--text-light);
+    --text-muted: var(--text-muted-light);
+    --border: var(--border-light);
+    --primary: var(--primary-light);
+    --primary-hover: var(--primary-hover-light);
+    --primary-soft: var(--primary-soft-light);
+    --primary-border: var(--primary-border-light);
+    --success: var(--success-light);
+    --success-bg: var(--success-bg-light);
+    --success-border: var(--success-border-light);
+    --warning: var(--warning-light);
+    --warning-bg: var(--warning-bg-light);
+    --warning-border: var(--warning-border-light);
+    --danger: var(--danger-light);
+    --danger-bg: var(--danger-bg-light);
+    --danger-border: var(--danger-border-light);
+    --purple: var(--purple-light);
+    --purple-bg: var(--purple-bg-light);
+    --purple-border: var(--purple-border-light);
+    --highlight-bg: var(--highlight-bg-light);
+    --highlight-text: var(--highlight-text-light);
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.04);
+    --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+    --success-solid: #15803d;
+    --primary-solid: #2563eb;
+    --danger-solid: #dc2626;
   }
 
   /* 原始色彩 Token（淺色／深色配對） */
@@ -1493,15 +1551,6 @@ body.layout-single .options-list,
   cursor: pointer;
 }
 
-.quiz-mode .card:not(.revealed) .option-item:hover {
-  border-color: var(--primary);
-  background: var(--surface);
-}
-
-.quiz-mode .card:not(.revealed) .option-item:active {
-  transform: scale(0.992);
-}
-
 .quiz-mode .card:not(.revealed) .option-item.is-correct {
   background: var(--surface-subtle);
   border-color: var(--border);
@@ -1514,6 +1563,16 @@ body.layout-single .options-list,
   background: var(--surface);
   border-color: var(--border);
   color: var(--text-muted);
+}
+
+.quiz-mode .card:not(.revealed) .option-item:hover,
+.quiz-mode .card:not(.revealed) .option-item.is-correct:hover {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.quiz-mode .card:not(.revealed) .option-item:active {
+  transform: scale(0.992);
 }
 
 .quiz-mode .card:not(.revealed) .option-item.is-selected {
@@ -1554,9 +1613,13 @@ body.layout-single .options-list,
 
 .quiz-mode .card:not(.revealed) .option-check,
 .quiz-mode .card:not(.revealed) .fill-blank-answer,
-.quiz-mode .card:not(.revealed) .answer-box,
+.quiz-mode .card:not(.revealed):not([data-pending="1"]) .answer-box,
 .quiz-mode .card:not(.revealed) .card-footer-bar {
   display: none;
+}
+
+.quiz-mode .card[data-pending="1"] .answer-box.is-pending {
+  display: flex;
 }
 
 .quiz-mode .card:not(.revealed) .fill-blank-mask {
@@ -2145,7 +2208,8 @@ body.is-admin-logged-in .admin-only-action {
 }
 
 .batch-lookup-input-panel {
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -2520,6 +2584,11 @@ body.is-admin-logged-in .admin-only-action {
     grid-column: 1 / -1;
     padding-top: 2px;
   }
+  .lookup-col-actions {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: end;
+  }
   .batch-lookup-row-detail {
     padding: 8px 10px 10px 12px;
   }
@@ -2540,8 +2609,9 @@ body.is-admin-logged-in .admin-only-action {
 
 .toast {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  inset: auto 20px 20px auto;
+  margin: 0;
+  border: 0;
   z-index: 60;
   padding: 10px 16px;
   border-radius: 10px;
@@ -2725,6 +2795,10 @@ body.is-admin-logged-in .admin-only-action {
   align-items: start;
 }
 
+.ocr-result-wrap:has(.ocr-thumb[hidden]) {
+  grid-template-columns: 1fr;
+}
+
 .ocr-result-wrap[hidden] {
   display: none;
 }
@@ -2765,6 +2839,10 @@ body.is-admin-logged-in .admin-only-action {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+.ocr-keywords[hidden] {
+  display: none;
 }
 
 .ocr-keywords-label {
